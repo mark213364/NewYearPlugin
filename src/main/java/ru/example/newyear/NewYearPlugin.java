@@ -18,7 +18,8 @@ public class NewYearPlugin extends JavaPlugin {
         getCommand("newyear").setExecutor((sender, cmd, label, args) -> {
             if (!(sender instanceof Player player)) return true;
             if (args.length > 0 && args[0].equalsIgnoreCase("menu")) {
-                new PresentMenu(this, player).open();
+                new PresentMenu(this, player).getInventory();
+                player.openInventory(new PresentMenu(this, player).getInventory());
             } else if (args.length > 0 && args[0].equalsIgnoreCase("bag")) {
                 player.getInventory().addItem(presentManager.createSantaBag());
             } else {
@@ -30,8 +31,19 @@ public class NewYearPlugin extends JavaPlugin {
         getLogger().info("NewYearPlugin включён!");
     }
 
-    public PresentManager getPresentManager() { return presentManager; }
-    public PresentListener getPresentListener() { return presentListener; }
-    public int getGlobalSaved() { return globalSaved; }
-    public void addGlobalSaved(int amount) { this.globalSaved += amount; }
+    public PresentManager getPresentManager() {
+        return presentManager;
+    }
+
+    public PresentListener getPresentListener() {
+        return presentListener;
+    }
+
+    public int getGlobalSaved() {
+        return globalSaved;
+    }
+
+    public void addGlobalSaved(int amount) {
+        this.globalSaved += amount;
+    }
 }
