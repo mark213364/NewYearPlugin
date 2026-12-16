@@ -20,7 +20,7 @@ public enum Reward {
     LEATHER("§6Кожа", new ItemStack(Material.LEATHER, 8)),
     OBSIDIAN("§5Обсидиан", new ItemStack(Material.OBSIDIAN, 8)),
     PHANTOM_MEMBRANE("§fМембрана фантома", new ItemStack(Material.PHANTOM_MEMBRANE, 2)),
-    COPPER_LAMP("§6Медная лампа", new ItemStack(Material.COPPER_LAMP, 2));
+    COPPER_BULB("§6Медная лампа", new ItemStack(Material.COPPER_BULB, 2)),
 
     private final String displayName;
     private final ItemStack item;
