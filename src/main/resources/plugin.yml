@@ -2,7 +2,7 @@ name: NewYearPlugin
 version: "${version}"
 main: ru.example.newyear.NewYearPlugin
 api-version: '26.3'
-description: Новогодний плагин: подарки, мешок Санты, меню сдачи
+description: "Новогодний плагин: подарки, мешок Санты, меню сдачи"
 commands:
   newyear:
     description: Новогодние команды
