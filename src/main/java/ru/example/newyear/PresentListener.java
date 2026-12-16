@@ -10,23 +10,15 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
-import java.util.UUID;
 
 public class PresentListener implements Listener {
 
     private final NewYearPlugin plugin;
-    private final Map<UUID, Boolean> stackMode = new HashMap<>();
     private final Random random = new Random();
 
     public PresentListener(NewYearPlugin plugin) {
         this.plugin = plugin;
-    }
-
-    public boolean isStackMode(Player player) {
-        return stackMode.getOrDefault(player.getUniqueId(), false);
     }
 
     @EventHandler
@@ -52,42 +44,42 @@ public class PresentListener implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getInventory().getHolder() instanceof PresentMenu)) return;
-        event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (event.getClickedInventory() == null) return;
+        if (event.getInventory().getHolder() instanceof PresentMenu) {
+            event.setCancelled(true);
+            if (!(event.getWhoClicked() instanceof Player player)) return;
+            if (event.getClickedInventory() == null) return;
 
-        ItemStack clicked = event.getCurrentItem();
-        if (clicked == null) return;
+            ItemStack clicked = event.getCurrentItem();
+            if (clicked == null) return;
 
-        // ПКМ по голове — переключить режим
-        if (event.getSlot() == 13 && event.isRightClick()) {
-            boolean current = stackMode.getOrDefault(player.getUniqueId(), false);
-            stackMode.put(player.getUniqueId(), !current);
-            player.sendMessage("§eРежим сдачи: " + (!current ? "§cСТАК" : "§a1 шт."));
-            PresentMenu menu = new PresentMenu(plugin, player);
-            player.openInventory(menu.getInventory());
+            if (event.getSlot() == 13) {
+                if (countPresents(player) == 0) {
+                    player.sendMessage("§cУ вас нет подарков!");
+                    return;
+                }
+                removePresents(player, 1);
+                plugin.addGlobalSaved(1);
+                if (plugin.getGlobalSaved() % 20 == 0) {
+                    // TODO: поставить подарок под ёлкой
+                }
+                RewardMenu rewardMenu = new RewardMenu(plugin, player);
+                player.openInventory(rewardMenu.getInventory());
+                player.sendMessage("§aПодарок сдан! Выбери награду.");
+            }
             return;
         }
 
-        // ЛКМ по голове — сдать
-        if (event.getSlot() == 13 && event.isLeftClick()) {
-            boolean stack = stackMode.getOrDefault(player.getUniqueId(), false);
-            int count = countPresents(player);
-            if (count == 0) {
-                player.sendMessage("§cУ вас нет подарков!");
-                return;
-            }
-            int toSell = stack ? Math.min(64, count) : 1;
-            removePresents(player, toSell);
-            for (int i = 0; i < toSell; i++) {
-                plugin.addGlobalSaved(1);
-                player.getInventory().addItem(new ItemStack(Material.DIAMOND, 8));
-                if (plugin.getGlobalSaved() % 20 == 0) {
-                    // TODO: поставить подарок под ёлкой (координаты впишете позже)
-                }
-            }
-            player.sendMessage("§aСдано " + toSell + " подарков!");
+        if (event.getInventory().getHolder() instanceof RewardMenu) {
+            event.setCancelled(true);
+            if (!(event.getWhoClicked() instanceof Player player)) return;
+            if (event.getClickedInventory() == null) return;
+
+            ItemStack clicked = event.getCurrentItem();
+            if (clicked == null || clicked.getType() == Material.AIR) return;
+
+            player.getInventory().addItem(clicked.clone());
+            player.sendMessage("§aНаграда получена!");
+            player.closeInventory();
         }
     }
 
