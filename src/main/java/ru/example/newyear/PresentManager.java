@@ -38,13 +38,13 @@ public class PresentManager {
 
         meta.setOwnerProfile(profile);
         meta.setDisplayName("§6§lПодарок");
-        meta.setLore(List.of("§7Сдайте у ёлки"));
+        meta.setLore(List.of("§7Положите в мешок санты"));
         head.setItemMeta(meta);
         return head;
     }
 
     public ItemStack createSantaBag() {
-        ItemStack bag = new ItemStack(Material.CHEST);
+        ItemStack bag = new ItemStack(Material.RED_BUNDLE);
         ItemMeta meta = bag.getItemMeta();
         if (meta != null) {
             meta.setDisplayName("§c§lМешок Санты");
