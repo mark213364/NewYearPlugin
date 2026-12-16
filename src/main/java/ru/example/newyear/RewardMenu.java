@@ -19,28 +19,31 @@ public class RewardMenu implements InventoryHolder {
 
     public RewardMenu(NewYearPlugin plugin, Player player) {
         this.plugin = plugin;
-        this.inventory = Bukkit.createInventory(this, 27, "§6Выбери награду");
+        this.inventory = Bukkit.createInventory(this, 54, "§6Выбери награду");
 
         Random random = new Random();
         this.netheriteAvailable = random.nextInt(100) == 0;
 
-        inventory.setItem(10, rewardItem(Reward.DIAMONDS.getItem(), Reward.DIAMONDS.getDisplayName()));
-        inventory.setItem(11, rewardItem(Reward.IRON.getItem(), Reward.IRON.getDisplayName()));
-        inventory.setItem(12, rewardItem(Reward.GOLD.getItem(), Reward.GOLD.getDisplayName()));
-        inventory.setItem(13, rewardItem(Reward.EMERALDS.getItem(), Reward.EMERALDS.getDisplayName()));
-        inventory.setItem(14, rewardItem(Reward.EXPERIENCE.getItem(), Reward.EXPERIENCE.getDisplayName()));
-        inventory.setItem(15, rewardItem(Reward.BREAD.getItem(), Reward.BREAD.getDisplayName()));
-        inventory.setItem(16, rewardItem(Reward.ARROWS.getItem(), Reward.ARROWS.getDisplayName()));
+        int[] slots = {
+                10, 11, 12, 13, 14, 15, 16,
+                19, 20, 21, 22, 23, 24, 25,
+                28, 29, 30
+        };
+
+        Reward[] rewards = Reward.values();
+        for (int i = 0; i < rewards.length && i < slots.length; i++) {
+            inventory.setItem(slots[i], rewardItem(rewards[i].getItem(), rewards[i].getDisplayName()));
+        }
 
         if (netheriteAvailable) {
             ItemStack netherite = new ItemStack(Material.NETHERITE_INGOT, 1);
             ItemMeta meta = netherite.getItemMeta();
             if (meta != null) {
                 meta.setDisplayName("§5§lНезеритовый слиток + улучшение");
-                meta.setLore(List.of("§7Редкая награда (1%)"));
+                meta.setLore(List.of("§7Редкая награда"));
                 netherite.setItemMeta(meta);
             }
-            inventory.setItem(22, netherite);
+            inventory.setItem(40, netherite);
         }
     }
 
