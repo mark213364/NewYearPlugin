@@ -2,8 +2,8 @@ plugins {
     java
 }
 
-group = "ru.newyear"
-version = "1.0.0"
+group = "ru.example.newyear"
+version = "2.0.0"
 
 repositories {
     mavenCentral()
