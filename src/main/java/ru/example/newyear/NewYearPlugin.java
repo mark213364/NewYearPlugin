@@ -26,6 +26,8 @@ public class NewYearPlugin extends JavaPlugin {
         exchangeGUI = new ExchangeGUI(this);
         rouletteGUI = new RouletteGUI(this);
 
+        getCommand("newyear").setExecutor(new CommandHandler(this));
+
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
