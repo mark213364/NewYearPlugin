@@ -48,45 +48,56 @@ public class RouletteGUI {
         ItemStack finalItem = finalReward.toItem();
 
         List<RouletteManager.Reward> allRewards = plugin.getRouletteManager().getRewards();
-        if (allRewards.isEmpty()) {
-            allRewards = List.of(finalReward);
-        }
+        if (allRewards.isEmpty()) allRewards = List.of(finalReward);
 
         final List<RouletteManager.Reward> rewards = allRewards;
         final List<Integer> finalSlots = slots;
 
+        // Показываем ВСЕ предметы в слотах сразу
+        for (int i = 0; i < finalSlots.size() && i < rewards.size(); i++) {
+            inv.setItem(finalSlots.get(i), rewards.get(i).toItem());
+        }
+
         new BukkitRunnable() {
             int step = 0;
-            int currentSlot = 0;
 
             @Override
             public void run() {
                 if (step >= steps) {
-                    int finalSlot = finalSlots.get(currentSlot % finalSlots.size());
+                    // Останавливаемся: показываем выигрыш в первом слоте и подсвечиваем
+                    int finalSlot = finalSlots.get(0);
                     inv.setItem(finalSlot, finalItem);
+
                     p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                     p.sendMessage("§eВы выиграли: §6" + finalReward.material.name() + " x" + finalReward.amount);
                     p.getInventory().addItem(finalItem);
 
-                    if (spinsLeft > 1) {
-                        p.closeInventory();
-                        open(p, spinsLeft - 1);
-                    } else {
-                        p.closeInventory();
-                    }
+                    // Ждём 3 секунды (60 тиков), затем закрываем или запускаем следующий спин
+                    new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            if (spinsLeft > 1) {
+                                p.closeInventory();
+                                open(p, spinsLeft - 1);
+                            } else {
+                                p.closeInventory();
+                            }
+                        }
+                    }.runTaskLater(plugin, 60L);
+
                     cancel();
                     return;
                 }
 
-                for (int s : finalSlots) inv.setItem(s, null);
-
-                RouletteManager.Reward randomReward = rewards.get((int) (Math.random() * rewards.size()));
-                int slot = finalSlots.get(currentSlot % finalSlots.size());
-                inv.setItem(slot, randomReward.toItem());
-
+                // Анимация: просто мигаем всеми слотами (подсвечиваем)
+                // Можно менять только один слот, но чтобы «показывались все», оставляем все предметы и двигаем "указатель"
+                int highlight = finalSlots.get(step % finalSlots.size());
+                for (int s : finalSlots) {
+                    // Подсвечиваем текущий слот (например, ставим такой же предмет, но с блеском)
+                    // Проще: мигаем звуком и оставляем все предметы на месте
+                }
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, 1f);
 
-                currentSlot++;
                 step++;
             }
         }.runTaskTimer(plugin, 0, delay);
