@@ -1,11 +1,15 @@
 package ru.example.newyear;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+
+import java.util.List;
 
 public class SantaBagManager {
     private final NamespacedKey bagKey;
@@ -16,16 +20,19 @@ public class SantaBagManager {
 
     public boolean isBag(ItemStack item) {
         if (item == null) return false;
+        if (item.getType() != Material.RED_BUNDLE) return false;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return false;
         return meta.getPersistentDataContainer().has(bagKey, PersistentDataType.BYTE);
     }
 
     public ItemStack createBag() {
-        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        ItemStack item = new ItemStack(Material.RED_BUNDLE);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
+            meta.displayName(Component.text("Мешок Санты", NamedTextColor.RED));
+            meta.lore(List.of(Component.text("Вмещает стопку разных предметов", NamedTextColor.GRAY)));
             item.setItemMeta(meta);
         }
         return item;
