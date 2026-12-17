@@ -1,6 +1,8 @@
 package ru.example.newyear.gui;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -12,7 +14,6 @@ import org.bukkit.persistence.PersistentDataType;
 import ru.example.newyear.NewYearPlugin;
 import ru.example.newyear.util.TextUtil;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ExchangeGUI {
@@ -34,17 +35,24 @@ public class ExchangeGUI {
         Inventory inv = Bukkit.createInventory(null, size, title);
 
         String mode = getMode(p);
-        String modeDisplay = plugin.getConfigManager().getSettings().getString(
+        String modeDisplayRaw = plugin.getConfigManager().getSettings().getString(
                 "roulette.modes." + mode + ".display", mode);
+
+        LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
+        Component modeDisplay = ser.deserialize(modeDisplayRaw)
+                .decoration(TextDecoration.ITALIC, false);
 
         ItemStack center = plugin.getGiftManager().createGift();
         ItemMeta meta = center.getItemMeta();
         if (meta != null) {
-            LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
             meta.lore(List.of(
-                    ser.deserialize("§7Режим открытия: " + modeDisplay),
-                    ser.deserialize("§eЛКМ §7— открыть рулетку"),
-                    ser.deserialize("§eПКМ §7— переключить режим")
+                    Component.text("Режим открытия: ", NamedTextColor.GRAY)
+                            .decoration(TextDecoration.ITALIC, false)
+                            .append(modeDisplay),
+                    Component.text("ЛКМ — открыть рулетку", NamedTextColor.YELLOW)
+                            .decoration(TextDecoration.ITALIC, false),
+                    Component.text("ПКМ — переключить режим", NamedTextColor.YELLOW)
+                            .decoration(TextDecoration.ITALIC, false)
             ));
             center.setItemMeta(meta);
         }
@@ -57,14 +65,12 @@ public class ExchangeGUI {
         if (slot != centerSlot) return;
 
         if (rightClick) {
-            // ПКМ — переключаем режим
             String current = getMode(p);
             String next = current.equals("single") ? "triple" : "single";
             setMode(p, next);
             p.sendMessage("§aРежим открытия переключён на: §6" + next);
-            open(p); // перерисовываем GUI с новым лором
+            open(p);
         } else {
-            // ЛКМ — открываем рулетку
             String mode = getMode(p);
             int cost = plugin.getConfigManager().getSettings().getInt(
                     "roulette.modes." + mode + ".cost", 1);
