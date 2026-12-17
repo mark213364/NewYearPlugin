@@ -36,8 +36,8 @@ public class SantaBagManager {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
-            meta.displayName(Component.text("Мешок Санты", NamedTextColor.RED));
-            meta.lore(List.of(Component.text("Вмещает стопку разных предметов", NamedTextColor.GRAY)));
+            meta.displayName(Component.text("§9§kabcde§r§r§9 Загадочный мешок §r§9§kabcde§r§r", NamedTextColor.RED));
+            meta.lore(List.of(Component.text("Напоминает мешок санты", NamedTextColor.GRAY)));
             item.setItemMeta(meta);
         }
         return item;
