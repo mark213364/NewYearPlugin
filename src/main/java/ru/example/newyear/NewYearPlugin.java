@@ -1,49 +1,49 @@
-package ru.example.newyear;
+package ru.newyear;
 
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import ru.newyear.gui.ExchangeGUI;
+import ru.newyear.gui.RouletteGUI;
+import ru.newyear.listeners.*;
+import ru.newyear.util.TextUtil;
 
 public class NewYearPlugin extends JavaPlugin {
-
-    private PresentManager presentManager;
-    private PresentListener presentListener;
-    private int globalSaved = 0;
+    private ConfigManager configManager;
+    private GiftManager giftManager;
+    private SantaBagManager santaBagManager;
+    private PlayerDataManager playerDataManager;
+    private RouletteManager rouletteManager;
+    private ExchangeGUI exchangeGUI;
+    private RouletteGUI rouletteGUI;
 
     @Override
     public void onEnable() {
-        presentManager = new PresentManager(this);
-        presentListener = new PresentListener(this);
-        getServer().getPluginManager().registerEvents(presentListener, this);
+        TextUtil.init(this);
+        configManager = new ConfigManager(this);
+        playerDataManager = new PlayerDataManager(this);
+        giftManager = new GiftManager(this);
+        santaBagManager = new SantaBagManager(this);
+        rouletteManager = new RouletteManager(this);
+        exchangeGUI = new ExchangeGUI(this);
+        rouletteGUI = new RouletteGUI(this);
 
-        getCommand("newyear").setExecutor((sender, cmd, label, args) -> {
-            if (!(sender instanceof Player player)) return true;
-            if (args.length > 0 && args[0].equalsIgnoreCase("menu")) {
-                new PresentMenu(this, player).getInventory();
-                player.openInventory(new PresentMenu(this, player).getInventory());
-            } else if (args.length > 0 && args[0].equalsIgnoreCase("bag")) {
-                player.getInventory().addItem(presentManager.createSantaBag());
-            } else {
-                player.sendMessage("§6/newyear menu | bag");
-            }
-            return true;
-        });
+        getServer().getPluginManager().registerEvents(new MobListener(this), this);
+        getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
+        getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
+        getServer().getPluginManager().registerEvents(new GUIListener(this), this);
 
-        getLogger().info("NewYearPlugin включён!");
+        getLogger().info("NewYearPlugin enabled!");
     }
 
-    public PresentManager getPresentManager() {
-        return presentManager;
+    @Override
+    public void onDisable() {
+        getLogger().info("NewYearPlugin disabled.");
     }
 
-    public PresentListener getPresentListener() {
-        return presentListener;
-    }
-
-    public int getGlobalSaved() {
-        return globalSaved;
-    }
-
-    public void addGlobalSaved(int amount) {
-        this.globalSaved += amount;
-    }
+    public ConfigManager getConfigManager() { return configManager; }
+    public GiftManager getGiftManager() { return giftManager; }
+    public SantaBagManager getSantaBagManager() { return santaBagManager; }
+    public PlayerDataManager getPlayerDataManager() { return playerDataManager; }
+    public RouletteManager getRouletteManager() { return rouletteManager; }
+    public ExchangeGUI getExchangeGUI() { return exchangeGUI; }
+    public RouletteGUI getRouletteGUI() { return rouletteGUI; }
 }
