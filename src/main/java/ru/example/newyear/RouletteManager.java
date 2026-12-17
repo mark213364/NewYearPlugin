@@ -47,6 +47,10 @@ public class RouletteManager {
         }
     }
 
+    public List<Reward> getRewards() {
+        return new ArrayList<>(rewards);
+    }
+
     public Reward pickReward() {
         if (rewards.isEmpty()) {
             plugin.getLogger().warning("RouletteManager: список наград пуст! Возвращаю алмаз.");
