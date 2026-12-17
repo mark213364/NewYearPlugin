@@ -34,7 +34,7 @@ public class GiftManager {
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) item.getItemMeta();
         if (meta != null) {
-            PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
+            PlayerProfile profile = Bukkit.createProfile(UUID.fromString("00000000-0000-0000-0000-000000000001"));
             profile.setProperty(new ProfileProperty("textures", TEXTURE));
             meta.setPlayerProfile(profile);
 
