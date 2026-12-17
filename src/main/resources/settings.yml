@@ -1,0 +1,44 @@
+exchange-gui:
+  title: "&6Сдача подарков"
+  size: 27
+  button-slot: 13
+  button-material: PLAYER_HEAD
+  button-name: "&eСдать подарок"
+  button-lore:
+    - "&7Нажмите, чтобы сдать 1 подарок"
+    - "&7и открыть рулетку"
+
+roulette:
+  title: "&6Рулетка подарков"
+  size: 27
+  spin-slots: [10, 11, 12, 13, 14, 15, 16]
+  spin-delay: 2
+  spin-steps: 20
+  rewards:
+    diamond:
+      material: DIAMOND
+      amount: 8
+      weight: 30
+    iron:
+      material: IRON_INGOT
+      amount: 16
+      weight: 25
+    gold:
+      material: GOLD_INGOT
+      amount: 16
+      weight: 20
+    netherite:
+      material: NETHERITE_INGOT
+      amount: 1
+      weight: 5
+    present:
+      material: PLAYER_HEAD
+      amount: 3
+      weight: 20
+  modes:
+    single:
+      enabled: true
+      cost: 1
+    triple:
+      enabled: true
+      cost: 3
