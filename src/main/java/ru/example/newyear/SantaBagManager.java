@@ -38,9 +38,9 @@ public class SantaBagManager {
         if (meta != null) {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
 
-            LegacyComponentSerializer serializer = LegacyComponentSerializer.legacySection();
-            Component name = serializer.deserialize("§9§kabcde§r§r§9 Загадочный мешок §r§9§kabcde§r§r");
-            Component lore = serializer.deserialize("§7Напоминает мешок санты");
+            LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
+            Component name = ser.deserialize("§f§kabcde§r§r §cЗагадочный мешок §r§f§kabcde§r§r");
+            Component lore = ser.deserialize("§7Напоминает мешок санты");
 
             meta.displayName(name);
             meta.lore(List.of(lore));
