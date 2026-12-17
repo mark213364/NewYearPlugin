@@ -1,23 +1,28 @@
 plugins {
-    id 'java'
+    java
 }
 
-group = 'ru.newyear'
-version = '1.0.0'
+group = "ru.newyear"
+version = "1.0.0"
 
 repositories {
     mavenCentral()
-    maven { url 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = uri("https://repo.papermc.io/repository/maven-public/") }
 }
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
+    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+}
+
+tasks.jar {
+    archiveBaseName.set("NewYearPlugin")
+    archiveVersion.set(project.version.toString())
 }
