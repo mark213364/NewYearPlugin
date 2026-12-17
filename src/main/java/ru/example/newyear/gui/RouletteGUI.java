@@ -44,35 +44,54 @@ public class RouletteGUI {
         int delay = plugin.getConfigManager().getSettings().getInt("roulette.spin-delay", 2);
         int steps = plugin.getConfigManager().getSettings().getInt("roulette.spin-steps", 20);
 
+        List<RouletteManager.Reward> allRewards = plugin.getRouletteManager().getRewards();
+        if (allRewards.isEmpty()) {
+            allRewards = List.of(plugin.getRouletteManager().pickReward());
+        }
+
         RouletteManager.Reward finalReward = plugin.getRouletteManager().pickReward();
         ItemStack finalItem = finalReward.toItem();
-
-        List<RouletteManager.Reward> allRewards = plugin.getRouletteManager().getRewards();
-        if (allRewards.isEmpty()) allRewards = List.of(finalReward);
 
         final List<RouletteManager.Reward> rewards = allRewards;
         final List<Integer> finalSlots = slots;
 
-        // Показываем ВСЕ предметы в слотах сразу
-        for (int i = 0; i < finalSlots.size() && i < rewards.size(); i++) {
-            inv.setItem(finalSlots.get(i), rewards.get(i).toItem());
+        int n = finalSlots.size();
+        int centerIndex = n / 2;
+
+        // Находим индекс выигрышной награды в списке
+        int rewardIndex = 0;
+        for (int i = 0; i < rewards.size(); i++) {
+            if (rewards.get(i).id.equals(finalReward.id)) {
+                rewardIndex = i;
+                break;
+            }
         }
+
+        // Рассчитываем, сколько шагов нужно, чтобы нужный предмет оказался в центре
+        // при финальном shift (учитываем прокрутку по кругу)
+        int extraSteps = (rewardIndex - centerIndex - (steps % rewards.size())) % rewards.size();
+        if (extraSteps < 0) extraSteps += rewards.size();
+        final int totalSteps = steps + extraSteps;
 
         new BukkitRunnable() {
             int step = 0;
+            int shift = 0;
 
             @Override
             public void run() {
-                if (step >= steps) {
-                    // Останавливаемся: показываем выигрыш в первом слоте и подсвечиваем
-                    int finalSlot = finalSlots.get(0);
-                    inv.setItem(finalSlot, finalItem);
+                // Заполняем слоты видимой частью ленты
+                for (int i = 0; i < n; i++) {
+                    int index = (shift + i) % rewards.size();
+                    inv.setItem(finalSlots.get(i), rewards.get(index).toItem());
+                }
 
+                if (step >= totalSteps) {
+                    // В центре уже должен быть finalReward благодаря расчёту
                     p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                     p.sendMessage("§eВы выиграли: §6" + finalReward.material.name() + " x" + finalReward.amount);
                     p.getInventory().addItem(finalItem);
 
-                    // Ждём 3 секунды (60 тиков), затем закрываем или запускаем следующий спин
+                    // Ждём 3 секунды, затем закрываем
                     new BukkitRunnable() {
                         @Override
                         public void run() {
@@ -89,15 +108,8 @@ public class RouletteGUI {
                     return;
                 }
 
-                // Анимация: просто мигаем всеми слотами (подсвечиваем)
-                // Можно менять только один слот, но чтобы «показывались все», оставляем все предметы и двигаем "указатель"
-                int highlight = finalSlots.get(step % finalSlots.size());
-                for (int s : finalSlots) {
-                    // Подсвечиваем текущий слот (например, ставим такой же предмет, но с блеском)
-                    // Проще: мигаем звуком и оставляем все предметы на месте
-                }
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, 1f);
-
+                shift++;
                 step++;
             }
         }.runTaskTimer(plugin, 0, delay);
