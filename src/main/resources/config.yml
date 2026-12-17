@@ -1,0 +1,19 @@
+drop-chance: 0.25
+drop-amount:
+  min: 1
+  max: 1
+hostile-mobs:
+  - ZOMBIE
+  - SKELETON
+  - CREEPER
+  - SPIDER
+  - ENDERMAN
+  - WITCH
+  - DROWNED
+  - PHANTOM
+  - HUSK
+  - STRAY
+  - CAVE_SPIDER
+  - ZOMBIE_VILLAGER
+drop-cooldown: 0
+debug: false
