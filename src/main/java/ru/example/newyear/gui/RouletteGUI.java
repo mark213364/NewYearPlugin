@@ -45,6 +45,7 @@ public class RouletteGUI {
 
         RouletteManager.Reward reward = plugin.getRouletteManager().pickReward();
         ItemStack rewardItem = reward.toItem();
+        List<Integer> finalSlots = slots;
 
         new BukkitRunnable() {
             int step = 0;
@@ -53,7 +54,7 @@ public class RouletteGUI {
             @Override
             public void run() {
                 if (step >= steps) {
-                    int finalSlot = slots.get(currentSlot % slots.size());
+                    int finalSlot = finalSlots.get(currentSlot % finalSlots.size());
                     inv.setItem(finalSlot, rewardItem);
                     p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                     p.sendMessage("§eВы выиграли: §6" + reward.material.name() + " x" + reward.amount);
@@ -69,8 +70,8 @@ public class RouletteGUI {
                     return;
                 }
 
-                for (int s : slots) inv.setItem(s, null);
-                int slot = slots.get(currentSlot % slots.size());
+                for (int s : finalSlots) inv.setItem(s, null);
+                int slot = finalSlots.get(currentSlot % finalSlots.size());
                 inv.setItem(slot, rewardItem);
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, 1f);
 
