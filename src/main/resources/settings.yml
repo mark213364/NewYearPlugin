@@ -1,12 +1,19 @@
 exchange-gui:
   title: "&6Сдача подарков"
   size: 27
-  button-slot: 13
-  button-material: PLAYER_HEAD
-  button-name: "&eСдать подарок"
-  button-lore:
-    - "&7Нажмите, чтобы сдать 1 подарок"
-    - "&7и открыть рулетку"
+
+  # Центральный слот с подарком
+  center-slot: 13
+  # Слоты для кнопок режимов (по бокам от центра)
+  single-slot: 11
+  triple-slot: 15
+
+  # Название центрального подарка
+  center-item:
+    name: "&eПодарок"
+    lore:
+      - "&7Нажмите, чтобы выбрать режим"
+      - "&7Текущий режим: &6%mode%"
 
 roulette:
   title: "&6Рулетка подарков"
@@ -14,6 +21,7 @@ roulette:
   spin-slots: [10, 11, 12, 13, 14, 15, 16]
   spin-delay: 2
   spin-steps: 20
+
   rewards:
     diamond:
       material: DIAMOND
@@ -35,10 +43,13 @@ roulette:
       material: PLAYER_HEAD
       amount: 3
       weight: 20
+
   modes:
     single:
       enabled: true
       cost: 1
+      display: "&a1 за раз"
     triple:
       enabled: true
       cost: 3
+      display: "&6 3 за раз"
