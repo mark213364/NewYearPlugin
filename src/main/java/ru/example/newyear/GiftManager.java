@@ -2,6 +2,8 @@ package ru.example.newyear;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -15,7 +17,10 @@ import java.util.UUID;
 
 public class GiftManager {
     private final NamespacedKey giftKey;
-    private static final String TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTI5MTljNjczMTdjNzY3ODQzOGZmNTIwYzk4ZGRlMGUzYjRkNjg3NjljODkzOGE1YTNkZTI5NjhlZGZjNzMxNCJ9fX0=";
+
+    // Base64 текстуры подарка (коробка с бантом), который вы давали
+    private static final String TEXTURE =
+            "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTI5MTljNjczMTdjNzY3ODQzOGZmNTIwYzk4ZGRlMGUzYjRkNjg3NjljODkzOGE1YTNkZTI5NjhlZGZjNzMxNCJ9fX0=";
 
     public GiftManager(NewYearPlugin plugin) {
         this.giftKey = new NamespacedKey(plugin, "gift_item");
@@ -29,18 +34,23 @@ public class GiftManager {
     }
 
     public ItemStack createGift() {
-    ItemStack item = new ItemStack(Material.PLAYER_HEAD);
-    SkullMeta meta = (SkullMeta) item.getItemMeta();
-    if (meta != null) {
-        PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
-        profile.setProperty(new ProfileProperty("textures", TEXTURE));
-        meta.setPlayerProfile(profile);
-        meta.getPersistentDataContainer().set(giftKey, PersistentDataType.BYTE, (byte) 1);
-        meta.displayName(Component.text("Подарок", NamedTextColor.GOLD));
-        item.setItemMeta(meta);
+        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta meta = (SkullMeta) item.getItemMeta();
+        if (meta != null) {
+            PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
+            profile.setProperty(new ProfileProperty("textures", TEXTURE));
+            meta.setPlayerProfile(profile);
+
+            meta.getPersistentDataContainer().set(giftKey, PersistentDataType.BYTE, (byte) 1);
+
+            // Название и лор
+            meta.displayName(Component.text("Подарок", NamedTextColor.GOLD));
+            meta.lore(java.util.List.of(Component.text("Новогодний подарок", NamedTextColor.GRAY)));
+
+            item.setItemMeta(meta);
+        }
+        return item;
     }
-    return item;
-}
 
     public int countGifts(Player p) {
         int count = 0;
@@ -52,15 +62,19 @@ public class GiftManager {
 
     public boolean takeGifts(Player p, int amount) {
         if (countGifts(p) < amount) return false;
+
         int left = amount;
         ItemStack[] contents = p.getInventory().getContents();
+
         for (int i = 0; i < contents.length && left > 0; i++) {
             ItemStack item = contents[i];
             if (isGift(item)) {
                 int take = Math.min(item.getAmount(), left);
                 item.setAmount(item.getAmount() - take);
                 left -= take;
-                if (item.getAmount() <= 0) p.getInventory().setItem(i, null);
+                if (item.getAmount() <= 0) {
+                    p.getInventory().setItem(i, null);
+                }
             }
         }
         return true;
