@@ -1,4 +1,4 @@
-package ru.newyear;
+package ru.example.newyear;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;

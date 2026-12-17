@@ -1,10 +1,10 @@
-package ru.newyear;
+package ru.example.newyear;
 
 import org.bukkit.plugin.java.JavaPlugin;
-import ru.newyear.gui.ExchangeGUI;
-import ru.newyear.gui.RouletteGUI;
-import ru.newyear.listeners.*;
-import ru.newyear.util.TextUtil;
+import ru.example.newyear.gui.ExchangeGUI;
+import ru.example.newyear.gui.RouletteGUI;
+import ru.example.newyear.listeners.*;
+import ru.example.newyear.util.TextUtil;
 
 public class NewYearPlugin extends JavaPlugin {
     private ConfigManager configManager;

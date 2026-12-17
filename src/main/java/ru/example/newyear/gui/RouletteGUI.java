@@ -1,4 +1,4 @@
-package ru.newyear.gui;
+package ru.example.newyear.gui;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -7,10 +7,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
-import ru.newyear.NewYearPlugin;
-import ru.newyear.RouletteManager;
-import ru.newyear.util.ItemBuilder;
-import ru.newyear.util.TextUtil;
+import ru.example.newyear.NewYearPlugin;
+import ru.example.newyear.RouletteManager;
+import ru.example.newyear.util.ItemBuilder;
+import ru.example.newyear.util.TextUtil;
 
 import java.util.List;
 

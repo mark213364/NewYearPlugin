@@ -1,4 +1,4 @@
-package ru.newyear;
+package ru.example.newyear;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;

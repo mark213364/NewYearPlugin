@@ -1,9 +1,9 @@
-package ru.newyear.listeners;
+package ru.example.newyear.listeners;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
-import ru.newyear.NewYearPlugin;
+import ru.example.newyear.NewYearPlugin;
 
 public class GiftProtectionListener implements Listener {
     private final NewYearPlugin plugin;

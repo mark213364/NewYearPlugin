@@ -1,4 +1,4 @@
-package ru.newyear.util;
+package ru.example.newyear.util;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;

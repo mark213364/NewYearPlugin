@@ -1,4 +1,4 @@
-package ru.newyear;
+package ru.example.newyear;
 
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;

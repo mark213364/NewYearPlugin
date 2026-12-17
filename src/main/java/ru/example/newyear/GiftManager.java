@@ -1,4 +1,4 @@
-package ru.newyear;
+package ru.example.newyear;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;

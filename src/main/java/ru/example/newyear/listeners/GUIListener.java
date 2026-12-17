@@ -1,10 +1,10 @@
-package ru.newyear.listeners;
+package ru.example.newyear.listeners;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import ru.newyear.NewYearPlugin;
+import ru.example.newyear.NewYearPlugin;
 
 public class GUIListener implements Listener {
     private final NewYearPlugin plugin;

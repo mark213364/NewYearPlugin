@@ -1,4 +1,4 @@
-package ru.newyear.util;
+package ru.example.newyear.util;
 
 import org.bukkit.ChatColor;
 import org.bukkit.plugin.Plugin;
