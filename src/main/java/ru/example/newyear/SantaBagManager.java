@@ -1,7 +1,7 @@
 package ru.example.newyear;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -17,6 +17,7 @@ public class SantaBagManager {
 
     public SantaBagManager(NewYearPlugin plugin) {
         this.bagKey = new NamespacedKey(plugin, "santa_bag");
+        plugin.getLogger().info("SantaBagManager: BAG_MATERIAL = " + BAG_MATERIAL);
     }
 
     public boolean isBag(ItemStack item) {
@@ -29,15 +30,20 @@ public class SantaBagManager {
 
     public ItemStack createBag() {
         if (BAG_MATERIAL == null) {
-            // fallback, если red_bundle не найден в API
             return new ItemStack(Material.PAPER);
         }
+
         ItemStack item = new ItemStack(BAG_MATERIAL);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
-            meta.displayName(Component.text("§9§kabcde§r§r§9 Загадочный мешок §r§9§kabcde§r§r", NamedTextColor.RED));
-            meta.lore(List.of(Component.text("Напоминает мешок санты", NamedTextColor.GRAY)));
+
+            LegacyComponentSerializer serializer = LegacyComponentSerializer.legacySection();
+            Component name = serializer.deserialize("§9§kabcde§r§r§9 Загадочный мешок §r§9§kabcde§r§r");
+            Component lore = serializer.deserialize("§7Напоминает мешок санты");
+
+            meta.displayName(name);
+            meta.lore(List.of(lore));
             item.setItemMeta(meta);
         }
         return item;
