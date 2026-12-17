@@ -2,7 +2,7 @@ plugins {
     java
 }
 
-group = "ru.example.newyear"
+group = "ru.newyear"
 version = "2.0.0"
 
 repositories {
