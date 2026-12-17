@@ -16,9 +16,7 @@ public class GUIListener implements Listener {
         String title = e.getView().getTitle();
         if (title.equals(plugin.getExchangeGUI().getTitle())) {
             e.setCancelled(true);
-            if (e.getSlot() == plugin.getExchangeGUI().getButtonSlot()) {
-                plugin.getExchangeGUI().handleClick((Player) e.getWhoClicked());
-            }
+            plugin.getExchangeGUI().handleClick((Player) e.getWhoClicked(), e.getSlot());
         } else if (title.equals(plugin.getRouletteGUI().getTitle())) {
             e.setCancelled(true);
         }
