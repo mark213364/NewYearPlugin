@@ -1,0 +1,24 @@
+name: Replace Package Name
+on: workflow_dispatch
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find and Replace
+        uses: jacobtomlinson/gha-find-replace@v3
+        with:
+          find: "ru.newyear"
+          replace: "ru.example.newyear"
+          include: "**/*.java"
+          regex: false
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Replace package name" || exit 0
+          git push
