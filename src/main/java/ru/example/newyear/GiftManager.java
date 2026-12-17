@@ -29,17 +29,18 @@ public class GiftManager {
     }
 
     public ItemStack createGift() {
-        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta meta = (SkullMeta) item.getItemMeta();
-        if (meta != null) {
-            PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
-            profile.setProperty(new ProfileProperty("textures", TEXTURE));
-            meta.setPlayerProfile(profile);
-            meta.getPersistentDataContainer().set(giftKey, PersistentDataType.BYTE, (byte) 1);
-            item.setItemMeta(meta);
-        }
-        return item;
+    ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+    SkullMeta meta = (SkullMeta) item.getItemMeta();
+    if (meta != null) {
+        PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
+        profile.setProperty(new ProfileProperty("textures", TEXTURE));
+        meta.setPlayerProfile(profile);
+        meta.getPersistentDataContainer().set(giftKey, PersistentDataType.BYTE, (byte) 1);
+        meta.displayName(Component.text("Подарок", NamedTextColor.GOLD));
+        item.setItemMeta(meta);
     }
+    return item;
+}
 
     public int countGifts(Player p) {
         int count = 0;
