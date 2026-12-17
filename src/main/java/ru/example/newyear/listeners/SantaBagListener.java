@@ -1,17 +1,22 @@
-package ru.newyear.listeners;
+package ru.example.newyear.listeners;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import ru.newyear.NewYearPlugin;
+import org.bukkit.inventory.EquipmentSlot;
+import ru.example.newyear.NewYearPlugin;
 
 public class SantaBagListener implements Listener {
     private final NewYearPlugin plugin;
 
-    public SantaBagListener(NewYearPlugin plugin) { this.plugin = plugin; }
+    public SantaBagListener(NewYearPlugin plugin) {
+        this.plugin = plugin;
+    }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
@@ -32,6 +37,16 @@ public class SantaBagListener implements Listener {
     public void onDrop(PlayerDropItemEvent e) {
         if (plugin.getSantaBagManager().isBag(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (plugin.getSantaBagManager().isBag(e.getItem())) {
+            e.setCancelled(true);
+            plugin.getExchangeGUI().open(e.getPlayer());
         }
     }
 }
