@@ -13,21 +13,26 @@ import java.util.List;
 
 public class SantaBagManager {
     private final NamespacedKey bagKey;
+    private static final Material BAG_MATERIAL = Material.matchMaterial("red_bundle");
 
     public SantaBagManager(NewYearPlugin plugin) {
         this.bagKey = new NamespacedKey(plugin, "santa_bag");
     }
 
     public boolean isBag(ItemStack item) {
-        if (item == null) return false;
-        if (item.getType() != Material.RED_BUNDLE) return false;
+        if (item == null || BAG_MATERIAL == null) return false;
+        if (item.getType() != BAG_MATERIAL) return false;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return false;
         return meta.getPersistentDataContainer().has(bagKey, PersistentDataType.BYTE);
     }
 
     public ItemStack createBag() {
-        ItemStack item = new ItemStack(Material.RED_BUNDLE);
+        if (BAG_MATERIAL == null) {
+            // fallback, если red_bundle не найден в API
+            return new ItemStack(Material.PAPER);
+        }
+        ItemStack item = new ItemStack(BAG_MATERIAL);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
