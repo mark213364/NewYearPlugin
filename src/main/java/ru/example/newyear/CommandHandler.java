@@ -30,6 +30,13 @@ public class CommandHandler implements CommandExecutor {
             return true;
         }
 
+        if (args.length >= 2 && args[0].equalsIgnoreCase("snow") && args[1].equalsIgnoreCase("join")) {
+            if (sender instanceof Player p) {
+            plugin.getSnowFightManager().joinArena(p);
+        }
+            return true;
+}
+
         sender.sendMessage("§eИспользование: /" + label + " reload");
         return true;
     }
