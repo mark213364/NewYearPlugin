@@ -30,6 +30,7 @@ snow-fight:
   interval-minutes: 30
   warn-minutes: 5
   duration-minutes: 4
+  return-delay-seconds: 10
   knockback:
     horizontal: 0.6
     vertical: 0.35
