@@ -35,6 +35,11 @@ public class SnowFightListener implements Listener {
         if (!(e.getEntity() instanceof Snowball snowball)) return;
         if (!(e.getHitEntity() instanceof Player victim)) return;
 
+        // Засчитываем очко стрелявшему
+        if (snowball.getShooter() instanceof Player shooter) {
+            plugin.getSnowFightManager().addHit(shooter, victim);
+        }
+
         double h = plugin.getConfigManager().getConfig().getDouble("snow-fight.knockback.horizontal", 0.6);
         double v = plugin.getConfigManager().getConfig().getDouble("snow-fight.knockback.vertical", 0.35);
 
