@@ -1,5 +1,6 @@
 package ru.example.newyear;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -7,6 +8,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class CommandHandler implements CommandExecutor, TabCompleter {
@@ -48,7 +50,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 }
                 if (args[1].equalsIgnoreCase("delay")) {
                     long sec = plugin.getSnowFightManager().getDelaySeconds();
-                    sender.sendMessage("§aДо следующего ивента: §e" + (sec < 0 ? "не запланирован" : format(sec)));
+                    sender.sendMessage("§aДо следующего ивента: §e" + (sec < 0 ? "не запланирован" : formatTime(sec)));
                     return true;
                 }
                 if (args[1].equalsIgnoreCase("start")) {
@@ -62,6 +64,37 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     sender.sendMessage("§cИвент остановлен.");
                 }
             }
+            case "stats" -> {
+                Player target = null;
+                if (args.length >= 2) {
+                    target = Bukkit.getPlayer(args[1]);
+                } else if (sender instanceof Player p) {
+                    target = p;
+                }
+                if (target == null) {
+                    sender.sendMessage("§cИгрок не найден.");
+                    return true;
+                }
+                int hits = plugin.getSnowFightManager().getHits(target);
+                int toys = plugin.getGiftManager().countGifts(target);
+                sender.sendMessage("§6--- Статистика " + target.getName() + " ---");
+                sender.sendMessage("§eПодарков в инвентаре: §6" + toys);
+                sender.sendMessage("§eПопаданий в снежном бою: §6" + hits);
+            }
+            case "top" -> {
+                sender.sendMessage("§6--- Топ игроков по попаданиям ---");
+                List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
+                players.sort(Comparator.comparingInt((Player p) -> plugin.getSnowFightManager().getHits(p)).reversed());
+                int place = 1;
+                for (Player p : players) {
+                    int hits = plugin.getSnowFightManager().getHits(p);
+                    if (hits > 0) {
+                        sender.sendMessage("§e" + place + ". §6" + p.getName() + " §7— §f" + hits + " попаданий");
+                        place++;
+                    }
+                }
+                if (place == 1) sender.sendMessage("§7Пока нет попаданий.");
+            }
             default -> sendHelp(sender);
         }
         return true;
@@ -71,6 +104,8 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§6--- NewYear ---");
         sender.sendMessage("§e/ny event delay §7— время до ивента");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену");
+        sender.sendMessage("§e/ny stats [игрок] §7— статистика");
+        sender.sendMessage("§e/ny top §7— топ игроков");
         if (sender.hasPermission("newyear.admin")) {
             sender.sendMessage("§e/ny reload §7— перезагрузить конфиги");
             sender.sendMessage("§e/ny event start|stop §7— запуск/остановка ивента");
@@ -82,7 +117,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    private String format(long sec) {
+    private String formatTime(long sec) {
         long m = sec / 60;
         long s = sec % 60;
         return m + " мин " + s + " сек";
@@ -94,6 +129,8 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             out.add("event");
             out.add("snow");
+            out.add("stats");
+            out.add("top");
             if (sender.hasPermission("newyear.admin")) out.add("reload");
             return filter(out, args[0]);
         }
@@ -108,6 +145,10 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             }
             if (args[0].equalsIgnoreCase("snow")) {
                 out.add("join");
+                return filter(out, args[1]);
+            }
+            if (args[0].equalsIgnoreCase("stats")) {
+                for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
                 return filter(out, args[1]);
             }
         }
