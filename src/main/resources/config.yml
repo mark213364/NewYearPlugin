@@ -1,3 +1,6 @@
+# =========================
+# ВЫПАДЕНИЕ ПОДАРКОВ С МОБОВ
+# =========================
 drop-chance: 0.25
 drop-amount:
   min: 1
@@ -18,12 +21,18 @@ hostile-mobs:
 drop-cooldown: 0
 debug: false
 
+# =========================
+# СНЕЖНЫЙ БОЙ
+# =========================
 snow-fight:
   enabled: true
-  world: "snowarena"
+  world: "arena"
   interval-minutes: 30
   warn-minutes: 5
-  # Координаты спавна в мире арены (если не указаны — используется spawn мира)
+  duration-minutes: 4
+  knockback:
+    horizontal: 0.6
+    vertical: 0.35
   spawn:
     x: 0
     y: 64
