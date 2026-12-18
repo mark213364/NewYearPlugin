@@ -1,5 +1,6 @@
 package ru.example.newyear;
 
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -11,14 +12,26 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+
+import java.util.*;
 
 public class SnowFightManager {
     private final NewYearPlugin plugin;
     private BukkitTask startTask;
     private BukkitTask warnTask;
     private BukkitTask endTask;
+    private BukkitTask bossbarTask;
+    private BossBar bossBar;
     private long nextStartMillis = 0;
     private boolean active = false;
+
+    // Очки за попадания
+    private final Map<UUID, Integer> hits = new HashMap<>();
+    // Точки возврата
+    private final Map<UUID, Location> returnLocations = new HashMap<>();
 
     public SnowFightManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -47,6 +60,13 @@ public class SnowFightManager {
         if (startTask != null) { startTask.cancel(); startTask = null; }
         if (warnTask != null) { warnTask.cancel(); warnTask = null; }
         if (endTask != null) { endTask.cancel(); endTask = null; }
+        if (bossbarTask != null) { bossbarTask.cancel(); bossbarTask = null; }
+        if (bossBar != null) {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                p.hideBossBar(bossBar);
+            }
+            bossBar = null;
+        }
         active = false;
     }
 
@@ -59,6 +79,8 @@ public class SnowFightManager {
 
     private void announceStart() {
         active = true;
+        hits.clear();
+
         nextStartMillis = System.currentTimeMillis() + plugin.getConfigManager().getConfig()
                 .getInt("snow-fight.interval-minutes", 30) * 60L * 1000L;
 
@@ -75,13 +97,135 @@ public class SnowFightManager {
                 .decoration(TextDecoration.ITALIC, false));
 
         int duration = plugin.getConfigManager().getConfig().getInt("snow-fight.duration-minutes", 4);
-        endTask = Bukkit.getScheduler().runTaskLater(plugin, this::endEvent, duration * 60L * 20L);
+        int durationSeconds = duration * 60;
+
+        // BossBar таймер
+        bossBar = BossBar.bossBar(
+                Component.text("Снежный бой: " + durationSeconds + " сек").color(NamedTextColor.AQUA),
+                1.0f,
+                BossBar.Color.BLUE,
+                BossBar.Overlay.PROGRESS
+        );
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            p.showBossBar(bossBar);
+        }
+
+        final int[] remaining = {durationSeconds};
+        bossbarTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            remaining[0]--;
+            if (remaining[0] <= 0) {
+                bossbarTask.cancel();
+                return;
+            }
+            bossBar.progress(Math.min(1f, remaining[0] / (float) durationSeconds));
+            bossBar.name(Component.text("Снежный бой: " + formatTime(remaining[0])).color(NamedTextColor.AQUA));
+        }, 20L, 20L);
+
+        endTask = Bukkit.getScheduler().runTaskLater(plugin, this::endEvent, durationSeconds * 20L);
     }
 
     private void endEvent() {
         active = false;
-        Bukkit.broadcast(Component.text("❄ Снежный бой закончен!").color(NamedTextColor.RED)
-                .decoration(TextDecoration.ITALIC, false));
+
+        // Определяем победителя
+        UUID winnerUuid = null;
+        int maxHits = 0;
+        for (Map.Entry<UUID, Integer> entry : hits.entrySet()) {
+            if (entry.getValue() > maxHits) {
+                maxHits = entry.getValue();
+                winnerUuid = entry.getKey();
+            }
+        }
+
+        Player winner = winnerUuid != null ? Bukkit.getPlayer(winnerUuid) : null;
+
+        if (winner != null) {
+            Bukkit.broadcast(Component.text("🏆 Победитель снежного боя: ")
+                    .color(NamedTextColor.GOLD)
+                    .append(Component.text(winner.getName() + " (" + maxHits + " попаданий)").color(NamedTextColor.YELLOW))
+                    .decoration(TextDecoration.ITALIC, false));
+
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                p.showTitle(net.kyori.adventure.title.Title.title(
+                        Component.text("🏆 Победитель!").color(NamedTextColor.GOLD),
+                        Component.text(winner.getName()).color(NamedTextColor.YELLOW)
+                ));
+                p.playSound(p.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+            }
+        } else {
+            Bukkit.broadcast(Component.text("❄ Снежный бой закончен! Победителей нет.")
+                    .color(NamedTextColor.RED)
+                    .decoration(TextDecoration.ITALIC, false));
+        }
+
+        // Скрываем bossbar
+        if (bossBar != null) {
+            for (Player p : Bukkit.getOnlinePlayers()) p.hideBossBar(bossBar);
+            bossBar = null;
+        }
+
+        // Возврат через 10 секунд
+        int delay = plugin.getConfigManager().getConfig().getInt("snow-fight.return-delay-seconds", 10);
+        Bukkit.getScheduler().runTaskLater(plugin, this::returnAll, delay * 20L);
+    }
+
+    private void returnAll() {
+        String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (p.getWorld().getName().equalsIgnoreCase(worldName)) {
+                Location back = returnLocations.get(p.getUniqueId());
+                if (back != null) {
+                    p.teleport(back);
+                } else {
+                    World main = Bukkit.getWorlds().get(0);
+                    p.teleport(main.getSpawnLocation());
+                }
+                p.sendMessage("§aВы возвращены на спавн.");
+            }
+        }
+        returnLocations.clear();
+        hits.clear();
+        updateSidebar();
+    }
+
+    public void addHit(Player shooter, Player victim) {
+        hits.merge(shooter.getUniqueId(), 1, Integer::sum);
+        updateSidebar();
+    }
+
+    public int getHits(Player p) {
+        return hits.getOrDefault(p.getUniqueId(), 0);
+    }
+
+    public void updateSidebar() {
+        Scoreboard sb = Bukkit.getScoreboardManager().getMainScoreboard();
+        Objective obj = sb.getObjective("snowfight");
+        if (obj == null) {
+            obj = sb.registerNewObjective("snowfight", "dummy", "❄ Снежный бой");
+            obj.setDisplaySlot(DisplaySlot.SIDEBAR);
+        }
+
+        for (String entry : sb.getEntries()) {
+            sb.resetScores(entry);
+        }
+
+        int line = 10;
+        List<Map.Entry<UUID, Integer>> sorted = new ArrayList<>(hits.entrySet());
+        sorted.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
+
+        for (int i = 0; i < Math.min(5, sorted.size()); i++) {
+            Map.Entry<UUID, Integer> e = sorted.get(i);
+            Player p = Bukkit.getPlayer(e.getKey());
+            String name = p != null ? p.getName() : "???";
+            obj.getScore(name + ": " + e.getValue()).setScore(line--);
+        }
+        obj.getScore(" ").setScore(0);
+    }
+
+    private String formatTime(int seconds) {
+        int m = seconds / 60;
+        int s = seconds % 60;
+        return String.format("%02d:%02d", m, s);
     }
 
     public long getDelaySeconds() {
@@ -102,6 +246,10 @@ public class SnowFightManager {
             p.sendMessage("§cМир арены не найден: " + worldName);
             return;
         }
+
+        // Сохраняем точку возврата
+        returnLocations.putIfAbsent(p.getUniqueId(), p.getLocation());
+
         Location loc = world.getSpawnLocation();
         if (plugin.getConfigManager().getConfig().contains("snow-fight.spawn.x")) {
             loc = new Location(world,
