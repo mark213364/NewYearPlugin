@@ -32,8 +32,11 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
+        getServer().getPluginManager().registerEvents(new SnowFightListener(this), this);
 
-        getCommand("newyear").setExecutor(new CommandHandler(this));
+        CommandHandler cmd = new CommandHandler(this);
+        getCommand("newyear").setExecutor(cmd);
+        getCommand("newyear").setTabCompleter(cmd);
 
         snowFightManager.start();
 
