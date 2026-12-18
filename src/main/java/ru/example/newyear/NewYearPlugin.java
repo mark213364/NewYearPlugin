@@ -14,6 +14,7 @@ public class NewYearPlugin extends JavaPlugin {
     private RouletteManager rouletteManager;
     private ExchangeGUI exchangeGUI;
     private RouletteGUI rouletteGUI;
+    private SnowFightManager snowFightManager;
 
     @Override
     public void onEnable() {
@@ -26,20 +27,24 @@ public class NewYearPlugin extends JavaPlugin {
         exchangeGUI = new ExchangeGUI(this);
         rouletteGUI = new RouletteGUI(this);
         snowFightManager = new SnowFightManager(this);
-        snowFightManager.start();
-
-        getCommand("newyear").setExecutor(new CommandHandler(this));
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
 
+        getCommand("newyear").setExecutor(new CommandHandler(this));
+
+        snowFightManager.start();
+
         getLogger().info("NewYearPlugin enabled!");
     }
 
     @Override
     public void onDisable() {
+        if (snowFightManager != null) {
+            snowFightManager.stop();
+        }
         getLogger().info("NewYearPlugin disabled.");
     }
 
@@ -50,4 +55,5 @@ public class NewYearPlugin extends JavaPlugin {
     public RouletteManager getRouletteManager() { return rouletteManager; }
     public ExchangeGUI getExchangeGUI() { return exchangeGUI; }
     public RouletteGUI getRouletteGUI() { return rouletteGUI; }
+    public SnowFightManager getSnowFightManager() { return snowFightManager; }
 }
