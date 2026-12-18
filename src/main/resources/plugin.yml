@@ -1,16 +1,17 @@
 name: NewYearPlugin
-version: 2.2.1
+version: 1.2.0
 main: ru.example.newyear.NewYearPlugin
 api-version: '1.21'
 author: mark213364
 
 commands:
   newyear:
-    description: Управление плагином
-    usage: /newyear reload
+    description: Новогодние команды
     aliases: [ny]
-    permission: newyear.admin
+    permission: newyear.use
 
 permissions:
+  newyear.use:
+    default: true
   newyear.admin:
     default: op
