@@ -17,3 +17,16 @@ hostile-mobs:
   - ZOMBIE_VILLAGER
 drop-cooldown: 0
 debug: false
+
+snow-fight:
+  enabled: true
+  world: "snowarena"
+  # Интервал между боями в минутах
+  interval-minutes: 30
+  # За сколько минут предупреждать
+  warn-minutes: 5
+  # Координаты спавна в мире арены (если не указаны — используется spawn мира)
+  spawn:
+    x: 0
+    y: 64
+    z: 0
