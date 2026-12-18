@@ -25,6 +25,8 @@ public class NewYearPlugin extends JavaPlugin {
         rouletteManager = new RouletteManager(this);
         exchangeGUI = new ExchangeGUI(this);
         rouletteGUI = new RouletteGUI(this);
+        snowFightManager = new SnowFightManager(this);
+        snowFightManager.start();
 
         getCommand("newyear").setExecutor(new CommandHandler(this));
 
