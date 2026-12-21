@@ -15,6 +15,9 @@ import ru.example.newyear.NewYearPlugin;
 import ru.example.newyear.util.TextUtil;
 
 import java.util.List;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 public class ExchangeGUI {
     private final NewYearPlugin plugin;
@@ -22,17 +25,21 @@ public class ExchangeGUI {
     private final int size;
     private final int centerSlot;
     private final NamespacedKey modeKey;
+    private final Set<Inventory> openInventories = Collections.newSetFromMap(new WeakHashMap<>());
 
     public ExchangeGUI(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("exchange-gui.title", "&6Сдача подарков"));
-        this.size = plugin.getConfigManager().getSettings().getInt("exchange-gui.size", 27);
-        this.centerSlot = plugin.getConfigManager().getSettings().getInt("exchange-gui.center-slot", 13);
+        int configuredSize = plugin.getConfigManager().getSettings().getInt("exchange-gui.size", 27);
+        this.size = configuredSize >= 9 && configuredSize <= 54 && configuredSize % 9 == 0 ? configuredSize : 27;
+        int configuredCenter = plugin.getConfigManager().getSettings().getInt("exchange-gui.center-slot", 13);
+        this.centerSlot = configuredCenter >= 0 && configuredCenter < this.size ? configuredCenter : this.size / 2;
         this.modeKey = new NamespacedKey(plugin, "roulette_mode");
     }
 
     public void open(Player p) {
         Inventory inv = Bukkit.createInventory(null, size, title);
+        openInventories.add(inv);
 
         String mode = getMode(p);
         String modeDisplayRaw = plugin.getConfigManager().getSettings().getString(
@@ -67,13 +74,21 @@ public class ExchangeGUI {
         if (rightClick) {
             String current = getMode(p);
             String next = current.equals("single") ? "triple" : "single";
+            if (!isModeEnabled(next)) {
+                p.sendMessage("§cЭтот режим сейчас отключён.");
+                return;
+            }
             setMode(p, next);
             p.sendMessage("§aРежим открытия переключён на: §6" + next);
             open(p);
         } else {
             String mode = getMode(p);
-            int cost = plugin.getConfigManager().getSettings().getInt(
-                    "roulette.modes." + mode + ".cost", 1);
+            if (!isModeEnabled(mode)) {
+                p.sendMessage("§cЭтот режим сейчас отключён.");
+                return;
+            }
+            int cost = Math.max(1, plugin.getConfigManager().getSettings().getInt(
+                    "roulette.modes." + mode + ".cost", 1));
 
             if (!plugin.getGiftManager().takeGifts(p, cost)) {
                 p.sendMessage("§cНедостаточно подарков! Нужно: " + cost);
@@ -86,8 +101,20 @@ public class ExchangeGUI {
     }
 
     private String getMode(Player p) {
-        return p.getPersistentDataContainer().getOrDefault(
+        String mode = p.getPersistentDataContainer().getOrDefault(
                 modeKey, PersistentDataType.STRING, "single");
+        if ((mode.equals("single") || mode.equals("triple")) && isModeEnabled(mode)) return mode;
+        if (isModeEnabled("single")) return "single";
+        return "triple";
+    }
+
+    private boolean isModeEnabled(String mode) {
+        return plugin.getConfigManager().getSettings()
+                .getBoolean("roulette.modes." + mode + ".enabled", true);
+    }
+
+    public boolean isExchangeInventory(Inventory inventory) {
+        return openInventories.contains(inventory);
     }
 
     private void setMode(Player p, String mode) {
