@@ -1,6 +1,5 @@
 package ru.example.newyear.listeners;
 
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -15,23 +14,19 @@ import ru.example.newyear.NewYearPlugin;
 
 public class SantaBagListener implements Listener {
     private final NewYearPlugin plugin;
-    private final NamespacedKey receivedKey;
 
     public SantaBagListener(NewYearPlugin plugin) {
         this.plugin = plugin;
-        this.receivedKey = new NamespacedKey(plugin, "received_santa_bag");
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         boolean received = plugin.getPlayerDataManager().hasReceivedBag(p);
-        plugin.getLogger().info("SantaBagListener: hasReceivedBag(" + p.getName() + ") = " + received);
 
         if (!received) {
             plugin.getSantaBagManager().give(p);
             plugin.getPlayerDataManager().markReceivedBag(p);
-            plugin.getLogger().info("SantaBagListener: мешок выдан игроку " + p.getName());
         }
 
         plugin.getSantaBagManager().ensureSingle(p);
