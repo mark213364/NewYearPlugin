@@ -191,13 +191,14 @@ public class SnowFightManager {
             restoreScoreboard(player);
         }
         hits.clear();
-        updateSidebar();
+        for (Player online : Bukkit.getOnlinePlayers()) restoreScoreboard(online);
     }
 
     public void addHit(Player shooter, Player victim) {
         if (!active || shooter == null || victim == null || shooter.equals(victim)) return;
         if (!isInArena(shooter) || !isInArena(victim)) return;
         hits.merge(shooter.getUniqueId(), 1, Integer::sum);
+        plugin.getPlayerDataManager().addHit(shooter);
         updateSidebar();
     }
 
@@ -207,7 +208,7 @@ public class SnowFightManager {
     }
 
     public int getHits(Player p) {
-        return hits.getOrDefault(p.getUniqueId(), 0);
+        return plugin.getPlayerDataManager().getHits(p);
     }
 
     public void updateSidebar() {
