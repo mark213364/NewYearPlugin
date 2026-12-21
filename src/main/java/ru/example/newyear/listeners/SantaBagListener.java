@@ -9,6 +9,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import ru.example.newyear.NewYearPlugin;
 
@@ -23,7 +24,8 @@ public class SantaBagListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        Player p = e.getPlayer();        boolean received = plugin.getPlayerDataManager().hasReceivedBag(p);
+        Player p = e.getPlayer();
+        boolean received = plugin.getPlayerDataManager().hasReceivedBag(p);
         plugin.getLogger().info("SantaBagListener: hasReceivedBag(" + p.getName() + ") = " + received);
 
         if (!received) {
@@ -33,6 +35,17 @@ public class SantaBagListener implements Listener {
         }
 
         plugin.getSantaBagManager().ensureSingle(p);
+    }
+
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent e) {
+        Player player = e.getPlayer();
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && plugin.getSantaBagManager().countBags(player) == 0) {
+                plugin.getSantaBagManager().give(player);
+            }
+            if (player.isOnline()) plugin.getSantaBagManager().ensureSingle(player);
+        });
     }
 
     @EventHandler
