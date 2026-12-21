@@ -28,6 +28,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         switch (args[0].toLowerCase()) {
             case "reload" -> {
                 if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
+                for (Player online : Bukkit.getOnlinePlayers()) online.closeInventory();
                 plugin.getConfigManager().reload();
                 plugin.getRouletteManager().loadRewards();
                 plugin.reloadGuiManagers();
