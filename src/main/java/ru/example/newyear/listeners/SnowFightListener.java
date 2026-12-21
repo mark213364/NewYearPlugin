@@ -4,10 +4,13 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Snowball;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.block.Action;
 import org.bukkit.util.Vector;
 import ru.example.newyear.NewYearPlugin;
 
@@ -18,36 +21,42 @@ public class SnowFightListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent e) {
-        Player p = e.getPlayer();
-        if (!plugin.getSnowFightManager().isInArena(p)) return;
-
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Player player = e.getPlayer();
+        if (!plugin.getSnowFightManager().isInArena(player)) return;
         ItemStack item = e.getItem();
-        if (item != null && item.getType() == Material.SNOWBALL) {
-            e.setCancelled(false);
-            p.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1));
-        }
+        if (item == null || item.getType() != Material.SNOWBALL) return;
+
+        // Снежок возвращается после обработки броска, а не при любом клике/для обеих рук.
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && plugin.getSnowFightManager().isInArena(player)) {
+                player.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1))
+                        .values().forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
+            }
+        });
     }
 
     @EventHandler
     public void onProjectileHit(ProjectileHitEvent e) {
         if (!(e.getEntity() instanceof Snowball snowball)) return;
         if (!(e.getHitEntity() instanceof Player victim)) return;
+        if (!(snowball.getShooter() instanceof Player shooter)) return;
 
-        // Засчитываем очко стрелявшему
-        if (snowball.getShooter() instanceof Player shooter) {
-            plugin.getSnowFightManager().addHit(shooter, victim);
+        if (!plugin.getSnowFightManager().isInArena(shooter)
+                || !plugin.getSnowFightManager().isInArena(victim)
+                || shooter.getUniqueId().equals(victim.getUniqueId())) return;
+
+        plugin.getSnowFightManager().addHit(shooter, victim);
+
+        double horizontal = plugin.getConfigManager().getConfig().getDouble("snow-fight.knockback.horizontal", 0.6);
+        double vertical = plugin.getConfigManager().getConfig().getDouble("snow-fight.knockback.vertical", 0.35);
+        Vector direction = victim.getLocation().toVector().subtract(shooter.getLocation().toVector());
+        if (direction.lengthSquared() > 0) {
+            direction.normalize().multiply(horizontal).setY(vertical);
+            victim.setVelocity(direction);
         }
-
-        double h = plugin.getConfigManager().getConfig().getDouble("snow-fight.knockback.horizontal", 0.6);
-        double v = plugin.getConfigManager().getConfig().getDouble("snow-fight.knockback.vertical", 0.35);
-
-        Vector dir = victim.getLocation().toVector()
-                .subtract(snowball.getLocation().toVector())
-                .normalize()
-                .multiply(h);
-        dir.setY(v);
-        victim.setVelocity(dir);
     }
 }
