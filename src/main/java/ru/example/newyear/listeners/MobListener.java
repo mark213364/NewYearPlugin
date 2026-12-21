@@ -35,8 +35,8 @@ public class MobListener implements Listener {
         if (cooldownSeconds > 0 && previous != null
                 && now - previous < cooldownSeconds * 1000L) return;
 
-        int min = Math.max(0, config.getInt("drop-amount.min", 1));
-        int max = Math.max(min, config.getInt("drop-amount.max", min));
+        int min = Math.min(64, Math.max(0, config.getInt("drop-amount.min", 1)));
+        int max = Math.min(64, Math.max(min, config.getInt("drop-amount.max", min)));
         if (max == 0) return;
         int amount = ThreadLocalRandom.current().nextInt(min, max + 1);
         for (int i = 0; i < amount; i++) e.getDrops().add(plugin.getGiftManager().createGift());
