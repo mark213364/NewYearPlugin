@@ -43,6 +43,11 @@ public class NewYearPlugin extends JavaPlugin {
         getLogger().info("NewYearPlugin enabled!");
     }
 
+    public void reloadGuiManagers() {
+        exchangeGUI = new ExchangeGUI(this);
+        rouletteGUI = new RouletteGUI(this);
+    }
+
     @Override
     public void onDisable() {
         if (snowFightManager != null) {
