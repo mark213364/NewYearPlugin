@@ -24,6 +24,7 @@ public class SnowFightManager {
     private BukkitTask warnTask;
     private BukkitTask endTask;
     private BukkitTask bossbarTask;
+    private BukkitTask returnTask;
     private BossBar bossBar;
     private long nextStartMillis = 0;
     private boolean active = false;
@@ -72,6 +73,7 @@ public class SnowFightManager {
         if (warnTask != null) { warnTask.cancel(); warnTask = null; }
         if (endTask != null) { endTask.cancel(); endTask = null; }
         if (bossbarTask != null) { bossbarTask.cancel(); bossbarTask = null; }
+        if (returnTask != null) { returnTask.cancel(); returnTask = null; }
         if (bossBar != null) {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 p.hideBossBar(bossBar);
@@ -81,6 +83,7 @@ public class SnowFightManager {
         boolean wasActive = active;
         active = false;
         if (wasActive || !returnLocations.isEmpty()) returnAll();
+        for (Player online : Bukkit.getOnlinePlayers()) restoreScoreboard(online);
     }
 
     private void announceWarning() {
@@ -180,7 +183,10 @@ public class SnowFightManager {
 
         // Возврат через 10 секунд
         int delay = Math.max(0, plugin.getConfigManager().getConfig().getInt("snow-fight.return-delay-seconds", 10));
-        Bukkit.getScheduler().runTaskLater(plugin, this::returnAll, delay * 20L);
+        returnTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            returnTask = null;
+            returnAll();
+        }, delay * 20L);
     }
 
     private void returnAll() {
