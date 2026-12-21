@@ -6,22 +6,40 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import ru.example.newyear.NewYearPlugin;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+
 public class MobListener implements Listener {
     private final NewYearPlugin plugin;
+    private final Map<UUID, Long> lastDrop = new ConcurrentHashMap<>();
 
     public MobListener(NewYearPlugin plugin) { this.plugin = plugin; }
 
     @EventHandler
     public void onDeath(EntityDeathEvent e) {
-        if (e.getEntity().getKiller() == null) return;
-        String type = e.getEntity().getType().name();
-        if (!plugin.getConfigManager().getConfig().getStringList("hostile-mobs").contains(type)) return;
-        double chance = plugin.getConfigManager().getConfig().getDouble("drop-chance", 0.25);
-        if (Math.random() <= chance) {
-            int amount = plugin.getConfigManager().getConfig().getInt("drop-amount.max", 1);
-            for (int i = 0; i < amount; i++) {
-                e.getDrops().add(plugin.getGiftManager().createGift());
-            }
-        }
+        Player killer = e.getEntity().getKiller();
+        if (killer == null) return;
+
+        var config = plugin.getConfigManager().getConfig();
+        if (!config.getStringList("hostile-mobs").contains(e.getEntity().getType().name())) return;
+
+        double chance = Math.max(0.0, Math.min(1.0, config.getDouble("drop-chance", 0.25)));
+        if (ThreadLocalRandom.current().nextDouble() >= chance) return;
+
+        long cooldownSeconds = Math.max(0L, config.getLong("drop-cooldown", 0L));
+        long now = System.currentTimeMillis();
+        UUID uuid = killer.getUniqueId();
+        Long previous = lastDrop.get(uuid);
+        if (cooldownSeconds > 0 && previous != null
+                && now - previous < cooldownSeconds * 1000L) return;
+
+        int min = Math.max(0, config.getInt("drop-amount.min", 1));
+        int max = Math.max(min, config.getInt("drop-amount.max", min));
+        if (max == 0) return;
+        int amount = ThreadLocalRandom.current().nextInt(min, max + 1);
+        for (int i = 0; i < amount; i++) e.getDrops().add(plugin.getGiftManager().createGift());
+        if (amount > 0 && cooldownSeconds > 0) lastDrop.put(uuid, now);
     }
 }
