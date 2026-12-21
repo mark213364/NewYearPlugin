@@ -82,6 +82,7 @@ public class SnowFightManager {
         }
         boolean wasActive = active;
         active = false;
+        nextStartMillis = 0L;
         if (wasActive || !returnLocations.isEmpty()) returnAll();
         for (Player online : Bukkit.getOnlinePlayers()) restoreScoreboard(online);
     }
@@ -143,6 +144,10 @@ public class SnowFightManager {
 
     private void endEvent() {
         active = false;
+        if (bossbarTask != null) {
+            bossbarTask.cancel();
+            bossbarTask = null;
+        }
 
         // Определяем победителя
         UUID winnerUuid = null;
