@@ -43,7 +43,7 @@ public class RouletteManager {
                         + " — amount и weight должны быть больше нуля.");
                 continue;
             }
-            rewards.add(new Reward(key, material, amount, weight));
+            rewards.add(new Reward(plugin, key, material, amount, weight));
         }
 
         plugin.getLogger().info("RouletteManager: загружено наград = " + rewards.size());
@@ -59,7 +59,7 @@ public class RouletteManager {
     public Reward pickReward() {
         if (rewards.isEmpty()) {
             plugin.getLogger().warning("RouletteManager: список наград пуст! Возвращаю алмаз.");
-            return new Reward("fallback", Material.DIAMOND, 1, 1);
+            return new Reward(plugin, "fallback", Material.DIAMOND, 1, 1);
         }
 
         long total = 0L;
@@ -79,12 +79,14 @@ public class RouletteManager {
     }
 
     public static class Reward {
+        private final NewYearPlugin plugin;
         public final String id;
         public final Material material;
         public final int amount;
         public final int weight;
 
-        public Reward(String id, Material material, int amount, int weight) {
+        public Reward(NewYearPlugin plugin, String id, Material material, int amount, int weight) {
+            this.plugin = plugin;
             this.id = id;
             this.material = material;
             this.amount = amount;
@@ -92,7 +94,16 @@ public class RouletteManager {
         }
 
         public ItemStack toItem() {
-            return new ItemStack(material, amount);
+            ItemStack item;
+            if (id.equalsIgnoreCase("present") || material == Material.PLAYER_HEAD) {
+                item = plugin.getGiftManager().createGift();
+            } else if (id.equalsIgnoreCase("santa_bag") || id.equalsIgnoreCase("santabag")) {
+                item = plugin.getSantaBagManager().createBag();
+            } else {
+                item = new ItemStack(material);
+            }
+            item.setAmount(Math.max(1, amount));
+            return item;
         }
     }
 }
