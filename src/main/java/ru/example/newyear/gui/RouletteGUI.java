@@ -13,21 +13,26 @@ import ru.example.newyear.util.ItemBuilder;
 import ru.example.newyear.util.TextUtil;
 
 import java.util.List;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 public class RouletteGUI {
     private final NewYearPlugin plugin;
     private final String title;
     private final int size;
+    private final Set<Inventory> openInventories = Collections.newSetFromMap(new WeakHashMap<>());
 
     public RouletteGUI(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("roulette.title", "&6Рулетка подарков"));
         int configuredSize = plugin.getConfigManager().getSettings().getInt("roulette.size", 27);
-        this.size = configuredSize >= 9 && configuredSize <= 54 && configuredSize % 9 == 0 ? configuredSize : 27;
+        this.size = configuredSize >= 27 && configuredSize <= 54 && configuredSize % 9 == 0 ? configuredSize : 27;
     }
 
     public void open(Player p, int spins) {
         Inventory inv = Bukkit.createInventory(null, size, title);
+        openInventories.add(inv);
         fillBorder(inv);
         p.openInventory(inv);
         startSpin(p, inv, spins);
@@ -123,6 +128,10 @@ public class RouletteGUI {
                 step++;
             }
         }.runTaskTimer(plugin, 0, delay);
+    }
+
+    public boolean isRouletteInventory(Inventory inventory) {
+        return openInventories.contains(inventory);
     }
 
     public String getTitle() { return title; }
