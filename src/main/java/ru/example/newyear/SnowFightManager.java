@@ -257,6 +257,23 @@ public class SnowFightManager {
         return Math.max(0, diff / 1000L);
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    public void handleJoin(Player player) {
+        Location back = returnLocations.get(player.getUniqueId());
+        if (active && back != null) {
+            joinArena(player);
+            return;
+        }
+        if (!active && back != null) {
+            if (back.getWorld() != null) player.teleport(back);
+            returnLocations.remove(player.getUniqueId());
+            restoreScoreboard(player);
+        }
+    }
+
     public boolean isInArena(Player p) {
         String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
         return p.getWorld().getName().equalsIgnoreCase(worldName);
