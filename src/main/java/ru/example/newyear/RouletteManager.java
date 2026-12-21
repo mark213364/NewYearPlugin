@@ -66,7 +66,7 @@ public class RouletteManager {
         for (Reward r : rewards) total += r.weight;
         if (total <= 0L) {
             plugin.getLogger().severe("RouletteManager: сумма весов наград некорректна.");
-            return new Reward("fallback", Material.DIAMOND, 1, 1);
+            return new Reward(plugin, "fallback", Material.DIAMOND, 1, 1);
         }
         long roll = random.nextLong(total);
 
