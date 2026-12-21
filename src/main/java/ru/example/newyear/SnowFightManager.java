@@ -40,19 +40,29 @@ public class SnowFightManager {
 
     public void start() {
         stop();
+        scheduleNextEvent();
+    }
 
-        if (!plugin.getConfigManager().getConfig().getBoolean("snow-fight.enabled", true)) return;
+    public void startNow() {
+        stop();
+        announceStart();
+        scheduleNextEvent();
+    }
 
-        int interval = plugin.getConfigManager().getConfig().getInt("snow-fight.interval-minutes", 30);
-        int warn = plugin.getConfigManager().getConfig().getInt("snow-fight.warn-minutes", 5);
+    private void scheduleNextEvent() {
+        if (!plugin.getConfigManager().getConfig().getBoolean("snow-fight.enabled", true)) {
+            nextStartMillis = 0L;
+            return;
+        }
 
+        int interval = Math.max(1, plugin.getConfigManager().getConfig().getInt("snow-fight.interval-minutes", 30));
+        int warn = Math.max(0, Math.min(interval, plugin.getConfigManager().getConfig().getInt("snow-fight.warn-minutes", 5)));
         long intervalTicks = interval * 60L * 20L;
         long warnTicks = (interval - warn) * 60L * 20L;
 
         nextStartMillis = System.currentTimeMillis() + intervalTicks * 50L;
-
         startTask = Bukkit.getScheduler().runTaskTimer(plugin, this::announceStart, intervalTicks, intervalTicks);
-        if (warn > 0) {
+        if (warn > 0 && warnTicks > 0) {
             warnTask = Bukkit.getScheduler().runTaskTimer(plugin, this::announceWarning, warnTicks, intervalTicks);
         }
     }
