@@ -2,7 +2,7 @@ plugins {
     java
 }
 
-group = "ru.newyear"
+group = "ru.example.newyear"
 version = "2.0.0"
 
 repositories {
@@ -11,7 +11,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.277-stable")
 }
 
 java {
