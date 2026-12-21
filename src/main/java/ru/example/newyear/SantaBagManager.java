@@ -14,27 +14,26 @@ import java.util.List;
 
 public class SantaBagManager {
     private final NamespacedKey bagKey;
-    private static final Material BAG_MATERIAL = Material.matchMaterial("red_bundle");
+    private final Material bagMaterial;
 
     public SantaBagManager(NewYearPlugin plugin) {
         this.bagKey = new NamespacedKey(plugin, "santa_bag");
-        plugin.getLogger().info("SantaBagManager: BAG_MATERIAL = " + BAG_MATERIAL);
+        Material material = Material.matchMaterial("red_bundle");
+        if (material == null) material = Material.matchMaterial("bundle");
+        if (material == null) material = Material.PAPER;
+        this.bagMaterial = material;
+        plugin.getLogger().info("SantaBagManager: bag material = " + bagMaterial);
     }
 
     public boolean isBag(ItemStack item) {
-        if (item == null || BAG_MATERIAL == null) return false;
-        if (item.getType() != BAG_MATERIAL) return false;
+        if (item == null || item.getType() != bagMaterial) return false;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return false;
         return meta.getPersistentDataContainer().has(bagKey, PersistentDataType.BYTE);
     }
 
     public ItemStack createBag() {
-        if (BAG_MATERIAL == null) {
-            return new ItemStack(Material.PAPER);
-        }
-
-        ItemStack item = new ItemStack(BAG_MATERIAL);
+        ItemStack item = new ItemStack(bagMaterial);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
@@ -54,7 +53,8 @@ public class SantaBagManager {
 
     public void give(Player p) {
         if (countBags(p) > 0) return;
-        p.getInventory().addItem(createBag());
+        p.getInventory().addItem(createBag()).values()
+                .forEach(leftover -> p.getWorld().dropItemNaturally(p.getLocation(), leftover));
     }
 
     public void ensureSingle(Player p) {
