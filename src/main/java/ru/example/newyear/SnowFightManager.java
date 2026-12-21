@@ -32,6 +32,7 @@ public class SnowFightManager {
     private final Map<UUID, Integer> hits = new HashMap<>();
     // Точки возврата
     private final Map<UUID, Location> returnLocations = new HashMap<>();
+    private final Map<UUID, Scoreboard> previousScoreboards = new HashMap<>();
 
     public SnowFightManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -67,7 +68,9 @@ public class SnowFightManager {
             }
             bossBar = null;
         }
+        boolean wasActive = active;
         active = false;
+        if (wasActive || !returnLocations.isEmpty()) returnAll();
     }
 
     private void announceWarning() {
@@ -109,6 +112,7 @@ public class SnowFightManager {
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.showBossBar(bossBar);
         }
+        updateSidebar();
 
         final int[] remaining = {durationSeconds};
         bossbarTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
@@ -171,26 +175,35 @@ public class SnowFightManager {
 
     private void returnAll() {
         String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            if (p.getWorld().getName().equalsIgnoreCase(worldName)) {
-                Location back = returnLocations.get(p.getUniqueId());
-                if (back != null) {
-                    p.teleport(back);
-                } else {
-                    World main = Bukkit.getWorlds().get(0);
-                    p.teleport(main.getSpawnLocation());
+        for (Map.Entry<UUID, Location> entry : new ArrayList<>(returnLocations.entrySet())) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null || !player.isOnline()) continue;
+            if (player.getWorld().getName().equalsIgnoreCase(worldName)) {
+                Location back = entry.getValue();
+                if (back != null && back.getWorld() != null) {
+                    player.teleport(back);
+                } else if (!Bukkit.getWorlds().isEmpty()) {
+                    player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
                 }
-                p.sendMessage("§aВы возвращены на спавн.");
+                player.sendMessage("§aВы возвращены на прежнее место.");
             }
+            returnLocations.remove(entry.getKey());
+            restoreScoreboard(player);
         }
-        returnLocations.clear();
         hits.clear();
         updateSidebar();
     }
 
     public void addHit(Player shooter, Player victim) {
+        if (!active || shooter == null || victim == null || shooter.equals(victim)) return;
+        if (!isInArena(shooter) || !isInArena(victim)) return;
         hits.merge(shooter.getUniqueId(), 1, Integer::sum);
         updateSidebar();
+    }
+
+    private void restoreScoreboard(Player player) {
+        Scoreboard previous = previousScoreboards.remove(player.getUniqueId());
+        if (previous != null) player.setScoreboard(previous);
     }
 
     public int getHits(Player p) {
@@ -198,28 +211,27 @@ public class SnowFightManager {
     }
 
     public void updateSidebar() {
-        Scoreboard sb = Bukkit.getScoreboardManager().getMainScoreboard();
-        Objective obj = sb.getObjective("snowfight");
-        if (obj == null) {
-            obj = sb.registerNewObjective("snowfight", "dummy", "❄ Снежный бой");
-            obj.setDisplaySlot(DisplaySlot.SIDEBAR);
-        }
-
-        for (String entry : sb.getEntries()) {
-            sb.resetScores(entry);
-        }
-
-        int line = 10;
+        if (Bukkit.getScoreboardManager() == null) return;
         List<Map.Entry<UUID, Integer>> sorted = new ArrayList<>(hits.entrySet());
         sorted.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
 
-        for (int i = 0; i < Math.min(5, sorted.size()); i++) {
-            Map.Entry<UUID, Integer> e = sorted.get(i);
-            Player p = Bukkit.getPlayer(e.getKey());
-            String name = p != null ? p.getName() : "???";
-            obj.getScore(name + ": " + e.getValue()).setScore(line--);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!isInArena(player)) continue;
+            previousScoreboards.putIfAbsent(player.getUniqueId(), player.getScoreboard());
+            Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
+            Objective objective = board.registerNewObjective("snowfight", "dummy", "❄ Снежный бой");
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+
+            objective.getScore("Топ попаданий").setScore(6);
+            int line = 5;
+            for (int i = 0; i < Math.min(5, sorted.size()); i++) {
+                Map.Entry<UUID, Integer> entry = sorted.get(i);
+                Player scorer = Bukkit.getPlayer(entry.getKey());
+                String name = scorer != null ? scorer.getName() : "Игрок";
+                objective.getScore(name + ": " + entry.getValue()).setScore(line--);
+            }
+            player.setScoreboard(board);
         }
-        obj.getScore(" ").setScore(0);
     }
 
     private String formatTime(int seconds) {
@@ -243,7 +255,16 @@ public class SnowFightManager {
         String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
         World world = Bukkit.getWorld(worldName);
         if (world == null) {
-            p.sendMessage("§cМир арены не найден: " + worldName);
+            world = Bukkit.getWorlds().stream()
+                    .filter(candidate -> candidate.getName().equalsIgnoreCase(worldName))
+                    .findFirst().orElse(null);
+        }
+        if (world == null) {
+            String loaded = Bukkit.getWorlds().stream().map(World::getName)
+                    .reduce((a, b) -> a + ", " + b).orElse("нет загруженных миров");
+            p.sendMessage("§cМир арены не зарегистрирован в Bukkit: " + worldName);
+            plugin.getLogger().warning("Мир арены '" + worldName + "' не найден в Bukkit. Загруженные миры: " + loaded
+                    + ". Плагин Worlds может хранить мир отдельно; автоматическое создание отключено во избежание дубликата.");
             return;
         }
 
@@ -258,7 +279,10 @@ public class SnowFightManager {
                     plugin.getConfigManager().getConfig().getInt("snow-fight.spawn.z", 0));
         }
         p.teleport(loc);
-        p.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1));
+        if (active && bossBar != null) p.showBossBar(bossBar);
+        if (active) updateSidebar();
+        p.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1))
+                .values().forEach(leftover -> p.getWorld().dropItemNaturally(p.getLocation(), leftover));
         p.sendMessage("§aВы телепортированы на снежный бой!");
     }
 }
