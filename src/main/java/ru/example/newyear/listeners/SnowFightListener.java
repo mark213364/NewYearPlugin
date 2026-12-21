@@ -8,6 +8,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.block.Action;
@@ -19,6 +20,12 @@ public class SnowFightListener implements Listener {
 
     public SnowFightListener(NewYearPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        plugin.getServer().getScheduler().runTask(plugin,
+                () -> plugin.getSnowFightManager().handleJoin(event.getPlayer()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -45,7 +52,8 @@ public class SnowFightListener implements Listener {
         if (!(e.getHitEntity() instanceof Player victim)) return;
         if (!(snowball.getShooter() instanceof Player shooter)) return;
 
-        if (!plugin.getSnowFightManager().isInArena(shooter)
+        if (!plugin.getSnowFightManager().isActive()
+                || !plugin.getSnowFightManager().isInArena(shooter)
                 || !plugin.getSnowFightManager().isInArena(victim)
                 || shooter.getUniqueId().equals(victim.getUniqueId())) return;
 
