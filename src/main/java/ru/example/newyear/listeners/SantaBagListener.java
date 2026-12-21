@@ -23,12 +23,7 @@ public class SantaBagListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        Player p = e.getPlayer();
-
-        // ВРЕМЕННО: сбрасываем старый флаг, чтобы мешок выдался заново
-        p.getPersistentDataContainer().remove(receivedKey);
-
-        boolean received = plugin.getPlayerDataManager().hasReceivedBag(p);
+        Player p = e.getPlayer();        boolean received = plugin.getPlayerDataManager().hasReceivedBag(p);
         plugin.getLogger().info("SantaBagListener: hasReceivedBag(" + p.getName() + ") = " + received);
 
         if (!received) {
