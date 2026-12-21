@@ -30,6 +30,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
                 plugin.getConfigManager().reload();
                 plugin.getRouletteManager().loadRewards();
+                plugin.reloadGuiManagers();
                 plugin.getSnowFightManager().start();
                 sender.sendMessage("§a[NewYearPlugin] Конфиги перезагружены!");
             }
@@ -55,8 +56,8 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 }
                 if (args[1].equalsIgnoreCase("start")) {
                     if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
-                    plugin.getSnowFightManager().start();
-                    sender.sendMessage("§aИвент перезапущен.");
+                    plugin.getSnowFightManager().startNow();
+                    sender.sendMessage("§aСнежный бой запущен!");
                 }
                 if (args[1].equalsIgnoreCase("stop")) {
                     if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
