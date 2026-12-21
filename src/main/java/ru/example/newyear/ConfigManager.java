@@ -20,6 +20,7 @@ public class ConfigManager {
 
     public void reload() {
         plugin.saveDefaultConfig();
+        plugin.reloadConfig();
         config = plugin.getConfig();
 
         File settingsFile = new File(plugin.getDataFolder(), "settings.yml");
@@ -32,7 +33,9 @@ public class ConfigManager {
                 settings.setDefaults(YamlConfiguration.loadConfiguration(
                         new InputStreamReader(in, StandardCharsets.UTF_8)));
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Не удалось загрузить значения settings.yml по умолчанию: " + ex.getMessage());
+        }
     }
 
     public FileConfiguration getConfig() { return config; }
