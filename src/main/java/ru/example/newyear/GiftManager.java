@@ -58,7 +58,7 @@ public class GiftManager {
     }
 
     public boolean takeGifts(Player p, int amount) {
-        if (countGifts(p) < amount) return false;
+        if (amount <= 0 || countGifts(p) < amount) return false;
 
         int left = amount;
         ItemStack[] contents = p.getInventory().getContents();
