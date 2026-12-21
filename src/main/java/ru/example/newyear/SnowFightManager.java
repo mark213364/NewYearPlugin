@@ -262,13 +262,18 @@ public class SnowFightManager {
     }
 
     public void handleJoin(Player player) {
+        if (active && bossBar != null) player.showBossBar(bossBar);
         Location back = returnLocations.get(player.getUniqueId());
         if (active && back != null) {
             joinArena(player);
             return;
         }
         if (!active && back != null) {
-            if (back.getWorld() != null) player.teleport(back);
+            if (back.getWorld() != null) {
+                player.teleport(back);
+            } else if (!Bukkit.getWorlds().isEmpty()) {
+                player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
+            }
             returnLocations.remove(player.getUniqueId());
             restoreScoreboard(player);
         }
