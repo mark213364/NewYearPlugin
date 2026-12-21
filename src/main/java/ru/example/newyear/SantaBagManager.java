@@ -58,11 +58,15 @@ public class SantaBagManager {
     }
 
     public void ensureSingle(Player p) {
-        int count = 0;
-        for (ItemStack item : p.getInventory().getContents()) {
-            if (isBag(item)) {
-                count++;
-                if (count > 1) item.setAmount(0);
+        boolean found = false;
+        for (int i = 0; i < p.getInventory().getSize(); i++) {
+            ItemStack item = p.getInventory().getItem(i);
+            if (!isBag(item)) continue;
+            if (found) {
+                p.getInventory().setItem(i, null);
+            } else {
+                found = true;
+                if (item.getAmount() > 1) item.setAmount(1);
             }
         }
     }
@@ -70,7 +74,7 @@ public class SantaBagManager {
     public int countBags(Player p) {
         int count = 0;
         for (ItemStack item : p.getInventory().getContents()) {
-            if (isBag(item)) count++;
+            if (isBag(item)) count += item.getAmount();
         }
         return count;
     }
