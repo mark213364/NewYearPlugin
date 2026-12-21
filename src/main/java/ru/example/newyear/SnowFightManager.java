@@ -94,8 +94,8 @@ public class SnowFightManager {
         active = true;
         hits.clear();
 
-        nextStartMillis = System.currentTimeMillis() + plugin.getConfigManager().getConfig()
-                .getInt("snow-fight.interval-minutes", 30) * 60L * 1000L;
+        int intervalMinutes = Math.max(1, plugin.getConfigManager().getConfig().getInt("snow-fight.interval-minutes", 30));
+        nextStartMillis = System.currentTimeMillis() + intervalMinutes * 60L * 1000L;
 
         Component click = Component.text("[Клик!]")
                 .color(NamedTextColor.GREEN)
@@ -109,7 +109,7 @@ public class SnowFightManager {
                 .append(Component.text(" — телепорт на арену").color(NamedTextColor.GRAY))
                 .decoration(TextDecoration.ITALIC, false));
 
-        int duration = plugin.getConfigManager().getConfig().getInt("snow-fight.duration-minutes", 4);
+        int duration = Math.max(1, plugin.getConfigManager().getConfig().getInt("snow-fight.duration-minutes", 4));
         int durationSeconds = duration * 60;
 
         // BossBar таймер
@@ -179,7 +179,7 @@ public class SnowFightManager {
         }
 
         // Возврат через 10 секунд
-        int delay = plugin.getConfigManager().getConfig().getInt("snow-fight.return-delay-seconds", 10);
+        int delay = Math.max(0, plugin.getConfigManager().getConfig().getInt("snow-fight.return-delay-seconds", 10));
         Bukkit.getScheduler().runTaskLater(plugin, this::returnAll, delay * 20L);
     }
 
