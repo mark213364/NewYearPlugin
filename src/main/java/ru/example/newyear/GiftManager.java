@@ -39,6 +39,7 @@ public class GiftManager {
             meta.setPlayerProfile(profile);
 
             meta.getPersistentDataContainer().set(giftKey, PersistentDataType.BYTE, (byte) 1);
+            meta.setMaxStackSize(16);
 
             // Название с §c§k§labcde и т.д.
             meta.setDisplayName("§c§k§labcde§r§r§r§l Подарок §r§c§k§labcde§r§r§r");
