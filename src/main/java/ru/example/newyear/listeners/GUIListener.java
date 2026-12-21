@@ -5,6 +5,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
 import ru.example.newyear.NewYearPlugin;
 
 public class GUIListener implements Listener {
@@ -16,18 +17,15 @@ public class GUIListener implements Listener {
 
     @EventHandler
     public void onClick(InventoryClickEvent e) {
-        String title = e.getView().getTitle();
-
-        if (title.equals(plugin.getExchangeGUI().getTitle())) {
+        Inventory top = e.getView().getTopInventory();
+        if (plugin.getExchangeGUI().isExchangeInventory(top)) {
             e.setCancelled(true);
-
-            if (!(e.getWhoClicked() instanceof Player p)) return;
-
-            boolean rightClick = e.getClick() == ClickType.RIGHT
-                    || e.getClick() == ClickType.SHIFT_RIGHT;
-
-            plugin.getExchangeGUI().handleClick(p, e.getRawSlot(), rightClick);
-        } else if (title.equals(plugin.getRouletteGUI().getTitle())) {
+            if (!(e.getWhoClicked() instanceof Player player)) return;
+            boolean rightClick = e.getClick() == ClickType.RIGHT;
+            plugin.getExchangeGUI().handleClick(player, e.getRawSlot(), rightClick);
+            return;
+        }
+        if (plugin.getRouletteGUI().isRouletteInventory(top)) {
             e.setCancelled(true);
         }
     }
