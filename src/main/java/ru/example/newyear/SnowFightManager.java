@@ -115,7 +115,8 @@ public class SnowFightManager {
                 .append(Component.text(" — телепорт на арену").color(NamedTextColor.GRAY))
                 .decoration(TextDecoration.ITALIC, false));
 
-        int duration = Math.max(1, plugin.getConfigManager().getConfig().getInt("snow-fight.duration-minutes", 4));
+        int duration = Math.min(1440, Math.max(1,
+                plugin.getConfigManager().getConfig().getInt("snow-fight.duration-minutes", 4)));
         int durationSeconds = duration * 60;
 
         // BossBar таймер
@@ -197,19 +198,16 @@ public class SnowFightManager {
     }
 
     private void returnAll() {
-        String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
         for (Map.Entry<UUID, Location> entry : new ArrayList<>(returnLocations.entrySet())) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null || !player.isOnline()) continue;
-            if (player.getWorld().getName().equalsIgnoreCase(worldName)) {
-                Location back = entry.getValue();
-                if (back != null && back.getWorld() != null) {
-                    player.teleport(back);
-                } else if (!Bukkit.getWorlds().isEmpty()) {
-                    player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
-                }
-                player.sendMessage("§aВы возвращены на прежнее место.");
+            Location back = entry.getValue();
+            if (back != null && back.getWorld() != null) {
+                player.teleport(back);
+            } else if (!Bukkit.getWorlds().isEmpty()) {
+                player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
             }
+            player.sendMessage("§aВы возвращены на прежнее место.");
             returnLocations.remove(entry.getKey());
             restoreScoreboard(player);
         }
