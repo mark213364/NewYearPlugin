@@ -5,6 +5,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import ru.example.newyear.NewYearPlugin;
 
@@ -13,6 +14,15 @@ public class GUIListener implements Listener {
 
     public GUIListener(NewYearPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onDrag(InventoryDragEvent e) {
+        Inventory top = e.getView().getTopInventory();
+        if (plugin.getExchangeGUI().isExchangeInventory(top)
+                || plugin.getRouletteGUI().isRouletteInventory(top)) {
+            e.setCancelled(true);
+        }
     }
 
     @EventHandler
