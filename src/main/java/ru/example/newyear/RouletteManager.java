@@ -38,6 +38,11 @@ public class RouletteManager {
             }
             int amount = section.getInt(key + ".amount", 1);
             int weight = section.getInt(key + ".weight", 1);
+            if (amount <= 0 || weight <= 0) {
+                plugin.getLogger().warning("RouletteManager: пропущена награда " + key
+                        + " — amount и weight должны быть больше нуля.");
+                continue;
+            }
             rewards.add(new Reward(key, material, amount, weight));
         }
 
@@ -57,11 +62,15 @@ public class RouletteManager {
             return new Reward("fallback", Material.DIAMOND, 1, 1);
         }
 
-        int total = 0;
+        long total = 0L;
         for (Reward r : rewards) total += r.weight;
-        int roll = random.nextInt(total);
+        if (total <= 0L) {
+            plugin.getLogger().severe("RouletteManager: сумма весов наград некорректна.");
+            return new Reward("fallback", Material.DIAMOND, 1, 1);
+        }
+        long roll = random.nextLong(total);
 
-        int cumulative = 0;
+        long cumulative = 0L;
         for (Reward r : rewards) {
             cumulative += r.weight;
             if (roll < cumulative) return r;
