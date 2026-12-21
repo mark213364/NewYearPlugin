@@ -31,7 +31,7 @@ public class GUIListener implements Listener {
         if (plugin.getExchangeGUI().isExchangeInventory(top)) {
             e.setCancelled(true);
             if (!(e.getWhoClicked() instanceof Player player)) return;
-            boolean rightClick = e.getClick() == ClickType.RIGHT;
+            boolean rightClick = e.getClick() == ClickType.RIGHT || e.getClick() == ClickType.SHIFT_RIGHT;
             plugin.getExchangeGUI().handleClick(player, e.getRawSlot(), rightClick);
             return;
         }
