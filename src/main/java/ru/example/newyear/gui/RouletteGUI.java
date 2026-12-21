@@ -22,7 +22,8 @@ public class RouletteGUI {
     public RouletteGUI(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("roulette.title", "&6Рулетка подарков"));
-        this.size = plugin.getConfigManager().getSettings().getInt("roulette.size", 27);
+        int configuredSize = plugin.getConfigManager().getSettings().getInt("roulette.size", 27);
+        this.size = configuredSize >= 9 && configuredSize <= 54 && configuredSize % 9 == 0 ? configuredSize : 27;
     }
 
     public void open(Player p, int spins) {
@@ -39,10 +40,13 @@ public class RouletteGUI {
 
     private void startSpin(Player p, Inventory inv, int spinsLeft) {
         List<Integer> slots = plugin.getConfigManager().getSettings().getIntegerList("roulette.spin-slots");
-        if (slots.isEmpty()) slots = List.of(10, 11, 12, 13, 14, 15, 16);
+        if (slots.size() < 3 || slots.stream().anyMatch(slot -> slot < 0 || slot >= inv.getSize())
+                || slots.stream().distinct().count() != slots.size()) {
+            slots = List.of(10, 11, 12, 13, 14, 15, 16);
+        }
 
-        int delay = plugin.getConfigManager().getSettings().getInt("roulette.spin-delay", 2);
-        int steps = plugin.getConfigManager().getSettings().getInt("roulette.spin-steps", 20);
+        int delay = Math.max(1, plugin.getConfigManager().getSettings().getInt("roulette.spin-delay", 2));
+        int steps = Math.max(1, plugin.getConfigManager().getSettings().getInt("roulette.spin-steps", 20));
 
         List<RouletteManager.Reward> allRewards = plugin.getRouletteManager().getRewards();
         if (allRewards.isEmpty()) {
@@ -79,6 +83,10 @@ public class RouletteGUI {
 
             @Override
             public void run() {
+                if (!p.isOnline() || p.getOpenInventory().getTopInventory() != inv) {
+                    cancel();
+                    return;
+                }
                 // Заполняем слоты видимой частью ленты
                 for (int i = 0; i < n; i++) {
                     int index = (shift + i) % rewards.size();
@@ -89,12 +97,14 @@ public class RouletteGUI {
                     // В центре уже должен быть finalReward благодаря расчёту
                     p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                     p.sendMessage("§eВы выиграли: §6" + finalReward.material.name() + " x" + finalReward.amount);
-                    p.getInventory().addItem(finalItem);
+                    p.getInventory().addItem(finalItem).values()
+                            .forEach(leftover -> p.getWorld().dropItemNaturally(p.getLocation(), leftover));
 
                     // Ждём 3 секунды, затем закрываем
                     new BukkitRunnable() {
                         @Override
                         public void run() {
+                            if (!p.isOnline() || p.getOpenInventory().getTopInventory() != inv) return;
                             if (spinsLeft > 1) {
                                 p.closeInventory();
                                 open(p, spinsLeft - 1);
