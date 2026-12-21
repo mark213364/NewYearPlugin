@@ -9,6 +9,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import java.io.File;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
@@ -297,23 +299,59 @@ public class SnowFightManager {
 
     public void joinArena(Player p) {
         String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
-        World world = Bukkit.getWorld(worldName);
+        World world = findWorld(worldName);
         if (world == null) {
-            world = Bukkit.getWorlds().stream()
-                    .filter(candidate -> candidate.getName().equalsIgnoreCase(worldName))
-                    .findFirst().orElse(null);
-        }
-        if (world == null) {
+            File worldFolder = new File(Bukkit.getWorldContainer(), worldName);
+            File levelData = new File(worldFolder, "level.dat");
+            if (levelData.isFile()) {
+                p.sendMessage("§eМир арены найден на диске. Загружаю...");
+                loadExistingArenaWorld(p, worldName);
+                return;
+            }
+
             String loaded = Bukkit.getWorlds().stream().map(World::getName)
                     .reduce((a, b) -> a + ", " + b).orElse("нет загруженных миров");
             p.sendMessage("§cМир арены не зарегистрирован в Bukkit: " + worldName);
             plugin.getLogger().warning("Мир арены '" + worldName + "' не найден в Bukkit. Загруженные миры: " + loaded
-                    + ". Плагин Worlds может хранить мир отдельно; автоматическое создание отключено во избежание дубликата.");
+                    + ". Папка мира не найдена в world container; новый мир автоматически не создаётся.");
             return;
         }
+        teleportToArena(p, world);
+    }
 
-        // Сохраняем точку возврата
-        returnLocations.putIfAbsent(p.getUniqueId(), p.getLocation());
+    private World findWorld(String worldName) {
+        World world = Bukkit.getWorld(worldName);
+        if (world != null) return world;
+        return Bukkit.getWorlds().stream()
+                .filter(candidate -> candidate.getName().equalsIgnoreCase(worldName))
+                .findFirst().orElse(null);
+    }
+
+    private void loadExistingArenaWorld(Player player, String worldName) {
+        if (!player.isOnline()) return;
+        if (Bukkit.isTickingWorlds()) {
+            Bukkit.getScheduler().runTaskLater(plugin,
+                    () -> loadExistingArenaWorld(player, worldName), 1L);
+            return;
+        }
+        try {
+            World world = Bukkit.createWorld(new WorldCreator(worldName));
+            if (world == null) {
+                player.sendMessage("§cНе удалось загрузить мир арены: " + worldName);
+                return;
+            }
+            teleportToArena(player, world);
+        } catch (IllegalStateException ex) {
+            Bukkit.getScheduler().runTaskLater(plugin,
+                    () -> loadExistingArenaWorld(player, worldName), 1L);
+        } catch (Exception ex) {
+            plugin.getLogger().severe("Ошибка загрузки мира арены '" + worldName + "': " + ex.getMessage());
+            player.sendMessage("§cОшибка загрузки мира арены. Подробности в консоли.");
+        }
+    }
+
+    private void teleportToArena(Player player, World world) {
+        returnLocations.putIfAbsent(player.getUniqueId(), player.getLocation());
 
         Location loc = world.getSpawnLocation();
         if (plugin.getConfigManager().getConfig().contains("snow-fight.spawn.x")) {
@@ -322,11 +360,11 @@ public class SnowFightManager {
                     plugin.getConfigManager().getConfig().getInt("snow-fight.spawn.y", 64),
                     plugin.getConfigManager().getConfig().getInt("snow-fight.spawn.z", 0));
         }
-        p.teleport(loc);
-        if (active && bossBar != null) p.showBossBar(bossBar);
+        player.teleport(loc);
+        if (active && bossBar != null) player.showBossBar(bossBar);
         if (active) updateSidebar();
-        p.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1))
-                .values().forEach(leftover -> p.getWorld().dropItemNaturally(p.getLocation(), leftover));
-        p.sendMessage("§aВы телепортированы на снежный бой!");
+        player.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1))
+                .values().forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
+        player.sendMessage("§aВы телепортированы на снежный бой!");
     }
 }
