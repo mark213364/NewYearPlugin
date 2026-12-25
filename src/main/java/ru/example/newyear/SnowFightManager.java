@@ -183,11 +183,13 @@ public class SnowFightManager {
                     .decoration(TextDecoration.ITALIC, false));
         }
 
-        // Скрываем bossbar
+        // Скрываем bossbar и сразу убираем таблицу: после окончания ивента
+        // sidebar не должен оставаться видимым во время задержки возврата.
         if (bossBar != null) {
             for (Player p : Bukkit.getOnlinePlayers()) p.hideBossBar(bossBar);
             bossBar = null;
         }
+        updateSidebar();
 
         // Возврат через 10 секунд
         int delay = Math.max(0, plugin.getConfigManager().getConfig().getInt("snow-fight.return-delay-seconds", 10));
@@ -238,7 +240,10 @@ public class SnowFightManager {
         sorted.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (!isInArena(player)) continue;
+            if (!active || !isInArena(player)) {
+                restoreScoreboard(player);
+                continue;
+            }
             previousScoreboards.putIfAbsent(player.getUniqueId(), player.getScoreboard());
             Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
             Objective objective = board.registerNewObjective("snowfight", "dummy", "❄ Снежный бой");
@@ -288,6 +293,7 @@ public class SnowFightManager {
                 plugin.getLogger().warning("Не удалось восстановить точку возврата игрока " + player.getName());
             }
         }
+        updateSidebar();
     }
 
     private boolean teleportToSavedLocation(Player player, Location back) {
