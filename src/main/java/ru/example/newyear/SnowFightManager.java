@@ -202,10 +202,10 @@ public class SnowFightManager {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null || !player.isOnline()) continue;
             Location back = entry.getValue();
-            if (back != null && back.getWorld() != null) {
-                player.teleport(back);
-            } else if (!Bukkit.getWorlds().isEmpty()) {
-                player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
+            if (!teleportToSavedLocation(player, back)) {
+                plugin.getLogger().warning("Не удалось вернуть игрока " + player.getName()
+                        + " на сохранённую точку. Повторная попытка будет при следующем входе.");
+                continue;
             }
             player.sendMessage("§aВы возвращены на прежнее место.");
             returnLocations.remove(entry.getKey());
@@ -280,14 +280,26 @@ public class SnowFightManager {
             return;
         }
         if (!active && back != null) {
-            if (back.getWorld() != null) {
-                player.teleport(back);
-            } else if (!Bukkit.getWorlds().isEmpty()) {
-                player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
+            if (teleportToSavedLocation(player, back)) {
+                returnLocations.remove(player.getUniqueId());
+                restoreScoreboard(player);
+            } else {
+                player.sendMessage("§cНе удалось вернуть вас на сохранённое место. Обратитесь к администратору.");
+                plugin.getLogger().warning("Не удалось восстановить точку возврата игрока " + player.getName());
             }
-            returnLocations.remove(player.getUniqueId());
-            restoreScoreboard(player);
         }
+    }
+
+    private boolean teleportToSavedLocation(Player player, Location back) {
+        if (back != null && back.getWorld() != null && player.teleport(back)) {
+            return true;
+        }
+        for (World world : Bukkit.getWorlds()) {
+            if (player.teleport(world.getSpawnLocation())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean isInArena(Player p) {
