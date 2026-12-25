@@ -9,6 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.block.Action;
@@ -26,6 +27,13 @@ public class SnowFightListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         plugin.getServer().getScheduler().runTask(plugin,
                 () -> plugin.getSnowFightManager().handleJoin(event.getPlayer()));
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        // При выходе с арены вернуть исходный scoreboard, при входе — показать
+        // таблицу, только если снежный бой сейчас активен.
+        plugin.getSnowFightManager().updateSidebar();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
