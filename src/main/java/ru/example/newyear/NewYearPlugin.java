@@ -77,6 +77,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (treasureHuntManager != null) treasureHuntManager.stop();
         if (artifactManager != null) artifactManager.stop();
         if (grinchManager != null) grinchManager.stop();
+        if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
         if (progressManager != null) progressManager.save();
     }
 
