@@ -10,7 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.List;
+import java.util.List;\nimport ru.example.newyear.util.TextUtil;
 
 public class SantaBagManager {
     private final NamespacedKey bagKey;
@@ -39,7 +39,7 @@ public class SantaBagManager {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
 
             LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
-            Component name = ser.deserialize("§f§kabcde§r§r §cМешок Санты §r§f§kabcde§r§r")
+            Component name = ser.deserialize(TextUtil.gradient("✦ Мешок Санты ✦")")
                     .decoration(TextDecoration.ITALIC, false);
             Component lore = ser.deserialize("§7ПКМ — открыть новогодний хаб")
                     .decoration(TextDecoration.ITALIC, false);
