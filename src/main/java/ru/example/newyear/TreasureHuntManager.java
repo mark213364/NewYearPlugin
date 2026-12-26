@@ -36,6 +36,7 @@ public class TreasureHuntManager {
     private BukkitTask openingTask;
     private java.util.UUID openingPlayer;
     private long openingEndsAt;
+    private boolean openingCompleted;
     private Location activeChest;
 
     public TreasureHuntManager(NewYearPlugin plugin) {
@@ -299,10 +300,20 @@ public class TreasureHuntManager {
      * Starts the two-minute chest opening channel. Only one player can claim
      * the shared chest at a time; the player must remain nearby and online.
      */
+    /**
+     * Starts a global two-minute unlock. Player movement, damage, death,
+     * world changes and disconnects do not interrupt the countdown.
+     */
     public boolean startOpening(Player player) {
         if (!isActive() || activeChest == null) return false;
+        if (openingCompleted) {
+            openTreasureInventory(player);
+            return true;
+        }
         if (openingTask != null) {
-            player.sendMessage("§b❄ §fСундук уже открывает другой игрок!");
+            player.sendMessage("§b❄ §fСундук уже открывают! Осталось §e"
+                    + Math.max(0L, (openingEndsAt - System.currentTimeMillis() + 999L) / 1000L)
+                    + " §fсек.");
             return false;
         }
         if (!player.getWorld().equals(activeChest.getWorld())
@@ -315,30 +326,38 @@ public class TreasureHuntManager {
         openingEndsAt = System.currentTimeMillis() + 120_000L;
         Bukkit.broadcastMessage("§b❄ §fИгрок §b" + player.getName()
                 + " §fначал открывать праздничный сундук! §7(2 минуты)");
+        player.sendMessage("§b❄ §fОткрытие началось! Через §e2 минуты §fсундук станет доступен всем.");
         openingTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            Player opener = Bukkit.getPlayer(openingPlayer);
-            if (opener == null || !opener.isOnline() || !opener.isValid()
-                    || opener.isDead() || activeChest == null
-                    || !opener.getWorld().equals(activeChest.getWorld())
-                    || opener.getLocation().distanceSquared(activeChest.clone().add(0.5, 0.5, 0.5)) > 16.0) {
-                cancelOpening("§cОткрытие сундука прервано.");
+            if (activeChest == null) {
+                cancelOpening(null);
                 return;
             }
-
             long remaining = Math.max(0L, (openingEndsAt - System.currentTimeMillis() + 999L) / 1000L);
-            opener.sendActionBar(Component.text("❄ Открытие сундука: " + remaining
-                    + " сек. Не отходите!"));
+            Player opener = openingPlayer == null ? null : Bukkit.getPlayer(openingPlayer);
+            if (opener != null && opener.isOnline()) {
+                opener.sendActionBar(Component.text("❄ Открытие сундука: " + remaining + " сек."));
+            }
             if (remaining <= 0L) {
-                Location chestLocation = activeChest.clone();
-                cancelOpening(null);
-                if (isTreasureChest(chestLocation.getBlock())) {
-                    opener.openInventory(((Chest) chestLocation.getBlock().getState()).getBlockInventory());
-                    opener.sendMessage("§b❄ §aСундук открыт! Удачной добычи!");
+                if (openingTask != null) {
+                    openingTask.cancel();
+                    openingTask = null;
                 }
+                openingCompleted = true;
+                Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт! §fВсе игроки могут забрать добычу.");
+                if (opener != null && opener.isOnline()) openTreasureInventory(opener);
+                openingPlayer = null;
             }
         }, 0L, 20L);
-        player.sendMessage("§b❄ §fВы начали открывать сундук. Это займёт §e2 минуты§f. Не отходите!");
         return true;
+    }
+
+    private void openTreasureInventory(Player player) {
+        if (activeChest == null || !isTreasureChest(activeChest.getBlock())) return;
+        BlockState state = activeChest.getBlock().getState();
+        if (state instanceof Chest chest) {
+            player.openInventory(chest.getBlockInventory());
+            player.sendMessage("§b❄ §aСундук открыт! Забирайте добычу.");
+        }
     }
 
     public void cancelOpening(Player player, String message) {
@@ -357,6 +376,7 @@ public class TreasureHuntManager {
         }
         openingPlayer = null;
         openingEndsAt = 0L;
+        openingCompleted = false;
     }
 
     public boolean isTreasureChest(Block block) {
@@ -391,7 +411,7 @@ public class TreasureHuntManager {
     }
 
     public void removeChest(boolean expired) {
-        cancelOpening("§cОткрытие отменено: сундук исчез.");
+        cancelOpening(null);
         if (activeChest != null) {
             Block block = activeChest.getBlock();
             if (isTreasureChest(block)) block.setType(Material.AIR, false);
