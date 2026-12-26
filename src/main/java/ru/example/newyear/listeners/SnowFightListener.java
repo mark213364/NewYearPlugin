@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Snowball;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
@@ -31,7 +32,7 @@ public class SnowFightListener implements Listener {
     }
 
     // Возвращаем снежок только после фактического запуска снаряда.
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSnowballLaunch(ProjectileLaunchEvent event) {
         if (!(event.getEntity() instanceof Snowball snowball)) return;
         if (!(snowball.getShooter() instanceof Player player)) return;
