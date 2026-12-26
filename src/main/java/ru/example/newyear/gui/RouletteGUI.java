@@ -107,7 +107,7 @@ public class RouletteGUI {
                 for (Lane lane : lanes) {
                     for (int i = 0; i < laneWidth; i++) {
                         int rewardIndex = (shift + i) % rewards.size();
-                        inventory.setItem(lane.startSlot + row.get(i), rewards.get(rewardIndex).toItem());
+                        inventory.setItem(lane.startSlot + (count == 3 ? i : row.get(i)), rewards.get(rewardIndex).toItem());
                     }
                     // На последнем кадре центральный слот каждой дорожки гарантированно показывает её приз.
                     if (step >= lane.totalSteps) {
