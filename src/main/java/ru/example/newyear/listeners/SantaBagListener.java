@@ -5,11 +5,18 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.inventory.ClickType;
 import ru.example.newyear.NewYearPlugin;
 
 public class SantaBagListener implements Listener {
@@ -22,13 +29,10 @@ public class SantaBagListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        boolean received = plugin.getPlayerDataManager().hasReceivedBag(p);
-
-        if (!received) {
+        if (!plugin.getPlayerDataManager().hasReceivedBag(p)) {
             plugin.getSantaBagManager().give(p);
             plugin.getPlayerDataManager().markReceivedBag(p);
         }
-
         plugin.getSantaBagManager().ensureSingle(p);
     }
 
@@ -36,10 +40,11 @@ public class SantaBagListener implements Listener {
     public void onRespawn(PlayerRespawnEvent e) {
         Player player = e.getPlayer();
         plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (player.isOnline() && plugin.getSantaBagManager().countBags(player) == 0) {
+            if (!player.isOnline()) return;
+            plugin.getSantaBagManager().ensureSingle(player);
+            if (plugin.getSantaBagManager().countBags(player) == 0) {
                 plugin.getSantaBagManager().give(player);
             }
-            if (player.isOnline()) plugin.getSantaBagManager().ensureSingle(player);
         });
     }
 
@@ -52,7 +57,54 @@ public class SantaBagListener implements Listener {
     public void onDrop(PlayerDropItemEvent e) {
         if (plugin.getSantaBagManager().isBag(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
+            e.getPlayer().sendMessage("§cЗагадочный мешок нельзя выбрасывать.");
         }
+    }
+
+    // Запрещаем перенос мешка в любые верхние инвентари: сундуки, эндер-сундуки,
+    // шалкеры, бочки, печи, воронки и контейнеры сторонних плагинов.
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player)) return;
+        Inventory top = e.getView().getTopInventory();
+        if (top.getType() == InventoryType.PLAYER) return;
+
+        boolean bagInClickedSlot = plugin.getSantaBagManager().isBag(e.getCurrentItem());
+        boolean bagOnCursor = plugin.getSantaBagManager().isBag(e.getCursor());
+        boolean bagInHotbar = e.getClick() == ClickType.NUMBER_KEY
+                && e.getHotbarButton() >= 0
+                && plugin.getSantaBagManager().isBag(
+                        e.getWhoClicked().getInventory().getItem(e.getHotbarButton()));
+        boolean bagInOffhand = e.getClick() == ClickType.SWAP_OFFHAND
+                && plugin.getSantaBagManager().isBag(
+                        e.getWhoClicked().getInventory().getItemInOffHand());
+
+        if (bagOnCursor && e.getRawSlot() >= 0 && e.getRawSlot() < top.getSize()
+                || bagInClickedSlot && e.isShiftClick()
+                || bagInHotbar && e.getRawSlot() >= 0 && e.getRawSlot() < top.getSize()
+                || bagInOffhand && e.getRawSlot() >= 0 && e.getRawSlot() < top.getSize()
+                || bagInClickedSlot && e.getClickedInventory() == top) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent e) {
+        Inventory top = e.getView().getTopInventory();
+        if (top.getType() == InventoryType.PLAYER || !plugin.getSantaBagManager().isBag(e.getOldCursor())) return;
+        if (e.getRawSlots().stream().anyMatch(slot -> slot < top.getSize())) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onHopperMove(InventoryMoveItemEvent e) {
+        if (plugin.getSantaBagManager().isBag(e.getItem())) e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onContainerPickup(InventoryPickupItemEvent e) {
+        if (plugin.getSantaBagManager().isBag(e.getItem().getItemStack())) e.setCancelled(true);
     }
 
     @EventHandler
