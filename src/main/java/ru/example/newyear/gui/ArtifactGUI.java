@@ -7,7 +7,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import ru.example.newyear.ArtifactManager;
-import ru.example.newyear.NewYearPlugin;
+import ru.example.newyear.NewYearPlugin;\nimport ru.example.newyear.util.TextUtil;
 
 import java.util.*;
 
@@ -21,7 +21,7 @@ public class ArtifactGUI {
     public ArtifactGUI(NewYearPlugin plugin) { this.plugin = plugin; }
 
     public void openCategories(Player player) {
-        Inventory inv = Bukkit.createInventory(null, 27, "§0✦ Коллекция артефактов");
+        Inventory inv = Bukkit.createInventory(null, 27, TextUtil.gradient("✦ Коллекция артефактов"));
         inv.setItem(11, button(Material.PLAYER_HEAD, "§b✧ Сферы", "§7Магические сферы для слота головы", "§eНажмите, чтобы посмотреть"));
         inv.setItem(15, button(Material.TOTEM_OF_UNDYING, "§6✧ Талисманы", "§7Обереги для второй руки", "§eНажмите, чтобы посмотреть"));
         inv.setItem(22, button(Material.BARRIER, "§cНазад", "§7Вернуться в новогодний хаб"));
@@ -32,7 +32,7 @@ public class ArtifactGUI {
 
     public void openList(Player player, ArtifactManager.Kind kind) {
         Inventory inv = Bukkit.createInventory(null, 54,
-                kind == ArtifactManager.Kind.SPHERE ? "§0✧ Коллекция сфер" : "§0✧ Коллекция талисманов");
+                kind == ArtifactManager.Kind.SPHERE ? TextUtil.gradient("✧ Коллекция сфер") : TextUtil.gradient("✧ Коллекция талисманов"));
         int slot = 10;
         for (ArtifactManager.Artifact artifact : plugin.getArtifactManager().all()) {
             if (plugin.getArtifactManager().kind(artifact) != kind) continue;
@@ -46,7 +46,7 @@ public class ArtifactGUI {
     }
 
     public void openDetails(Player player, ArtifactManager.Artifact artifact, ArtifactManager.Kind kind) {
-        Inventory inv = Bukkit.createInventory(null, 27, "§0✦ " + artifact.name());
+        Inventory inv = Bukkit.createInventory(null, 27, TextUtil.gradient("✦ " + artifact.name()));
         inv.setItem(13, plugin.getArtifactManager().createItem(artifact.id()));
         inv.setItem(22, button(Material.ARROW, "§eНазад", "§7К коллекции"));
         register(inv, new View(kind, artifact.id()));
