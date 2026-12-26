@@ -9,7 +9,6 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.CreatureSpawner;
-import org.bukkit.block.Hopper;
 import org.bukkit.block.Chest;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
@@ -22,8 +21,6 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class TreasureHuntManager {
@@ -33,7 +30,6 @@ public class TreasureHuntManager {
     private BukkitTask scheduleTask;
     private BukkitTask expiryTask;
     private Location activeChest;
-    private boolean running;
 
     public TreasureHuntManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -188,6 +184,20 @@ public class TreasureHuntManager {
             Material material = Material.matchMaterial(settings.getString(path + ".material", ""));
             if (material == null) return null;
             item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+            if (material == Material.POTION && settings.contains(path + ".potion-type")) {
+                org.bukkit.inventory.meta.PotionMeta potionMeta =
+                        (org.bukkit.inventory.meta.PotionMeta) item.getItemMeta();
+                if (potionMeta != null) {
+                    try {
+                        org.bukkit.potion.PotionType potionType = org.bukkit.potion.PotionType.valueOf(
+                                settings.getString(path + ".potion-type", "WATER").toUpperCase(Locale.ROOT));
+                        potionMeta.setBasePotionType(potionType);
+                        item.setItemMeta(potionMeta);
+                    } catch (IllegalArgumentException ex) {
+                        plugin.getLogger().warning("Unknown potion type in treasure loot: " + path);
+                    }
+                }
+            }
             if (type.equals("spawner")) {
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
@@ -242,7 +252,8 @@ public class TreasureHuntManager {
     public boolean isTreasureChest(Block block) {
         if (block == null || block.getType() != Material.CHEST) return false;
         BlockState state = block.getState();
-        return state.getPersistentDataContainer().has(treasureChestKey, PersistentDataType.BYTE);
+        return state instanceof Chest chest
+                && chest.getPersistentDataContainer().has(treasureChestKey, PersistentDataType.BYTE);
     }
 
     public boolean isTreasureInventory(Inventory inventory) {
@@ -283,6 +294,10 @@ public class TreasureHuntManager {
             expiryTask.cancel();
             expiryTask = null;
         }
+    }
+
+    public void stopEvent() {
+        removeChest(false);
     }
 
     public void stop() {
