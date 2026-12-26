@@ -58,6 +58,7 @@ public class SnowFightListener implements Listener {
                 || shooter.getUniqueId().equals(victim.getUniqueId())) return;
 
         plugin.getSnowFightManager().addHit(shooter, victim);
+        plugin.getProgressManager().addStat(shooter, "snow_hits", 1);
 
         double horizontal = plugin.getConfigManager().getConfig()
                 .getDouble("snow-fight.knockback.horizontal", 0.6);
