@@ -26,6 +26,27 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
 
         switch (args[0].toLowerCase()) {
+            case "menu" -> {
+                if (sender instanceof Player player) plugin.getHubGUI().openMain(player);
+                else sender.sendMessage("§cТолько для игроков.");
+            }
+            case "grinch" -> {
+                if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
+                if (args.length < 2) {
+                    sender.sendMessage("§eИспользование: /" + label + " grinch spawn|stop");
+                    return true;
+                }
+                if (args[1].equalsIgnoreCase("stop")) {
+                    plugin.getGrinchManager().stop();
+                    sender.sendMessage("§cАтаки босса остановлены.");
+                } else if (args[1].equalsIgnoreCase("spawn")) {
+                    if (!(sender instanceof Player player)) {
+                        sender.sendMessage("§cДля spawn укажите команду из игры.");
+                        return true;
+                    }
+                    plugin.getGrinchManager().spawn(player.getLocation());
+                }
+            }
             case "reload" -> {
                 if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
                 for (Player online : Bukkit.getOnlinePlayers()) online.closeInventory();
@@ -66,8 +87,10 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (args[1].equalsIgnoreCase("join")) {
-                    if (sender instanceof Player p) plugin.getSnowFightManager().joinArena(p);
-                    else sender.sendMessage("§cТолько для игроков.");
+                    if (sender instanceof Player p) {
+                        plugin.getProgressManager().addStat(p, "snow_joins", 1);
+                        plugin.getSnowFightManager().joinArena(p);
+                    } else sender.sendMessage("§cТолько для игроков.");
                 }
             }
             case "event" -> {
@@ -126,6 +149,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
 
     private void sendHelp(CommandSender sender) {
         sender.sendMessage("§6--- NewYear ---");
+        sender.sendMessage("§e/ny menu §7— главное меню новогоднего хаба");
         sender.sendMessage("§e/ny event delay §7— время до снежного боя");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену");
         sender.sendMessage("§e/ny hunt [status] §7— состояние охоты за подарками");
@@ -133,6 +157,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/ny top §7— топ игроков");
         if (sender.hasPermission("newyear.admin")) {
             sender.sendMessage("§e/ny reload §7— перезагрузить конфиги");
+            sender.sendMessage("§e/ny grinch spawn|stop §7— управление боссом");
             sender.sendMessage("§e/ny event start|stop §7— запуск/остановка снежного боя");
             sender.sendMessage("§e/ny hunt start|stop|spawn §7— управление охотой");
         }
@@ -154,6 +179,8 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
             out.add("event");
+            out.add("menu");
+            out.add("grinch");
             out.add("snow");
             out.add("hunt");
             out.add("stats");
@@ -162,6 +189,11 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return filter(out, args[0]);
         }
         if (args.length == 2) {
+            if (args[0].equalsIgnoreCase("grinch") && sender.hasPermission("newyear.admin")) {
+                out.add("spawn");
+                out.add("stop");
+                return filter(out, args[1]);
+            }
             if (args[0].equalsIgnoreCase("event")) {
                 out.add("delay");
                 if (sender.hasPermission("newyear.admin")) {
