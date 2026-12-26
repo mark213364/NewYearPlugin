@@ -70,16 +70,17 @@ public class GrinchManager implements Listener {
         boss.setCanPickupItems(false);
         boss.setPersistent(true);
         boss.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
-        boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(600.0);
-        boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(12.0);
+        double maxHealth = Math.max(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.health", 600.0));
+        boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHealth);
+        boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(Math.max(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.attack-damage", 12.0)));
         boss.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.34);
         // Attribute.SCALE enlarges both the rendered entity and its collision box.
-        boss.getAttribute(Attribute.SCALE).setBaseValue(2.0);
-        boss.setHealth(600.0);
+        boss.getAttribute(Attribute.SCALE).setBaseValue(Math.max(0.5, plugin.getConfigManager().getSettings().getDouble("grinch.scale", 2.0)));
+        boss.setHealth(maxHealth);
         boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
         equip(boss);
         bossId = boss.getUniqueId();
-        bar = Bukkit.createBossBar("§2§lГРИНЧ §a600 / 600 HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
+        bar = Bukkit.createBossBar("§2§lГРИНЧ §a" + (int) maxHealth + " / " + (int) maxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendTitle("§2§lГРИНЧ!", "§aОн пришёл испортить праздник!", 10, 70, 20);
@@ -87,7 +88,8 @@ public class GrinchManager implements Listener {
             bar.addPlayer(player);
         }
         Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ПОЯВИЛСЯ! §aОтправляйтесь на бой!");
-        attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 40L, 40L);
+        long attackInterval = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.attack-interval-ticks", 40L));
+        attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, attackInterval, attackInterval);
     }
 
     private void equip(Zombie boss) {
@@ -186,7 +188,7 @@ public class GrinchManager implements Listener {
         double total = damage.values().stream().mapToDouble(Double::doubleValue).sum();
         List<Map.Entry<UUID, Double>> ranked = damage.entrySet().stream()
                 .sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).toList();
-        UUID goldenWinner = !ranked.isEmpty() && ThreadLocalRandom.current().nextDouble() < 0.01
+        UUID goldenWinner = !ranked.isEmpty() && ThreadLocalRandom.current().nextDouble() < Math.max(0.0, Math.min(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.golden-gift-chance", 0.01)))
                 ? ranked.get(0).getKey() : null;
         int rank = 0;
         for (Map.Entry<UUID, Double> entry : ranked) {
@@ -249,7 +251,8 @@ public class GrinchManager implements Listener {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int attempt = 0; attempt < 120; attempt++) {
             double angle = random.nextDouble(0, Math.PI * 2);
-            double radius = Math.sqrt(random.nextDouble()) * 5000.0;
+            double maxRadius = Math.max(1.0, Math.min(5000.0, plugin.getConfigManager().getSettings().getDouble("grinch.spawn-radius", 5000.0)));
+            double radius = Math.sqrt(random.nextDouble()) * maxRadius;
             int x = (int) Math.round(Math.cos(angle) * radius);
             int z = (int) Math.round(Math.sin(angle) * radius);
             if (!world.getWorldBorder().isInside(new Location(world, x, 64, z))) continue;
