@@ -1,0 +1,309 @@
+package ru.example.newyear;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.block.Hopper;
+import org.bukkit.block.Chest;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
+
+public class TreasureHuntManager {
+    private final NewYearPlugin plugin;
+    private final NamespacedKey treasureChestKey;
+    private final NamespacedKey spawnerItemKey;
+    private BukkitTask scheduleTask;
+    private BukkitTask expiryTask;
+    private Location activeChest;
+    private boolean running;
+
+    public TreasureHuntManager(NewYearPlugin plugin) {
+        this.plugin = plugin;
+        this.treasureChestKey = new NamespacedKey(plugin, "treasure_hunt_chest");
+        this.spawnerItemKey = new NamespacedKey(plugin, "treasure_spawner_type");
+    }
+
+    public void start() {
+        stopSchedule();
+        if (!plugin.getConfigManager().getSettings().getBoolean("treasure-hunt.enabled", true)) {
+            return;
+        }
+        long interval = Math.max(1L,
+                plugin.getConfigManager().getSettings().getLong("treasure-hunt.interval-minutes", 30L));
+        scheduleTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnEvent,
+                interval * 60L * 20L, interval * 60L * 20L);
+        plugin.getLogger().info("Treasure Hunt scheduled every " + interval + " minutes.");
+    }
+
+    public void stopSchedule() {
+        if (scheduleTask != null) {
+            scheduleTask.cancel();
+            scheduleTask = null;
+        }
+    }
+
+    public boolean isActive() {
+        return activeChest != null;
+    }
+
+    public Location getActiveChest() {
+        return activeChest == null ? null : activeChest.clone();
+    }
+
+    public void spawnEvent() {
+        if (isActive()) {
+            Bukkit.broadcastMessage("§b❄ §fОхота за подарками: §7предыдущий сундук ещё не найден!");
+            return;
+        }
+        Location location = findSpawnLocation();
+        if (location == null) {
+            plugin.getLogger().warning("Treasure Hunt: could not find a safe overworld location.");
+            return;
+        }
+
+        Block block = location.getBlock();
+        block.setType(Material.CHEST, false);
+        BlockState state = block.getState();
+        if (!(state instanceof Chest chest)) {
+            block.setType(Material.AIR, false);
+            return;
+        }
+
+        chest.getPersistentDataContainer().set(treasureChestKey, PersistentDataType.BYTE, (byte) 1);
+        chest.update(true, false);
+        activeChest = block.getLocation();
+
+        Inventory inventory = chest.getBlockInventory();
+        fillLoot(inventory);
+
+        long lifetime = Math.max(1L,
+                plugin.getConfigManager().getSettings().getLong("treasure-hunt.lifetime-minutes", 15L));
+        expiryTask = Bukkit.getScheduler().runTaskLater(plugin, () -> removeChest(true),
+                lifetime * 60L * 20L);
+
+        broadcastSpawn(activeChest);
+    }
+
+    private Location findSpawnLocation() {
+        List<World> worlds = Bukkit.getWorlds().stream()
+                .filter(world -> world.getEnvironment() == World.Environment.NORMAL)
+                .toList();
+        if (worlds.isEmpty()) return null;
+
+        int minRadius = Math.max(0, plugin.getConfigManager().getSettings()
+                .getInt("treasure-hunt.min-radius", 150));
+        int maxRadius = Math.max(minRadius + 1, plugin.getConfigManager().getSettings()
+                .getInt("treasure-hunt.max-radius", 1200));
+
+        for (int attempt = 0; attempt < 80; attempt++) {
+            World world = worlds.get(ThreadLocalRandom.current().nextInt(worlds.size()));
+            Location spawn = world.getSpawnLocation();
+            double angle = ThreadLocalRandom.current().nextDouble(0, Math.PI * 2);
+            int radius = ThreadLocalRandom.current().nextInt(minRadius, maxRadius + 1);
+            int x = spawn.getBlockX() + (int) Math.round(Math.cos(angle) * radius);
+            int z = spawn.getBlockZ() + (int) Math.round(Math.sin(angle) * radius);
+            Block ground = world.getHighestBlockAt(x, z);
+            Location candidate = ground.getLocation().add(0, 1, 0);
+            Material groundType = ground.getType();
+
+            if (!groundType.isSolid() || ground.isLiquid()
+                    || !candidate.getBlock().isEmpty()
+                    || !candidate.clone().add(0, 1, 0).getBlock().isEmpty()
+                    || !world.getWorldBorder().isInside(candidate)) {
+                continue;
+            }
+            String name = groundType.name();
+            if (name.contains("LEAVES") || name.contains("ICE") || name.contains("CACTUS")
+                    || name.contains("MAGMA") || name.contains("CAMPFIRE")) {
+                continue;
+            }
+            return candidate;
+        }
+        return null;
+    }
+
+    private void fillLoot(Inventory inventory) {
+        int min = Math.max(1, plugin.getConfigManager().getSettings()
+                .getInt("treasure-hunt.loot-rolls-min", 4));
+        int max = Math.max(min, plugin.getConfigManager().getSettings()
+                .getInt("treasure-hunt.loot-rolls-max", 7));
+        int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
+        for (int i = 0; i < rolls; i++) {
+            ItemStack item = rollLoot();
+            if (item != null) inventory.addItem(item);
+        }
+    }
+
+    private ItemStack rollLoot() {
+        var settings = plugin.getConfigManager().getSettings();
+        var section = settings.getConfigurationSection("treasure-hunt.loot");
+        if (section == null) return null;
+
+        int totalWeight = 0;
+        for (String key : section.getKeys(false)) {
+            totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
+        }
+        if (totalWeight <= 0) return null;
+
+        int roll = ThreadLocalRandom.current().nextInt(totalWeight);
+        String selected = null;
+        for (String key : section.getKeys(false)) {
+            roll -= Math.max(0, section.getInt(key + ".weight", 0));
+            if (roll < 0) {
+                selected = key;
+                break;
+            }
+        }
+        if (selected == null) return null;
+
+        String path = "treasure-hunt.loot." + selected;
+        String type = settings.getString(path + ".type", "item").toLowerCase(Locale.ROOT);
+        int amountMin = Math.max(1, settings.getInt(path + ".amount-min", 1));
+        int amountMax = Math.max(amountMin, settings.getInt(path + ".amount-max", amountMin));
+        int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
+
+        ItemStack item;
+        if (type.equals("gift")) {
+            item = plugin.getGiftManager().createGift();
+            item.setAmount(Math.min(amount, item.getMaxStackSize()));
+        } else {
+            Material material = Material.matchMaterial(settings.getString(path + ".material", ""));
+            if (material == null) return null;
+            item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+            if (type.equals("spawner")) {
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    String entity = settings.getString(path + ".entity", "ZOMBIE").toUpperCase(Locale.ROOT);
+                    meta.getPersistentDataContainer().set(spawnerItemKey, PersistentDataType.STRING, entity);
+                    meta.setDisplayName("§6Спавнер: §e" + entity);
+                    item.setItemMeta(meta);
+                }
+            }
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            String rarity = settings.getString(path + ".rarity", "Обычный");
+            String rarityColor = settings.getString(path + ".rarity-color", "§7");
+            List<String> lore = meta.hasLore() && meta.getLore() != null
+                    ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+            lore.add("§8Редкость: " + rarityColor + rarity);
+            meta.setLore(lore);
+
+            var enchants = settings.getConfigurationSection(path + ".enchants");
+            if (enchants != null) {
+                for (String enchantName : enchants.getKeys(false)) {
+                    NamespacedKey key = NamespacedKey.minecraft(enchantName.toLowerCase(Locale.ROOT));
+                    Enchantment enchantment = Registry.ENCHANTMENT.get(key);
+                    if (enchantment != null) {
+                        int level = Math.max(1, Math.min(3, enchants.getInt(enchantName, 1)));
+                        meta.addEnchant(enchantment, level, true);
+                    }
+                }
+            }
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private void broadcastSpawn(Location location) {
+        int x = location.getBlockX();
+        int y = location.getBlockY();
+        int z = location.getBlockZ();
+        Bukkit.broadcastMessage("§b§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        Bukkit.broadcastMessage("§b❄ §f§lНОВОГОДНЯЯ ОХОТА §b❄");
+        Bukkit.broadcastMessage("§fВ обычном мире появился §bпраздничный сундук§f!");
+        Bukkit.broadcastMessage("§bКоординаты: §fX: §b" + x + " §fY: §b" + y + " §fZ: §b" + z);
+        Bukkit.broadcastMessage("§7Кто первым доберётся — тот сможет забрать лучшие находки!");
+        Bukkit.broadcastMessage("§b§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        for (var player : Bukkit.getOnlinePlayers()) {
+            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.3f);
+        }
+    }
+
+    public boolean isTreasureChest(Block block) {
+        if (block == null || block.getType() != Material.CHEST) return false;
+        BlockState state = block.getState();
+        return state.getPersistentDataContainer().has(treasureChestKey, PersistentDataType.BYTE);
+    }
+
+    public boolean isTreasureInventory(Inventory inventory) {
+        if (inventory == null || inventory.getLocation() == null) return false;
+        return isTreasureChest(inventory.getLocation().getBlock());
+    }
+
+    public void checkEmptyNextTick() {
+        if (activeChest == null) return;
+        Location current = activeChest.clone();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (activeChest == null || !activeChest.equals(current)) return;
+            Block block = current.getBlock();
+            if (!isTreasureChest(block)) {
+                activeChest = null;
+                cancelExpiry();
+                return;
+            }
+            if (block.getState() instanceof Chest chest && chest.getBlockInventory().isEmpty()) {
+                removeChest(false);
+                Bukkit.broadcastMessage("§b❄ §fПраздничный сундук полностью разобран! До следующей охоты — 30 минут.");
+            }
+        });
+    }
+
+    public void removeChest(boolean expired) {
+        if (activeChest != null) {
+            Block block = activeChest.getBlock();
+            if (isTreasureChest(block)) block.setType(Material.AIR, false);
+            activeChest = null;
+        }
+        cancelExpiry();
+        if (expired) Bukkit.broadcastMessage("§b❄ §7Время поиска праздничного сундука истекло.");
+    }
+
+    private void cancelExpiry() {
+        if (expiryTask != null) {
+            expiryTask.cancel();
+            expiryTask = null;
+        }
+    }
+
+    public void stop() {
+        stopSchedule();
+        removeChest(false);
+    }
+
+    public void placeSpawner(Block block, ItemStack item) {
+        if (item == null) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
+        String entityName = meta.getPersistentDataContainer().get(spawnerItemKey, PersistentDataType.STRING);
+        if (entityName == null) return;
+        try {
+            EntityType type = EntityType.valueOf(entityName);
+            if (block.getState() instanceof CreatureSpawner spawner) {
+                spawner.setSpawnedType(type);
+                spawner.update(true, false);
+            }
+        } catch (IllegalArgumentException ex) {
+            plugin.getLogger().warning("Unknown treasure spawner entity: " + entityName);
+        }
+    }
+}
