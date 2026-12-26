@@ -1,7 +1,7 @@
 package ru.example.newyear;
 
 import org.bukkit.Bukkit;
-import org.bukkit.BossBar;
+import org.bukkit.boss.BossBar;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.Location;
