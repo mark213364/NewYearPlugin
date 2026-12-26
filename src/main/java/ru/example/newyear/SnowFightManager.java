@@ -399,7 +399,8 @@ public class SnowFightManager {
 
     public boolean isInArena(Player p) {
         String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
-        return p.getWorld().getName().equalsIgnoreCase(worldName);
+        World arena = findWorld(worldName);
+        return arena != null && p.getWorld().equals(arena);
     }
 
     public void joinArena(Player p) {
@@ -425,10 +426,22 @@ public class SnowFightManager {
     }
 
     private World findWorld(String worldName) {
+        if (worldName == null || worldName.isBlank()) return null;
+
         World world = Bukkit.getWorld(worldName);
         if (world != null) return world;
+
+        // Worlds plugin exposes namespaced worlds: worlds:arena is registered
+        // in Bukkit as worlds_arena. Keep the short config name "arena" usable.
+        String worldsPluginName = "worlds_" + worldName.replace(':', '_');
+        world = Bukkit.getWorld(worldsPluginName);
+        if (world != null) return world;
+
+        String normalizedName = worldName.replace(':', '_');
         return Bukkit.getWorlds().stream()
-                .filter(candidate -> candidate.getName().equalsIgnoreCase(worldName))
+                .filter(candidate -> candidate.getName().equalsIgnoreCase(worldName)
+                        || candidate.getName().equalsIgnoreCase(normalizedName)
+                        || candidate.getName().equalsIgnoreCase(worldsPluginName))
                 .findFirst().orElse(null);
     }
 
