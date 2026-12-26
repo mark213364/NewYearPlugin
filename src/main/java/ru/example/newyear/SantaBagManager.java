@@ -40,7 +40,7 @@ public class SantaBagManager {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
 
             LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
-            Component name = ser.deserialize(TextUtil.gradient("✦ Мешок Санты ✦")
+            Component name = ser.deserialize(TextUtil.gradient("✦ Мешок Санты ✦"))
                     .decoration(TextDecoration.ITALIC, false);
             Component lore = ser.deserialize("§7ПКМ — открыть новогодний хаб")
                     .decoration(TextDecoration.ITALIC, false);
