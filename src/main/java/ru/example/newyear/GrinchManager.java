@@ -39,6 +39,8 @@ public class GrinchManager implements Listener {
     }
 
     public void start() {
+        if (autoSpawnTask != null) autoSpawnTask.cancel();
+        autoSpawnTask = null;
         if (!plugin.getConfigManager().getSettings().getBoolean("grinch.auto-spawn", false)) return;
         String worldName = plugin.getConfigManager().getSettings().getString("grinch.world", "");
         if (worldName == null || worldName.isBlank() || Bukkit.getWorld(worldName) == null) {
