@@ -37,6 +37,7 @@ public class TreasureHuntManager {
     private BukkitTask expiryTask;
     private BukkitTask particleTask;
     private BukkitTask openingTask;
+    private BukkitTask openedChestTask;
     private BossBar openingBossBar;
     private java.util.UUID openingPlayer;
     private long openingEndsAt;
@@ -343,7 +344,7 @@ public class TreasureHuntManager {
             if (opener != null && opener.isOnline()) {
                 opener.sendActionBar(Component.text("❄ Открытие сундука: " + remaining + " сек."));
             }
-            updateOpeningBossBar(remainingMillis);
+            updateOpeningBossBar(remainingMillis, 180_000L, "Откроется через");
             if (remaining <= 0L) {
                 if (openingTask != null) {
                     openingTask.cancel();
@@ -351,7 +352,6 @@ public class TreasureHuntManager {
                 }
                 openingCompleted = true;
                 openingPlayer = null;
-                hideOpeningBossBar();
                 scheduleOpenedChestRemoval();
                 Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт! §fВсе игроки могут забрать добычу. §7Он исчезнет через 5 минут.");
                 if (opener != null && opener.isOnline()) openTreasureInventory(opener);
@@ -380,12 +380,13 @@ public class TreasureHuntManager {
         updateOpeningBossBar(180_000L);
     }
 
-    private void updateOpeningBossBar(long remainingMillis) {
+    private void updateOpeningBossBar(long remainingMillis, long totalMillis, String label) {
         if (openingBossBar == null || activeChest == null) return;
         long seconds = Math.max(0L, (remainingMillis + 999L) / 1000L);
         openingBossBar.setTitle(String.format(Locale.ROOT,
-                "§b❄ Сундук откроется через §f%02d:%02d", seconds / 60L, seconds % 60L));
-        openingBossBar.setProgress(Math.max(0.0, Math.min(1.0, remainingMillis / 180_000.0)));
+                "§b❄ Сундук %s §f%02d:%02d", label, seconds / 60L, seconds % 60L));
+        openingBossBar.setProgress(Math.max(0.0, Math.min(1.0,
+                totalMillis <= 0L ? 0.0 : (double) remainingMillis / totalMillis)));
         double radius = plugin.getConfigManager().getSettings().getDouble("treasure-hunt.bossbar-radius", 40.0);
         double radiusSquared = Math.pow(Math.max(35.0, Math.min(50.0, radius)), 2.0);
         for (Player online : Bukkit.getOnlinePlayers()) {
@@ -408,10 +409,28 @@ public class TreasureHuntManager {
 
     private void scheduleOpenedChestRemoval() {
         cancelExpiry();
+        if (openedChestTask != null) {
+            openedChestTask.cancel();
+            openedChestTask = null;
+        }
         long lifetime = Math.max(1L,
                 plugin.getConfigManager().getSettings().getLong("treasure-hunt.opened-lifetime-minutes", 5L));
-        expiryTask = Bukkit.getScheduler().runTaskLater(plugin, () -> removeChest(true),
-                lifetime * 60L * 20L);
+        long lifetimeMillis = lifetime * 60_000L;
+        openingEndsAt = System.currentTimeMillis() + lifetimeMillis;
+        updateOpeningBossBar(lifetimeMillis, lifetimeMillis, "Исчезнет через");
+        openedChestTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (activeChest == null || !isTreasureChest(activeChest.getBlock())) {
+                removeChest(false);
+                return;
+            }
+            long remaining = Math.max(0L, openingEndsAt - System.currentTimeMillis());
+            updateOpeningBossBar(remaining, lifetimeMillis, "Исчезнет через");
+            if (remaining <= 0L) {
+                openedChestTask.cancel();
+                openedChestTask = null;
+                removeChest(true);
+            }
+        }, 0L, 20L);
     }
 
     public void cancelOpening(String message) {
@@ -462,6 +481,10 @@ public class TreasureHuntManager {
 
     public void removeChest(boolean expired) {
         cancelOpening(null);
+        if (openedChestTask != null) {
+            openedChestTask.cancel();
+            openedChestTask = null;
+        }
         if (activeChest != null) {
             Block block = activeChest.getBlock();
             if (isTreasureChest(block)) block.setType(Material.AIR, false);
