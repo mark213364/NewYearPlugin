@@ -29,7 +29,7 @@ public class ExchangeGUI {
 
     public ExchangeGUI(NewYearPlugin plugin) {
         this.plugin = plugin;
-        this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("exchange-gui.title", "&6Сдача подарков"));
+        this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("exchange-gui.title", "&6Обмен подарков"));
         int configuredSize = plugin.getConfigManager().getSettings().getInt("exchange-gui.size", 27);
         this.size = configuredSize >= 9 && configuredSize <= 54 && configuredSize % 9 == 0 ? configuredSize : 27;
         int configuredCenter = plugin.getConfigManager().getSettings().getInt("exchange-gui.center-slot", 13);
@@ -58,7 +58,7 @@ public class ExchangeGUI {
                             .append(modeDisplay),
                     Component.text("ЛКМ — открыть рулетку", NamedTextColor.YELLOW)
                             .decoration(TextDecoration.ITALIC, false),
-                    Component.text("ПКМ — переключить режим", NamedTextColor.YELLOW)
+                    Component.text("ПКМ — сменить режим", NamedTextColor.YELLOW)
                             .decoration(TextDecoration.ITALIC, false)
             ));
             center.setItemMeta(meta);
@@ -79,7 +79,7 @@ public class ExchangeGUI {
                 return;
             }
             setMode(p, next);
-            p.sendMessage("§aРежим открытия переключён на: §6" + next);
+            p.sendMessage("§aРежим открытия изменён: §6" + next);
             open(p);
         } else {
             String mode = getMode(p);
