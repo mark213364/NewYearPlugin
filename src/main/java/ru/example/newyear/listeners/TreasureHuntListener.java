@@ -31,14 +31,6 @@ public class TreasureHuntListener implements Listener {
         plugin.getTreasureHuntManager().startOpening(event.getPlayer());
     }
 
-    @EventHandler
-    public void onOpeningMove(PlayerMoveEvent event) {
-        if (event.getTo() == null || event.getFrom().getBlockX() == event.getTo().getBlockX()
-                && event.getFrom().getBlockY() == event.getTo().getBlockY()
-                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) return;
-        // The manager performs the authoritative distance check once per second.
-    }
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTreasureBreak(BlockBreakEvent event) {
         if (plugin.getTreasureHuntManager().isTreasureChest(event.getBlock())) {
