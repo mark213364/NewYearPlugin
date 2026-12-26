@@ -69,10 +69,28 @@ public class ExchangeGUI {
         }
 
         inv.setItem(centerSlot, center);
+
+        ItemStack collection = new ItemStack(org.bukkit.Material.ENCHANTED_BOOK);
+        ItemMeta collectionMeta = collection.getItemMeta();
+        if (collectionMeta != null) {
+            collectionMeta.displayName(Component.text("✦ Коллекция артефактов ✦", NamedTextColor.LIGHT_PURPLE)
+                    .decoration(TextDecoration.ITALIC, false));
+            collectionMeta.lore(List.of(
+                    Component.text("Сферы и талисманы", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
+                    Component.text("Посмотреть способности и характеристики", NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false),
+                    Component.text("ЛКМ — открыть коллекцию", NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false)
+            ));
+            collection.setItemMeta(collectionMeta);
+        }
+        inv.setItem(15, collection);
         p.openInventory(inv);
     }
 
     public void handleClick(Player p, int slot, boolean rightClick) {
+        if (slot == 15) {
+            plugin.getArtifactGUI().openCategories(p);
+            return;
+        }
         if (slot != centerSlot) return;
 
         if (rightClick) {
