@@ -81,7 +81,14 @@ public class GoldenRouletteGUI {
 
     public void stop(Player player) {
         BukkitTask task = spins.remove(player.getUniqueId());
-        if (task != null) task.cancel();
+        if (task != null) {
+            task.cancel();
+            if (player.isOnline()) {
+                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(plugin.getGoldenGiftManager().createGift());
+                leftovers.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+                player.sendMessage("§eРулетка отменена — золотой подарок возвращён.");
+            }
+        }
         spinInventories.remove(player.getUniqueId());
     }
 }
