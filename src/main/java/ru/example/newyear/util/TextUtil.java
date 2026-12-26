@@ -18,7 +18,7 @@ public class TextUtil {
         Matcher matcher = HEX_COLOR.matcher(s);
         StringBuffer out = new StringBuffer();
         while (matcher.find()) {
-            String replacement = net.md_5.bungee.api.ChatColor.of("#" + matcher.group(1)).toString();
+            String replacement = legacyHex(matcher.group(1));
             matcher.appendReplacement(out, Matcher.quoteReplacement(replacement));
         }
         matcher.appendTail(out);
@@ -49,11 +49,17 @@ public class TextUtil {
             int green = channel(startRgb, endRgb, 8, ratio);
             int blue = channel(startRgb, endRgb, 0, ratio);
             String hex = String.format("%02X%02X%02X", red, green, blue);
-            result.append(net.md_5.bungee.api.ChatColor.of("#" + hex));
+            result.append(legacyHex(hex));
             result.appendCodePoint(point);
             index++;
         }
         return result.toString();
+    }
+
+    private static String legacyHex(String hex) {
+        StringBuilder out = new StringBuilder("§x");
+        for (char c : hex.toCharArray()) out.append('§').append(c);
+        return out.toString();
     }
 
     private static int channel(int start, int end, int shift, double ratio) {
