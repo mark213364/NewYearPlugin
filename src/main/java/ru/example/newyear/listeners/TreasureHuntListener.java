@@ -6,11 +6,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
@@ -42,28 +37,6 @@ public class TreasureHuntListener implements Listener {
                 && event.getFrom().getBlockY() == event.getTo().getBlockY()
                 && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) return;
         // The manager performs the authoritative distance check once per second.
-    }
-
-    @EventHandler
-    public void onOpeningQuit(PlayerQuitEvent event) {
-        plugin.getTreasureHuntManager().cancelOpening(event.getPlayer(), "§cОткрытие отменено: вы вышли с сервера.");
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onOpeningDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof org.bukkit.entity.Player player) {
-            plugin.getTreasureHuntManager().cancelOpening(player, "§cОткрытие отменено: вам помешали!");
-        }
-    }
-
-    @EventHandler
-    public void onOpeningDeath(PlayerDeathEvent event) {
-        plugin.getTreasureHuntManager().cancelOpening(event.getEntity(), "§cОткрытие отменено: вы умерли.");
-    }
-
-    @EventHandler
-    public void onOpeningWorldChange(PlayerChangedWorldEvent event) {
-        plugin.getTreasureHuntManager().cancelOpening(event.getPlayer(), "§cОткрытие отменено: вы сменили мир.");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
