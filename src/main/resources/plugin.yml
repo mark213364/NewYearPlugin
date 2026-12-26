@@ -3,6 +3,7 @@ version: 2.0.0
 main: ru.example.newyear.NewYearPlugin
 api-version: '1.21'
 author: mark213364
+softdepend: [PlaceholderAPI]
 
 commands:
   newyear:
@@ -15,3 +16,5 @@ permissions:
     default: true
   newyear.admin:
     default: op
+    children:
+      newyear.use: true
