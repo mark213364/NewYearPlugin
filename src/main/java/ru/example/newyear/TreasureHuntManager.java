@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -29,6 +30,7 @@ public class TreasureHuntManager {
     private final NamespacedKey spawnerItemKey;
     private BukkitTask scheduleTask;
     private BukkitTask expiryTask;
+    private BukkitTask particleTask;
     private Location activeChest;
 
     public TreasureHuntManager(NewYearPlugin plugin) {
@@ -89,6 +91,7 @@ public class TreasureHuntManager {
 
         Inventory inventory = chest.getBlockInventory();
         fillLoot(inventory);
+        startChestEffects();
 
         long lifetime = Math.max(1L,
                 plugin.getConfigManager().getSettings().getLong("treasure-hunt.lifetime-minutes", 15L));
@@ -123,7 +126,8 @@ public class TreasureHuntManager {
             if (!groundType.isSolid() || ground.isLiquid()
                     || !candidate.getBlock().isEmpty()
                     || !candidate.clone().add(0, 1, 0).getBlock().isEmpty()
-                    || !world.getWorldBorder().isInside(candidate)) {
+                    || !world.getWorldBorder().isInside(candidate)
+                    || hasAdjacentChest(candidate)) {
                 continue;
             }
             String name = groundType.name();
@@ -134,6 +138,42 @@ public class TreasureHuntManager {
             return candidate;
         }
         return null;
+    }
+
+    private boolean hasAdjacentChest(Location location) {
+        Block block = location.getBlock();
+        return block.getRelative(1, 0, 0).getType() == Material.CHEST
+                || block.getRelative(-1, 0, 0).getType() == Material.CHEST
+                || block.getRelative(0, 0, 1).getType() == Material.CHEST
+                || block.getRelative(0, 0, -1).getType() == Material.CHEST
+                || block.getRelative(1, 0, 0).getType() == Material.TRAPPED_CHEST
+                || block.getRelative(-1, 0, 0).getType() == Material.TRAPPED_CHEST
+                || block.getRelative(0, 0, 1).getType() == Material.TRAPPED_CHEST
+                || block.getRelative(0, 0, -1).getType() == Material.TRAPPED_CHEST;
+    }
+
+    private void startChestEffects() {
+        cancelParticleTask();
+        particleTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (activeChest == null) {
+                cancelParticleTask();
+                return;
+            }
+            World world = activeChest.getWorld();
+            if (world == null || !world.isChunkLoaded(activeChest.getBlockX() >> 4, activeChest.getBlockZ() >> 4)) {
+                return;
+            }
+            Location effectLocation = activeChest.clone().add(0.5, 1.15, 0.5);
+            world.spawnParticle(Particle.SNOWFLAKE, effectLocation, 18, 0.45, 0.35, 0.45, 0.01);
+            world.spawnParticle(Particle.END_ROD, effectLocation, 3, 0.25, 0.25, 0.25, 0.005);
+        }, 0L, 10L);
+    }
+
+    private void cancelParticleTask() {
+        if (particleTask != null) {
+            particleTask.cancel();
+            particleTask = null;
+        }
     }
 
     private void fillLoot(Inventory inventory) {
@@ -270,6 +310,7 @@ public class TreasureHuntManager {
             if (!isTreasureChest(block)) {
                 activeChest = null;
                 cancelExpiry();
+                cancelParticleTask();
                 return;
             }
             if (block.getState() instanceof Chest chest && chest.getBlockInventory().isEmpty()) {
@@ -286,6 +327,7 @@ public class TreasureHuntManager {
             activeChest = null;
         }
         cancelExpiry();
+        cancelParticleTask();
         if (expired) Bukkit.broadcastMessage("§b❄ §7Время поиска праздничного сундука истекло.");
     }
 
