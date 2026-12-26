@@ -102,8 +102,10 @@ public class RouletteManager {
             } else {
                 item = new ItemStack(material);
             }
-            item.setAmount(id.equalsIgnoreCase("santa_bag") || id.equalsIgnoreCase("santabag")
-                    ? 1 : Math.max(1, amount));
+            int requestedAmount = id.equalsIgnoreCase("santa_bag") || id.equalsIgnoreCase("santabag")
+                    ? 1 : Math.max(1, amount);
+            int maxStack = Math.max(1, item.getMaxStackSize());
+            item.setAmount(Math.min(requestedAmount, maxStack));
             return item;
         }
     }
