@@ -41,3 +41,263 @@ roulette:
       enabled: true
       cost: 3
       display: "&6 3 открытия"
+
+# Охота за подарками: один общий сундук в обычном мире каждые 30 минут.
+treasure-hunt:
+  enabled: true
+  interval-minutes: 30
+  lifetime-minutes: 15
+  min-radius: 150
+  max-radius: 1200
+  loot-rolls-min: 4
+  loot-rolls-max: 7
+
+  # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
+  loot:
+    iron_helmet:
+      material: IRON_HELMET
+      weight: 45
+      amount-min: 1
+      amount-max: 1
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_chestplate:
+      material: IRON_CHESTPLATE
+      weight: 45
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_leggings:
+      material: IRON_LEGGINGS
+      weight: 45
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_boots:
+      material: IRON_BOOTS
+      weight: 45
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+        feather_falling: 2
+    iron_sword:
+      material: IRON_SWORD
+      weight: 40
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        sharpness: 3
+        unbreaking: 2
+    iron_pickaxe:
+      material: IRON_PICKAXE
+      weight: 40
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        efficiency: 3
+        unbreaking: 3
+    iron_axe:
+      material: IRON_AXE
+      weight: 30
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    iron_shovel:
+      material: IRON_SHOVEL
+      weight: 20
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+      enchants:
+        efficiency: 3
+        unbreaking: 2
+
+    diamond_helmet:
+      material: DIAMOND_HELMET
+      weight: 8
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_chestplate:
+      material: DIAMOND_CHESTPLATE
+      weight: 8
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_leggings:
+      material: DIAMOND_LEGGINGS
+      weight: 8
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_boots:
+      material: DIAMOND_BOOTS
+      weight: 8
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+        feather_falling: 2
+    diamond_sword:
+      material: DIAMOND_SWORD
+      weight: 8
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        sharpness: 2
+        unbreaking: 2
+    diamond_pickaxe:
+      material: DIAMOND_PICKAXE
+      weight: 8
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_axe:
+      material: DIAMOND_AXE
+      weight: 6
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_shovel:
+      material: DIAMOND_SHOVEL
+      weight: 4
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+
+    golden_apple:
+      material: GOLDEN_APPLE
+      weight: 50
+      amount-min: 1
+      amount-max: 3
+      rarity: "&aНеобычный"
+      rarity-color: "§a"
+    cooked_beef:
+      material: COOKED_BEEF
+      weight: 40
+      amount-min: 8
+      amount-max: 16
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+    arrows:
+      material: ARROW
+      weight: 40
+      amount-min: 16
+      amount-max: 32
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+    healing_potion:
+      material: POTION
+      weight: 35
+      rarity: "&aНеобычный"
+      rarity-color: "§a"
+    strength_potion:
+      material: POTION
+      weight: 15
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+    ender_pearls:
+      material: ENDER_PEARL
+      weight: 20
+      amount-min: 2
+      amount-max: 4
+      rarity: "&aНеобычный"
+      rarity-color: "§a"
+
+    zombie_egg:
+      material: ZOMBIE_SPAWN_EGG
+      weight: 25
+      amount-min: 1
+      amount-max: 2
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+    skeleton_egg:
+      material: SKELETON_SPAWN_EGG
+      weight: 25
+      amount-min: 1
+      amount-max: 2
+      rarity: "&7Обычный"
+      rarity-color: "§7"
+    spider_egg:
+      material: SPIDER_SPAWN_EGG
+      weight: 20
+      amount-min: 1
+      amount-max: 2
+      rarity: "&aНеобычный"
+      rarity-color: "§a"
+    creeper_egg:
+      material: CREEPER_SPAWN_EGG
+      weight: 10
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+    wolf_egg:
+      material: WOLF_SPAWN_EGG
+      weight: 10
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+    horse_egg:
+      material: HORSE_SPAWN_EGG
+      weight: 10
+      rarity: "&aНеобычный"
+      rarity-color: "§a"
+
+    santa_gift:
+      type: gift
+      weight: 250
+      amount-min: 1
+      amount-max: 2
+      rarity: "&dЭпический"
+      rarity-color: "§d"
+
+    experience_bottles:
+      material: EXPERIENCE_BOTTLE
+      weight: 30
+      amount-min: 8
+      amount-max: 16
+      rarity: "&aНеобычный"
+      rarity-color: "§a"
+    emeralds:
+      material: EMERALD
+      weight: 30
+      amount-min: 4
+      amount-max: 8
+      rarity: "&aНеобычный"
+      rarity-color: "§a"
+    diamonds:
+      material: DIAMOND
+      weight: 21
+      amount-min: 1
+      amount-max: 3
+      rarity: "&bРедкий"
+      rarity-color: "§b"
+
+    zombie_spawner:
+      type: spawner
+      material: SPAWNER
+      entity: ZOMBIE
+      weight: 1
+      rarity: "&6Легендарный"
+      rarity-color: "§6"
