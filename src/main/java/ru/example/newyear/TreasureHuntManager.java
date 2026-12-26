@@ -377,7 +377,7 @@ public class TreasureHuntManager {
     private void createOpeningBossBar() {
         hideOpeningBossBar();
         openingBossBar = Bukkit.createBossBar("§b❄ Сундук откроется через 03:00", BarColor.BLUE, BarStyle.SOLID);
-        updateOpeningBossBar(180_000L);
+        updateOpeningBossBar(180_000L, 180_000L, "Откроется через");
     }
 
     private void updateOpeningBossBar(long remainingMillis, long totalMillis, String label) {
