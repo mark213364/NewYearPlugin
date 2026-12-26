@@ -41,6 +41,13 @@ public class ProgressManager {
         thresholds.put("grinch_kills", 0);
     }
 
+    public void recordTreasureOpen(Player player, String eventId) {
+        String marker = "players." + player.getUniqueId() + ".treasure_events." + eventId;
+        if (data.getBoolean(marker)) return;
+        data.set(marker, true);
+        addStat(player, "treasures", 1);
+    }
+
     public void addStat(Player player, String stat, int amount) {
         if (amount <= 0) return;
         String base = "players." + player.getUniqueId();
