@@ -8,6 +8,7 @@ import ru.example.newyear.gui.HubGUI;
 import ru.example.newyear.gui.RouletteGUI;
 import ru.example.newyear.listeners.*;
 import ru.example.newyear.util.TextUtil;
+import ru.example.newyear.hook.NewYearPlaceholderExpansion;
 
 public class NewYearPlugin extends JavaPlugin {
     private ConfigManager configManager;
@@ -62,6 +63,11 @@ public class NewYearPlugin extends JavaPlugin {
         snowFightManager.start();
         treasureHuntManager.start();
         grinchManager.start();
+
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new NewYearPlaceholderExpansion(this).register();
+            getLogger().info("PlaceholderAPI integration enabled.");
+        }
 
         getLogger().info("NewYearPlugin enabled!");
     }
