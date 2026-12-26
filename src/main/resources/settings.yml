@@ -1,5 +1,5 @@
 exchange-gui:
-  title: "&6Сдача подарков"
+  title: "&6Обмен подарков"
   size: 27
   center-slot: 13
 
@@ -36,8 +36,8 @@ roulette:
     single:
       enabled: true
       cost: 1
-      display: "&a1 за раз"
+      display: "&a1 открытие"
     triple:
       enabled: true
       cost: 3
-      display: "&6 3 за раз"
+      display: "&6 3 открытия"
