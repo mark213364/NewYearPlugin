@@ -45,17 +45,17 @@ public class TreasureHuntListener implements Listener {
 
     @EventHandler
     public void onOpeningQuit(PlayerQuitEvent event) {
-        plugin.getTreasureHuntManager().cancelOpening("§cОткрытие отменено: вы вышли с сервера.");
+        plugin.getTreasureHuntManager().cancelOpening(event.getPlayer(), "§cОткрытие отменено: вы вышли с сервера.");
     }
 
     @EventHandler
     public void onOpeningDeath(PlayerDeathEvent event) {
-        plugin.getTreasureHuntManager().cancelOpening("§cОткрытие отменено: вы умерли.");
+        plugin.getTreasureHuntManager().cancelOpening(event.getEntity(), "§cОткрытие отменено: вы умерли.");
     }
 
     @EventHandler
     public void onOpeningWorldChange(PlayerChangedWorldEvent event) {
-        plugin.getTreasureHuntManager().cancelOpening("§cОткрытие отменено: вы сменили мир.");
+        plugin.getTreasureHuntManager().cancelOpening(event.getPlayer(), "§cОткрытие отменено: вы сменили мир.");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
