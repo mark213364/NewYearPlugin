@@ -15,6 +15,7 @@ public class NewYearPlugin extends JavaPlugin {
     private ExchangeGUI exchangeGUI;
     private RouletteGUI rouletteGUI;
     private SnowFightManager snowFightManager;
+    private TreasureHuntManager treasureHuntManager;
 
     @Override
     public void onEnable() {
@@ -27,18 +28,21 @@ public class NewYearPlugin extends JavaPlugin {
         exchangeGUI = new ExchangeGUI(this);
         rouletteGUI = new RouletteGUI(this);
         snowFightManager = new SnowFightManager(this);
+        treasureHuntManager = new TreasureHuntManager(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
         getServer().getPluginManager().registerEvents(new SnowFightListener(this), this);
+        getServer().getPluginManager().registerEvents(new TreasureHuntListener(this), this);
 
         CommandHandler cmd = new CommandHandler(this);
         getCommand("newyear").setExecutor(cmd);
         getCommand("newyear").setTabCompleter(cmd);
 
         snowFightManager.start();
+        treasureHuntManager.start();
 
         getLogger().info("NewYearPlugin enabled!");
     }
@@ -50,9 +54,8 @@ public class NewYearPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (snowFightManager != null) {
-            snowFightManager.stop();
-        }
+        if (snowFightManager != null) snowFightManager.stop();
+        if (treasureHuntManager != null) treasureHuntManager.stop();
         getLogger().info("NewYearPlugin disabled.");
     }
 
@@ -64,4 +67,5 @@ public class NewYearPlugin extends JavaPlugin {
     public ExchangeGUI getExchangeGUI() { return exchangeGUI; }
     public RouletteGUI getRouletteGUI() { return rouletteGUI; }
     public SnowFightManager getSnowFightManager() { return snowFightManager; }
+    public TreasureHuntManager getTreasureHuntManager() { return treasureHuntManager; }
 }
