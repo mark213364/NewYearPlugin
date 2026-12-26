@@ -172,20 +172,28 @@ public class GrinchManager implements Listener {
                 .sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).toList();
         int rank = 0;
         for (Map.Entry<UUID, Double> entry : ranked) {
-            Player player = Bukkit.getPlayer(entry.getKey());
-            if (player == null || !player.isOnline()) continue;
             rank++;
+            UUID uuid = entry.getKey();
+            String playerName = names.getOrDefault(uuid, plugin.getProgressManager().getName(uuid));
+            Player player = Bukkit.getPlayer(uuid);
             double share = total <= 0 ? 0 : entry.getValue() / total;
             int emeralds = Math.max(2, Math.min(32, (int) Math.ceil(8 + share * 40)));
-            give(player, new ItemStack(Material.EMERALD, emeralds));
-            give(player, new ItemStack(Material.EXPERIENCE_BOTTLE, Math.max(2, Math.min(16, 2 + (int)(share * 14)))));
-            if (rank == 1) give(player, new ItemStack(Material.DIAMOND, 3));
-            if (rank <= 3) player.sendMessage("§6Вы заняли §e" + rank + " §6место по урону Гринчу!");
-            player.sendMessage("§aНаграда за участие: §e" + emeralds + " изумрудов §7(вклад " + (int)(share * 100) + "%)");
-            plugin.getProgressManager().addStat(entry.getKey(), names.getOrDefault(entry.getKey(), player.getName()), "grinch_kills", 1);
-            if (ThreadLocalRandom.current().nextDouble() < 0.01) {
-                give(player, plugin.getGoldenGiftManager().createGift());
-                player.sendMessage("§6✦ Вам выпал редчайший §eЗОЛОТОЙ ПОДАРОК§6!");
+            int bottles = Math.max(2, Math.min(16, 2 + (int)(share * 14)));
+            int diamonds = rank == 1 ? 3 : 0;
+            boolean goldenGift = ThreadLocalRandom.current().nextDouble() < 0.01;
+            plugin.getProgressManager().addStat(uuid, playerName, "grinch_kills", 1);
+            if (player != null && player.isOnline()) {
+                give(player, new ItemStack(Material.EMERALD, emeralds));
+                give(player, new ItemStack(Material.EXPERIENCE_BOTTLE, bottles));
+                if (diamonds > 0) give(player, new ItemStack(Material.DIAMOND, diamonds));
+                player.sendMessage("§aНаграда за участие: §e" + emeralds + " изумрудов §7(вклад " + (int)(share * 100) + "%)");
+                if (rank <= 3) player.sendMessage("§6Вы заняли §e" + rank + " §6место по урону Гринчу!");
+                if (goldenGift) {
+                    give(player, plugin.getGoldenGiftManager().createGift());
+                    player.sendMessage("§6✦ Вам выпал редчайший §eЗОЛОТОЙ ПОДАРОК§6!");
+                }
+            } else {
+                plugin.getProgressManager().addPendingReward(uuid, playerName, emeralds, bottles, diamonds, goldenGift);
             }
         }
         Bukkit.broadcastMessage("§2Гринч повержен! §aСпасибо всем участникам битвы!");
