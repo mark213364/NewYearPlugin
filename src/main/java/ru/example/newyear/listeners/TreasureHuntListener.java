@@ -1,7 +1,5 @@
 package ru.example.newyear.listeners;
 
-import org.bukkit.Material;
-import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -12,8 +10,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.block.Action;
 import ru.example.newyear.NewYearPlugin;
 
 public class TreasureHuntListener implements Listener {
@@ -28,14 +24,6 @@ public class TreasureHuntListener implements Listener {
         if (plugin.getTreasureHuntManager().isTreasureChest(event.getBlock())) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cЭтот праздничный сундук нельзя сломать!");
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onTreasureInteract(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
-        if (plugin.getTreasureHuntManager().isTreasureChest(event.getClickedBlock())) {
-            event.setCancelled(false);
         }
     }
 
