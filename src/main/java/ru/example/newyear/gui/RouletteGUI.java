@@ -114,7 +114,14 @@ public class RouletteGUI {
                         Component prizeName = prizeItem.getItemMeta() != null
                                 && prizeItem.getItemMeta().displayName() != null
                                 ? prizeItem.getItemMeta().displayName()
-                                : Component.translatable(lane.prize.material);
+                                : Component.text(switch (lane.prize.material) {
+                                    case DIAMOND -> "Алмазы";
+                                    case IRON_INGOT -> "Железные слитки";
+                                    case GOLD_INGOT -> "Золотые слитки";
+                                    case NETHERITE_INGOT -> "Незеритовый слиток";
+                                    default -> lane.prize.material.name().toLowerCase(java.util.Locale.ROOT)
+                                            .replace('_', ' ');
+                                });
                         player.sendMessage(Component.text("Вы выиграли: ")
                                 .append(prizeName)
                                 .append(Component.text(" x" + prizeItem.getAmount())));
