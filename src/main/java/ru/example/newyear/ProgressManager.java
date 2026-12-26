@@ -109,6 +109,7 @@ public class ProgressManager {
     }
 
     private void unlockOffline(UUID uuid, String id, int emeralds) {
+        emeralds = Math.max(0, plugin.getConfigManager().getSettings().getInt("progress.achievement-rewards." + id, emeralds));
         String path = "players." + uuid + ".achievements." + id;
         if (data.getBoolean(path)) return;
         data.set(path, true);
@@ -116,6 +117,7 @@ public class ProgressManager {
     }
 
     private void unlock(Player player, String id, int emeralds) {
+        emeralds = Math.max(0, plugin.getConfigManager().getSettings().getInt("progress.achievement-rewards." + id, emeralds));
         String path = "players." + player.getUniqueId() + ".achievements." + id;
         if (data.getBoolean(path)) return;
         data.set(path, true);
