@@ -4,6 +4,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
@@ -18,6 +24,38 @@ public class TreasureHuntListener implements Listener {
 
     public TreasureHuntListener(NewYearPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTreasureInteract(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
+                || !plugin.getTreasureHuntManager().isTreasureChest(event.getClickedBlock())) return;
+        event.setCancelled(true);
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        plugin.getTreasureHuntManager().startOpening(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onOpeningMove(PlayerMoveEvent event) {
+        if (event.getTo() == null || event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockY() == event.getTo().getBlockY()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) return;
+        // The manager performs the authoritative distance check once per second.
+    }
+
+    @EventHandler
+    public void onOpeningQuit(PlayerQuitEvent event) {
+        plugin.getTreasureHuntManager().cancelOpening("§cОткрытие отменено: вы вышли с сервера.");
+    }
+
+    @EventHandler
+    public void onOpeningDeath(PlayerDeathEvent event) {
+        plugin.getTreasureHuntManager().cancelOpening("§cОткрытие отменено: вы умерли.");
+    }
+
+    @EventHandler
+    public void onOpeningWorldChange(PlayerChangedWorldEvent event) {
+        plugin.getTreasureHuntManager().cancelOpening("§cОткрытие отменено: вы сменили мир.");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
