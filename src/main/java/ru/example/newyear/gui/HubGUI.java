@@ -65,7 +65,7 @@ public class HubGUI {
             }
             frame[0]++;
             Material pane = frame[0] % 2 == 0 ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.WHITE_STAINED_GLASS_PANE;
-            for (int slot : new int[]{0, 8, 45, 53, 4, 49}) {
+            for (int slot : new int[]{0, 8, 45, 53, 4}) {
                 inv.setItem(slot, item(pane, frame[0] % 2 == 0 ? "§b✦" : "§f✧"));
             }
         }, 10L, 10L);
@@ -142,6 +142,10 @@ public class HubGUI {
     public void handleClick(Player player, Inventory inv, int slot) {
         String view = views.get(inv);
         if (view == null) return;
+        if (view.equals("main") && slot == 49) {
+            player.closeInventory();
+            return;
+        }
         if (slot == 49 || (view.equals("prestige") && slot == 22) || (view.equals("events") && slot == 22)) {
             openMain(player);
             return;
