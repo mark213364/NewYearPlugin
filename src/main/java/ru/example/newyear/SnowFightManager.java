@@ -514,6 +514,7 @@ public class SnowFightManager {
             return;
         }
 
+        plugin.getProgressManager().addStat(player, "snow_joins", 1);
         returnLocations.putIfAbsent(player.getUniqueId(), previous);
         saveReturnLocation(player, returnLocations.get(player.getUniqueId()));
         syncBossBarVisibility(player);
