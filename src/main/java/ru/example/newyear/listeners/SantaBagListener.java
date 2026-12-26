@@ -67,10 +67,22 @@ public class SantaBagListener implements Listener {
     public void onInventoryClick(InventoryClickEvent e) {
         if (!(e.getWhoClicked() instanceof Player)) return;
         Inventory top = e.getView().getTopInventory();
-        if (top.getType() == InventoryType.PLAYER) return;
-
         boolean bagInClickedSlot = plugin.getSantaBagManager().isBag(e.getCurrentItem());
         boolean bagOnCursor = plugin.getSantaBagManager().isBag(e.getCursor());
+
+        // Запрещаем класть мешок внутрь переносимых контейнеров (например, связки).
+        boolean clickedBundle = e.getCurrentItem() != null
+                && (e.getCurrentItem().getType() == org.bukkit.Material.BUNDLE
+                || e.getCurrentItem().getType().name().equals("RED_BUNDLE"));
+        boolean cursorBundle = e.getCursor() != null
+                && (e.getCursor().getType() == org.bukkit.Material.BUNDLE
+                || e.getCursor().getType().name().equals("RED_BUNDLE"));
+        if (top.getType() == InventoryType.PLAYER) {
+            if (bagOnCursor && clickedBundle || bagInClickedSlot && cursorBundle) {
+                e.setCancelled(true);
+            }
+            return;
+        }
         boolean bagInHotbar = e.getClick() == ClickType.NUMBER_KEY
                 && e.getHotbarButton() >= 0
                 && plugin.getSantaBagManager().isBag(
