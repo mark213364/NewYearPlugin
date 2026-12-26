@@ -202,9 +202,9 @@ public class ProgressManager {
         data.set(base + "experience", 0);
         data.set(base + "diamonds", 0);
         data.set(base + "golden_gifts", 0);
-        give(player, new ItemStack(Material.EMERALD, Math.max(0, emeralds)));
-        give(player, new ItemStack(Material.EXPERIENCE_BOTTLE, Math.max(0, experience)));
-        give(player, new ItemStack(Material.DIAMOND, Math.max(0, diamonds)));
+        if (emeralds > 0) give(player, new ItemStack(Material.EMERALD, emeralds));
+        if (experience > 0) give(player, new ItemStack(Material.EXPERIENCE_BOTTLE, experience));
+        if (diamonds > 0) give(player, new ItemStack(Material.DIAMOND, diamonds));
         for (int i = 0; i < gold; i++) give(player, plugin.getGoldenGiftManager().createGift());
         player.sendMessage("§6✦ §aВы получили награды, ожидавшие вас после выхода с сервера.");
         save();
