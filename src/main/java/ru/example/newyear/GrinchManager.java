@@ -42,9 +42,8 @@ public class GrinchManager implements Listener {
         if (autoSpawnTask != null) autoSpawnTask.cancel();
         autoSpawnTask = null;
         if (!plugin.getConfigManager().getSettings().getBoolean("grinch.auto-spawn", false)) return;
-        String worldName = plugin.getConfigManager().getSettings().getString("grinch.world", "");
-        if (worldName == null || worldName.isBlank() || Bukkit.getWorld(worldName) == null) {
-            plugin.getLogger().warning("Автоспавн Гринча включён, но мир grinch.world не найден. Используйте /ny grinch spawn.");
+        if (getNormalWorld() == null) {
+            plugin.getLogger().warning("Автоспавн Гринча включён, но обычный мир (NORMAL) не найден.");
             return;
         }
         long intervalMinutes = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.interval-minutes", 360L));
@@ -268,11 +267,22 @@ public class GrinchManager implements Listener {
         return null;
     }
 
+    private World getNormalWorld() {
+        String configured = plugin.getConfigManager().getSettings().getString("grinch.world", "world");
+        if (configured != null && !configured.isBlank()) {
+            World preferred = Bukkit.getWorld(configured);
+            if (preferred != null && preferred.getEnvironment() == World.Environment.NORMAL) return preferred;
+        }
+        return Bukkit.getWorlds().stream()
+                .filter(world -> world.getEnvironment() == World.Environment.NORMAL)
+                .findFirst()
+                .orElse(null);
+    }
+
     public void spawnAtConfiguredLocation() {
-        String worldName = plugin.getConfigManager().getSettings().getString("grinch.world", "");
-        World world = Bukkit.getWorld(worldName);
+        World world = getNormalWorld();
         if (world == null) {
-            Bukkit.broadcastMessage("§cМир Гринча не настроен. Администратор может задать точку командой /ny grinch spawn.");
+            Bukkit.broadcastMessage("§cОбычный мир не найден или не загружен. Гринч пока не может появиться.");
             return;
         }
         Location location = findRandomSpawnLocation(world);
