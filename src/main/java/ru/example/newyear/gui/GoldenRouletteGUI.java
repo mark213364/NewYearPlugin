@@ -1,0 +1,76 @@
+package ru.example.newyear.gui;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitTask;
+import ru.example.newyear.NewYearPlugin;
+
+import java.util.*;
+
+public class GoldenRouletteGUI {
+    private final NewYearPlugin plugin;
+    private final Set<Inventory> inventories = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Map<UUID, BukkitTask> spins = new HashMap<>();
+    private final Material[] rewards = {Material.NETHERITE_INGOT, Material.DIAMOND_BLOCK,
+            Material.ENCHANTED_GOLDEN_APPLE, Material.TRIDENT, Material.NETHER_STAR,
+            Material.TOTEM_OF_UNDYING, Material.DIAMOND, Material.EMERALD_BLOCK};
+
+    public GoldenRouletteGUI(NewYearPlugin plugin) { this.plugin = plugin; }
+
+    public void open(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 27, "§6✦ Золотая рулетка ✦");
+        inventories.add(inv);
+        ItemStack info = new ItemStack(Material.GOLD_BLOCK);
+        ItemMeta meta = info.getItemMeta();
+        meta.setDisplayName("§6§lЗолотой подарок");
+        meta.setLore(List.of("§7Нажмите, чтобы испытать удачу.", "§eРедкие награды ждут вас!"));
+        info.setItemMeta(meta);
+        inv.setItem(13, info);
+        player.openInventory(inv);
+    }
+
+    public boolean isInventory(Inventory inv) { return inventories.contains(inv); }
+
+    public void click(Player player) {
+        if (spins.containsKey(player.getUniqueId())) return;
+        if (!plugin.getGoldenGiftManager().takeGift(player)) {
+            player.sendMessage("§cУ вас нет золотого подарка.");
+            return;
+        }
+        player.closeInventory();
+        final int[] step = {0};
+        BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            step[0]++;
+            Material shown = rewards[new Random().nextInt(rewards.length)];
+            Inventory inv = Bukkit.createInventory(null, 27, "§6✦ Золотая рулетка ✦");
+            ItemStack icon = new ItemStack(shown);
+            ItemMeta meta = icon.getItemMeta();
+            meta.setDisplayName("§e" + shown.name());
+            icon.setItemMeta(meta);
+            inv.setItem(13, icon);
+            player.openInventory(inv);
+            if (step[0] >= 22) {
+                BukkitTask current = spins.remove(player.getUniqueId());
+                if (current != null) current.cancel();
+                giveReward(player, shown);
+                player.sendTitle("§6ЗОЛОТАЯ РУЛЕТКА", "§eВаша награда: " + shown.name(), 5, 50, 15);
+            }
+        }, 0L, 3L);
+        spins.put(player.getUniqueId(), task);
+    }
+
+    private void giveReward(Player player, Material reward) {
+        ItemStack item = new ItemStack(reward, reward == Material.DIAMOND ? 16 : reward == Material.NETHERITE_INGOT ? 2 : 1);
+        Map<Integer, ItemStack> left = player.getInventory().addItem(item);
+        left.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+    }
+
+    public void stop(Player player) {
+        BukkitTask task = spins.remove(player.getUniqueId());
+        if (task != null) task.cancel();
+    }
+}
