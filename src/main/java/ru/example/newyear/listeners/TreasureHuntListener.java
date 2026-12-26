@@ -13,6 +13,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import ru.example.newyear.NewYearPlugin;
 
 public class TreasureHuntListener implements Listener {
@@ -36,6 +37,14 @@ public class TreasureHuntListener implements Listener {
         if (plugin.getTreasureHuntManager().isTreasureChest(event.getBlock())) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§cЭтот праздничный сундук нельзя сломать!");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTreasureOpen(InventoryOpenEvent event) {
+        if (event.getPlayer() instanceof org.bukkit.entity.Player player
+                && plugin.getTreasureHuntManager().isTreasureInventory(event.getInventory())) {
+            plugin.getProgressManager().addStat(player, "treasures", 1);
         }
     }
 
