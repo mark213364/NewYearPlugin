@@ -29,11 +29,36 @@ public class SantaBagListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (!plugin.getPlayerDataManager().hasReceivedBag(p)
+        if ((!plugin.getPlayerDataManager().hasReceivedBag(p)
+                || plugin.getSantaBagManager().countBags(p) == 0)
                 && plugin.getSantaBagManager().give(p)) {
             plugin.getPlayerDataManager().markReceivedBag(p);
         }
         plugin.getSantaBagManager().ensureSingle(p);
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void retryBagAfterInventorySpace(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player player)) return;
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline() || plugin.getSantaBagManager().countBags(player) > 0
+                    || player.getInventory().firstEmpty() < 0) return;
+            if (plugin.getSantaBagManager().give(player)) {
+                plugin.getPlayerDataManager().markReceivedBag(player);
+            }
+        });
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void retryBagAfterInventoryDrag(InventoryDragEvent e) {
+        if (!(e.getWhoClicked() instanceof Player player)) return;
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline() || plugin.getSantaBagManager().countBags(player) > 0
+                    || player.getInventory().firstEmpty() < 0) return;
+            if (plugin.getSantaBagManager().give(player)) {
+                plugin.getPlayerDataManager().markReceivedBag(player);
+            }
+        });
     }
 
     @EventHandler
