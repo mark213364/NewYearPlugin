@@ -89,7 +89,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 }
                 if (args[1].equalsIgnoreCase("join")) {
                     if (sender instanceof Player p) {
-                        plugin.getProgressManager().addStat(p, "snow_joins", 1);
                         plugin.getSnowFightManager().joinArena(p);
                     } else sender.sendMessage("§cТолько для игроков.");
                 }
@@ -149,7 +148,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage("§6--- NewYear ---");
+        sender.sendMessage("§6--- NewYear — помощь ---");
         sender.sendMessage("§e/ny menu §7— главное меню новогоднего хаба");
         sender.sendMessage("§e/ny event delay §7— время до снежного боя");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену");
