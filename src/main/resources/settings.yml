@@ -528,15 +528,6 @@ artifacts:
       effect: LUCK
       amplifier: 0
 
-# Гринч. Для автоматического появления укажите мир и координаты точки.
-# Ручной запуск доступен администраторам: /ny grinch spawn
-grinch:
-  auto-spawn: false
-  interval-minutes: 360
-  world: ""
-  x: 0
-  y: 80
-  z: 0
 
 
 # Настройки босса Гринча
