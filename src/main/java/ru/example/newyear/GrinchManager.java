@@ -115,7 +115,7 @@ public class GrinchManager implements Listener {
     private void tick() {
         Entity entity = bossId == null ? null : Bukkit.getEntity(bossId);
         if (!(entity instanceof Zombie boss) || boss.isDead()) {
-            stop();
+            stopBoss();
             return;
         }
         tick++;
