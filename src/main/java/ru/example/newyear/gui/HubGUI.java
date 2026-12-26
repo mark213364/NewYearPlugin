@@ -1,0 +1,162 @@
+package ru.example.newyear.gui;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitTask;
+import ru.example.newyear.NewYearPlugin;
+
+import java.util.*;
+
+public class HubGUI {
+    private final NewYearPlugin plugin;
+    private final Set<Inventory> inventories = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Map<Inventory, String> views = new WeakHashMap<>();
+    private final Map<UUID, BukkitTask> animations = new HashMap<>();
+
+    public HubGUI(NewYearPlugin plugin) { this.plugin = plugin; }
+
+    public boolean isInventory(Inventory inv) { return inventories.contains(inv); }
+
+    private ItemStack item(Material material, String name, String... lore) {
+        ItemStack stack = new ItemStack(material);
+        ItemMeta meta = stack.getItemMeta();
+        meta.setDisplayName(name);
+        meta.setLore(Arrays.asList(lore));
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    private void register(Inventory inv, String view) {
+        inventories.add(inv);
+        views.put(inv, view);
+    }
+
+    public void openMain(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 54, "§0✦ Зимний хаб ✦");
+        register(inv, "main");
+        Material[] panes = {Material.LIGHT_BLUE_STAINED_GLASS_PANE, Material.WHITE_STAINED_GLASS_PANE};
+        for (int i = 0; i < 54; i++) {
+            if (i < 9 || i > 44 || i % 9 == 0 || i % 9 == 8) inv.setItem(i, item(panes[0], "§b✦"));
+        }
+        inv.setItem(10, item(Material.ENCHANTED_BOOK, "§d✧ Артефакты",
+                "§7Сферы и талисманы", "§eТолько просмотр — забрать предметы нельзя"));
+        inv.setItem(12, item(Material.WRITABLE_BOOK, "§a✧ Достижения", "§7Ваш прогресс и награды"));
+        inv.setItem(14, item(Material.GOLDEN_HELMET, "§6✧ Престиж и титулы", "§7Ваш ранг и путь развития"));
+        inv.setItem(16, item(Material.NETHER_STAR, "§b✧ Глобальные рекорды", "§7Лучшие игроки сервера"));
+        inv.setItem(29, item(Material.SNOWBALL, "§f✧ События", "§7Снежный бой, охота за сокровищами", "§7и битва с Гринчем"));
+        inv.setItem(31, item(Material.GOLD_BLOCK, "§6✧ Золотая рулетка", "§7Используйте золотой подарок Гринча"));
+        inv.setItem(33, item(Material.CHEST, "§e✧ Мешок Санты", "§7Открыть обмен обычных подарков"));
+        inv.setItem(49, item(Material.BARRIER, "§cЗакрыть"));
+        player.openInventory(inv);
+        animate(player, inv);
+    }
+
+    private void animate(Player player, Inventory inv) {
+        stopAnimation(player);
+        final int[] frame = {0};
+        BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (!player.isOnline() || player.getOpenInventory().getTopInventory() != inv) {
+                stopAnimation(player);
+                return;
+            }
+            frame[0]++;
+            Material pane = frame[0] % 2 == 0 ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.WHITE_STAINED_GLASS_PANE;
+            for (int slot : new int[]{0, 8, 45, 53, 4, 49}) {
+                inv.setItem(slot, item(pane, frame[0] % 2 == 0 ? "§b✦" : "§f✧"));
+            }
+        }, 10L, 10L);
+        animations.put(player.getUniqueId(), task);
+    }
+
+    public void stopAnimation(Player player) {
+        BukkitTask task = animations.remove(player.getUniqueId());
+        if (task != null) task.cancel();
+    }
+
+    public void openAchievements(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Достижения");
+        register(inv, "achievements");
+        int slot = 10;
+        for (String id : plugin.getProgressManager().getAchievementIds()) {
+            boolean done = plugin.getProgressManager().hasAchievement(player.getUniqueId(), id);
+            inv.setItem(slot, item(done ? Material.ENCHANTED_BOOK : Material.BOOK,
+                    (done ? "§a✔ " : "§7○ ") + plugin.getProgressManager().getAchievementName(id),
+                    done ? "§aВыполнено" : "§7Пока не получено"));
+            slot++;
+            if (slot % 9 == 8) slot += 2;
+        }
+        inv.setItem(49, item(Material.ARROW, "§eНазад"));
+        player.openInventory(inv);
+    }
+
+    public void openPrestige(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 27, "§0✧ Престиж и титулы");
+        register(inv, "prestige");
+        int prestige = plugin.getProgressManager().getPrestige(player.getUniqueId());
+        inv.setItem(13, item(Material.GOLDEN_HELMET, "§6Ваш престиж: §e" + prestige,
+                "§7Титул меняется автоматически по мере прогресса.",
+                "§bВетеран — 50 убийств",
+                "§aГроза Гринча — победа над Гринчем",
+                "§eЛегенда зимы — 5 побед над Гринчем"));
+        inv.setItem(22, item(Material.ARROW, "§eНазад"));
+        player.openInventory(inv);
+    }
+
+    public void openRecords(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Глобальные рекорды");
+        register(inv, "records");
+        fillTop(inv, "kills", 10, "§cТоп убийств", Material.IRON_SWORD);
+        fillTop(inv, "grinch_kills", 28, "§2Топ побед над Гринчем", Material.SLIME_BALL);
+        fillTop(inv, "treasures", 14, "§bТоп охотников за сокровищами", Material.CHEST);
+        inv.setItem(49, item(Material.ARROW, "§eНазад"));
+        player.openInventory(inv);
+    }
+
+    private void fillTop(Inventory inv, String stat, int start, String title, Material icon) {
+        List<Map.Entry<String, Integer>> top = plugin.getProgressManager().top(stat, 5);
+        inv.setItem(start, item(icon, title, "§7Глобальный рейтинг"));
+        for (int i = 0; i < top.size(); i++) {
+            var row = top.get(i);
+            String name;
+            try { name = plugin.getProgressManager().getName(UUID.fromString(row.getKey())); }
+            catch (IllegalArgumentException ex) { name = row.getKey(); }
+            inv.setItem(start + 9 + i, item(Material.PAPER,
+                    "§e" + (i + 1) + ". §f" + name, "§7Результат: §b" + row.getValue()));
+        }
+    }
+
+    public void openEvents(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 27, "§0✧ Новогодние события");
+        register(inv, "events");
+        inv.setItem(11, item(Material.SNOWBALL, "§bСнежный бой", "§7/ny snow join"));
+        inv.setItem(13, item(Material.CHEST, "§eОхота за сокровищами", "§7Общий праздничный сундук"));
+        inv.setItem(15, item(Material.SLIME_BALL, "§2Битва с Гринчем", "§7Следите за глобальным объявлением"));
+        inv.setItem(22, item(Material.ARROW, "§eНазад"));
+        player.openInventory(inv);
+    }
+
+    public void handleClick(Player player, Inventory inv, int slot) {
+        String view = views.get(inv);
+        if (view == null) return;
+        if (slot == 49 || (view.equals("prestige") && slot == 22) || (view.equals("events") && slot == 22)) {
+            openMain(player);
+            return;
+        }
+        if (!view.equals("main")) return;
+        switch (slot) {
+            case 10 -> plugin.getArtifactGUI().openCategories(player);
+            case 12 -> openAchievements(player);
+            case 14 -> openPrestige(player);
+            case 16 -> openRecords(player);
+            case 29 -> openEvents(player);
+            case 31 -> plugin.getGoldenRouletteGUI().open(player);
+            case 33 -> plugin.getExchangeGUI().open(player);
+            case 49 -> player.closeInventory();
+            default -> { }
+        }
+    }
+}
