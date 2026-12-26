@@ -244,6 +244,7 @@ public class SnowFightManager {
         if (!isInArena(shooter) || !isInArena(victim)) return;
         hits.merge(shooter.getUniqueId(), 1, Integer::sum);
         plugin.getPlayerDataManager().addHit(shooter);
+        plugin.getProgressManager().addStat(shooter, "snow_hits", 1);
         updateSidebar();
     }
 
