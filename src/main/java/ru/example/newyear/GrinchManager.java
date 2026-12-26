@@ -185,6 +185,8 @@ public class GrinchManager implements Listener {
         double total = damage.values().stream().mapToDouble(Double::doubleValue).sum();
         List<Map.Entry<UUID, Double>> ranked = damage.entrySet().stream()
                 .sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).toList();
+        UUID goldenWinner = !ranked.isEmpty() && ThreadLocalRandom.current().nextDouble() < 0.01
+                ? ranked.get(0).getKey() : null;
         int rank = 0;
         for (Map.Entry<UUID, Double> entry : ranked) {
             rank++;
@@ -195,7 +197,7 @@ public class GrinchManager implements Listener {
             int emeralds = Math.max(2, Math.min(32, (int) Math.ceil(8 + share * 40)));
             int bottles = Math.max(2, Math.min(16, 2 + (int)(share * 14)));
             int diamonds = rank == 1 ? 3 : 0;
-            boolean goldenGift = ThreadLocalRandom.current().nextDouble() < 0.01;
+            boolean goldenGift = uuid.equals(goldenWinner);
             plugin.getProgressManager().addStat(uuid, playerName, "grinch_kills", 1);
             if (player != null && player.isOnline()) {
                 give(player, new ItemStack(Material.EMERALD, emeralds));
@@ -212,6 +214,9 @@ public class GrinchManager implements Listener {
             }
         }
         Bukkit.broadcastMessage("§2Гринч повержен! §aСпасибо всем участникам битвы!");
+        if (goldenWinner != null) {
+            Bukkit.broadcastMessage("§6✦ §eГринч оставил один золотой подарок! Его получил лучший боец."); 
+        }
         stopBoss();
     }
 
