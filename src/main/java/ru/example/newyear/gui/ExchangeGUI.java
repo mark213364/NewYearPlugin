@@ -29,7 +29,7 @@ public class ExchangeGUI {
 
     public ExchangeGUI(NewYearPlugin plugin) {
         this.plugin = plugin;
-        this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("exchange-gui.title", "&6Обмен подарков"));
+        this.title = TextUtil.gradient(plugin.getConfigManager().getSettings().getString("exchange-gui.title", "✦ Обмен подарков ✦"));
         int configuredSize = plugin.getConfigManager().getSettings().getInt("exchange-gui.size", 27);
         this.size = configuredSize >= 9 && configuredSize <= 54 && configuredSize % 9 == 0 ? configuredSize : 27;
         int configuredCenter = plugin.getConfigManager().getSettings().getInt("exchange-gui.center-slot", 13);
