@@ -1,6 +1,7 @@
 package ru.example.newyear;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.HeightMap;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -9,12 +10,16 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Queue;
 
 public class WinterWeatherManager {
     private final NewYearPlugin plugin;
     private BukkitTask task;
     private BukkitTask snowfallTask;
+    private BukkitTask snowCoverTask;
+    private final Queue<Chunk> snowChunks = new ArrayDeque<>();
 
     public WinterWeatherManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -28,6 +33,8 @@ public class WinterWeatherManager {
         long interval = Math.max(20L, settings.getLong("winter.update-interval-ticks", 200L));
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::updateWinter, 1L, interval);
         snowfallTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnSnowfall, 1L, 10L);
+        snowChunks.clear();
+        snowCoverTask = Bukkit.getScheduler().runTaskTimer(plugin, this::processSnowCover, 1L, 1L);
         updateWeather();
     }
 
@@ -40,6 +47,11 @@ public class WinterWeatherManager {
             snowfallTask.cancel();
             snowfallTask = null;
         }
+        if (snowCoverTask != null) {
+            snowCoverTask.cancel();
+            snowCoverTask = null;
+        }
+        snowChunks.clear();
     }
 
     private List<String> getWorldNames() {
@@ -55,7 +67,6 @@ public class WinterWeatherManager {
         updateWeather();
         var settings = plugin.getConfigManager().getSettings();
 
-        int snowRadius = Math.max(1, Math.min(12, settings.getInt("winter.snow.radius", 4)));
         boolean snowEnabled = settings.getBoolean("winter.snow.enabled", true);
         boolean iceEnabled = settings.getBoolean("winter.ice.enabled", true);
         int iceRadius = Math.max(1, Math.min(12, settings.getInt("winter.ice.radius", 4)));
@@ -63,11 +74,6 @@ public class WinterWeatherManager {
         for (Player player : Bukkit.getOnlinePlayers()) {
             World world = player.getWorld();
             if (!isWinterWorld(world)) continue;
-
-            if (snowEnabled) {
-                addSnowCover(world, player.getLocation().getBlockX(),
-                        player.getLocation().getBlockZ(), snowRadius);
-            }
 
             if (!iceEnabled) continue;
             int centerX = player.getLocation().getBlockX();
@@ -104,13 +110,32 @@ public class WinterWeatherManager {
         }
     }
 
-    private void addSnowCover(World world, int centerX, int centerZ, int radius) {
-        for (int x = centerX - radius; x <= centerX + radius; x++) {
-            for (int z = centerZ - radius; z <= centerZ + radius; z++) {
-                if ((x - centerX) * (x - centerX) + (z - centerZ) * (z - centerZ) > radius * radius) continue;
-                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+    /**
+     * Spread snow over every currently loaded chunk in configured winter worlds.
+     * One chunk is processed per tick to avoid a large synchronous world scan.
+     */
+    private void processSnowCover() {
+        var settings = plugin.getConfigManager().getSettings();
+        if (!settings.getBoolean("winter.enabled", true)
+                || !settings.getBoolean("winter.snow.enabled", true)) return;
 
-                Block ground = world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING);
+        if (snowChunks.isEmpty()) {
+            for (World world : Bukkit.getWorlds()) {
+                if (!isWinterWorld(world)) continue;
+                for (Chunk chunk : world.getLoadedChunks()) {
+                    snowChunks.add(chunk);
+                }
+            }
+        }
+
+        Chunk chunk = snowChunks.poll();
+        if (chunk == null || !chunk.isLoaded()) return;
+        World world = chunk.getWorld();
+        int baseX = chunk.getX() << 4;
+        int baseZ = chunk.getZ() << 4;
+        for (int dx = 0; dx < 16; dx++) {
+            for (int dz = 0; dz < 16; dz++) {
+                Block ground = world.getHighestBlockAt(baseX + dx, baseZ + dz, HeightMap.MOTION_BLOCKING);
                 Block above = ground.getRelative(0, 1, 0);
                 if (!ground.getType().isSolid() || !above.isEmpty()) continue;
                 if (ground.getType() == Material.ICE || ground.getType() == Material.PACKED_ICE
