@@ -31,6 +31,11 @@ public class GoldenRouletteGUI {
         meta.setLore(List.of("§7Нажмите, чтобы испытать удачу.", "§eРедкие награды ждут вас!"));
         info.setItemMeta(meta);
         inv.setItem(13, info);
+        ItemStack back = new ItemStack(Material.ARROW);
+        ItemMeta backMeta = back.getItemMeta();
+        backMeta.setDisplayName("§eНазад в хаб");
+        back.setItemMeta(backMeta);
+        inv.setItem(22, back);
         player.openInventory(inv);
     }
 
