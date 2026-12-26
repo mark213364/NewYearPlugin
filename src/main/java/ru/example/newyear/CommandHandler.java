@@ -37,7 +37,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (args[1].equalsIgnoreCase("stop")) {
-                    plugin.getGrinchManager().stop();
+                    plugin.getGrinchManager().stopBoss();
                     sender.sendMessage("§cАтаки босса остановлены.");
                 } else if (args[1].equalsIgnoreCase("spawn")) {
                     if (!(sender instanceof Player player)) {
