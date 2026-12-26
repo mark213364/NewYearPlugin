@@ -112,6 +112,7 @@ public class HubGUI {
         fillTop(inv, "kills", 10, "§cТоп убийств", Material.IRON_SWORD);
         fillTop(inv, "grinch_kills", 28, "§2Топ побед над Гринчем", Material.SLIME_BALL);
         fillTop(inv, "treasures", 14, "§bТоп охотников за сокровищами", Material.CHEST);
+        fillTop(inv, "snow_hits", 32, "§fТоп снежных попаданий", Material.SNOWBALL);
         inv.setItem(49, item(Material.ARROW, "§eНазад"));
         player.openInventory(inv);
     }
