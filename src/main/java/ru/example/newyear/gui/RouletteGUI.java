@@ -58,16 +58,6 @@ public class RouletteGUI {
                 && configured.stream().distinct().count() == configured.size()
                 ? new ArrayList<>(configured) : new ArrayList<>(DEFAULT_ROW);
         List<Integer> rowStarts = count == 3 ? TRIPLE_ROWS : List.of(row.get(0));
-        List<Integer> rowOffsets = count == 3 ? List.of(0, 9, 18) : List.of(0);
-        List<Integer> slotsPerRow = new ArrayList<>();
-        if (count == 3) {
-            for (int start : rowStarts) {
-                for (int i = 0; i < row.size(); i++) slotsPerRow.add(start + i);
-            }
-        } else {
-            slotsPerRow.addAll(row);
-        }
-
         int delay = Math.max(1, plugin.getConfigManager().getSettings().getInt("roulette.spin-delay", 2));
         int steps = Math.max(1, Math.min(200, plugin.getConfigManager().getSettings().getInt("roulette.spin-steps", 20)));
         List<RouletteManager.Reward> available = plugin.getRouletteManager().getRewards();
@@ -111,7 +101,7 @@ public class RouletteGUI {
                     }
                     // На последнем кадре центральный слот каждой дорожки гарантированно показывает её приз.
                     if (step >= lane.totalSteps) {
-                        inventory.setItem(lane.startSlot + row.get(center), lane.prize.toItem());
+                        inventory.setItem(lane.startSlot + (count == 3 ? center : row.get(center)), lane.prize.toItem());
                     }
                 }
 
