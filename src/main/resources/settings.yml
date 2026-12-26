@@ -590,3 +590,29 @@ golden-roulette:
       material: DIAMOND
       weight: 17
       amount: 16
+
+
+# Награды за достижения (количество изумрудов).
+progress:
+  achievement-rewards:
+    first_blood: 2
+    slayer_10: 5
+    slayer_50: 12
+    treasure_1: 3
+    treasure_10: 10
+    snow_1: 2
+    snow_100: 8
+    grinch_1: 10
+    grinch_5: 25
+
+# Награды участникам Гринч-босса.
+grinch:
+  rewards:
+    emerald-base: 8
+    emerald-percentage: 40
+    emerald-min: 2
+    emerald-max: 32
+    experience-base: 2
+    experience-percentage: 14
+    experience-max: 16
+    first-place-diamonds: 3
