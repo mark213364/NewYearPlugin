@@ -96,7 +96,7 @@ public class ExchangeGUI {
             }
 
             p.closeInventory();
-            plugin.getRouletteGUI().open(p, mode.equals("triple") ? 3 : 1);
+            plugin.getRouletteGUI().open(p, mode.equals("triple") ? 3 : 1, cost);
         }
     }
 
