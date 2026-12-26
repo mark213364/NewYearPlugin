@@ -10,7 +10,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.List;\nimport ru.example.newyear.util.TextUtil;
+import java.util.List;
+import ru.example.newyear.util.TextUtil;
 
 public class SantaBagManager {
     private final NamespacedKey bagKey;
