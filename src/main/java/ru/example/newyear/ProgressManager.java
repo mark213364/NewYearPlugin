@@ -140,6 +140,7 @@ public class ProgressManager {
     }
 
     public void applyTitle(Player player) {
+        updatePrestige(player);
         int prestige = data.getInt("players." + player.getUniqueId() + ".prestige", 0);
         String title = switch (prestige) {
             case 3 -> "§6[§eЛегенда зимы§6] ";
@@ -165,6 +166,15 @@ public class ProgressManager {
 
     public int getPrestige(UUID uuid) {
         return data.getInt("players." + uuid + ".prestige", 0);
+    }
+
+    public String getTitle(UUID uuid) {
+        return switch (getPrestige(uuid)) {
+            case 3 -> "Легенда зимы";
+            case 2 -> "Гроза Гринча";
+            case 1 -> "Ветеран";
+            default -> "";
+        };
     }
 
     public List<String> getAchievementIds() {
