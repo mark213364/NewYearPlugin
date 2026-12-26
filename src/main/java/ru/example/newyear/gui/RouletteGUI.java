@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 import ru.example.newyear.NewYearPlugin;
 import ru.example.newyear.RouletteManager;
 import ru.example.newyear.util.ItemBuilder;
@@ -27,6 +28,7 @@ public class RouletteGUI {
     private final String title;
     private final int size;
     private final Set<Inventory> openInventories = Collections.newSetFromMap(new WeakHashMap<>());
+    private final java.util.Map<Inventory, SpinSession> activeSpins = new WeakHashMap<>();
 
     public RouletteGUI(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -37,14 +39,14 @@ public class RouletteGUI {
                 ? configuredSize : 27;
     }
 
-    public void open(Player p, int spins) {
+    public void open(Player p, int spins, int refundAmount) {
         int count = Math.max(1, Math.min(3, spins));
         int inventorySize = count == 3 ? Math.max(45, size) : size;
         Inventory inv = Bukkit.createInventory(null, inventorySize, title);
         openInventories.add(inv);
         fillBorder(inv);
         p.openInventory(inv);
-        startSpin(p, inv, count);
+        startSpin(p, inv, count, Math.max(1, refundAmount));
     }
 
     private void fillBorder(Inventory inv) {
@@ -52,7 +54,9 @@ public class RouletteGUI {
         for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, glass);
     }
 
-    private void startSpin(Player player, Inventory inventory, int count) {
+    private void startSpin(Player player, Inventory inventory, int count, int refundAmount) {
+        SpinSession session = new SpinSession(player, refundAmount);
+        activeSpins.put(inventory, session);
         List<Integer> configured = plugin.getConfigManager().getSettings().getIntegerList("roulette.spin-slots");
         List<Integer> row = configured.size() >= 3
                 && configured.stream().allMatch(slot -> slot >= 0 && slot < 27)
@@ -84,7 +88,7 @@ public class RouletteGUI {
             lanes.add(new Lane(prize, steps + extra, laneStarts.get(lane)));
         }
 
-        new BukkitRunnable() {
+        session.task = new BukkitRunnable() {
             int step = 0;
             int shift = 0;
 
@@ -92,6 +96,7 @@ public class RouletteGUI {
             public void run() {
                 if (!player.isOnline() || player.getOpenInventory().getTopInventory() != inventory) {
                     cancel();
+                    refundInterruptedSpin(inventory, session);
                     return;
                 }
 
@@ -108,6 +113,8 @@ public class RouletteGUI {
 
                 boolean finished = lanes.stream().allMatch(lane -> step >= lane.totalSteps);
                 if (finished) {
+                    session.completed = true;
+                    activeSpins.remove(inventory);
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                     for (Lane lane : lanes) {
                         ItemStack prizeItem = lane.prize.toItem();
@@ -145,6 +152,42 @@ public class RouletteGUI {
                 step++;
             }
         }.runTaskTimer(plugin, 0L, delay);
+    }
+
+    public void handleClose(Player player, Inventory inventory) {
+        refundInterruptedSpin(inventory, activeSpins.get(inventory));
+    }
+
+    private void refundInterruptedSpin(Inventory inventory, SpinSession session) {
+        if (session == null || session.completed) return;
+        session.completed = true;
+        activeSpins.remove(inventory);
+        if (session.task != null) session.task.cancel();
+        if (!session.player.isOnline()) return;
+        int left = session.refundAmount;
+        while (left > 0) {
+            ItemStack stack = plugin.getGiftManager().createGift();
+            int amount = Math.min(left, stack.getMaxStackSize());
+            stack.setAmount(amount);
+            session.player.getInventory().addItem(stack).values()
+                    .forEach(item -> session.player.getWorld()
+                            .dropItemNaturally(session.player.getLocation(), item));
+            left -= amount;
+        }
+        session.player.sendMessage("§eРулетка закрыта до завершения. Подарки возвращены.");
+    }
+
+    private static final class SpinSession {
+        private final Player player;
+        private final int refundAmount;
+        private boolean completed;
+        private BukkitTask task;
+        private int taskId;
+
+        private SpinSession(Player player, int refundAmount) {
+            this.player = player;
+            this.refundAmount = refundAmount;
+        }
     }
 
     private static final class Lane {
