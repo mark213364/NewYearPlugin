@@ -32,6 +32,8 @@ public class ConfigManager {
             if (in != null) {
                 settings.setDefaults(YamlConfiguration.loadConfiguration(
                         new InputStreamReader(in, StandardCharsets.UTF_8)));
+                settings.options().copyDefaults(true);
+                settings.save(settingsFile);
             }
         } catch (Exception ex) {
             plugin.getLogger().warning("Не удалось загрузить значения settings.yml по умолчанию: " + ex.getMessage());
