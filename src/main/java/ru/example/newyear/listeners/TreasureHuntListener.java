@@ -44,7 +44,12 @@ public class TreasureHuntListener implements Listener {
     public void onTreasureOpen(InventoryOpenEvent event) {
         if (event.getPlayer() instanceof org.bukkit.entity.Player player
                 && plugin.getTreasureHuntManager().isTreasureInventory(event.getInventory())) {
-            plugin.getProgressManager().addStat(player, "treasures", 1);
+            org.bukkit.Location location = event.getInventory().getLocation();
+            if (location != null) {
+                String eventId = location.getWorld().getUID() + "_" + location.getBlockX()
+                        + "_" + location.getBlockY() + "_" + location.getBlockZ();
+                plugin.getProgressManager().recordTreasureOpen(player, eventId);
+            }
         }
     }
 
