@@ -454,6 +454,31 @@ public class SnowFightManager {
         }
     }
 
+    private boolean isSafeEventLocation(Location location) {
+        if (location == null || location.getWorld() == null) return false;
+        if (location.getX() * location.getX() + location.getZ() * location.getZ() > 25_000_000.0) return false;
+        return location.getY() >= location.getWorld().getMinHeight()
+                && location.getY() < location.getWorld().getMaxHeight() - 1
+                && location.getBlock().isPassable()
+                && location.clone().add(0, 1, 0).getBlock().isPassable();
+    }
+
+    private Location findRandomArenaLocation(World world) {
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        for (int attempt = 0; attempt < 120; attempt++) {
+            double angle = random.nextDouble(0, Math.PI * 2);
+            double radius = Math.sqrt(random.nextDouble()) * 5000.0;
+            int x = (int) Math.round(Math.cos(angle) * radius);
+            int z = (int) Math.round(Math.sin(angle) * radius);
+            Location borderCheck = new Location(world, x, 64, z);
+            if (!world.getWorldBorder().isInside(borderCheck)) continue;
+            org.bukkit.block.Block ground = world.getHighestBlockAt(x, z);
+            Location candidate = ground.getLocation().add(0.5, 1, 0.5);
+            if (ground.getType().isSolid() && !ground.isLiquid() && isSafeEventLocation(candidate)) return candidate;
+        }
+        return null;
+    }
+
     private void teleportToArena(Player player, World world) {
         Location previous = player.getLocation().clone();
         Location target = world.getSpawnLocation().clone();
@@ -466,14 +491,15 @@ public class SnowFightManager {
                     (float) plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.pitch", 0));
         }
 
-        boolean targetIsSafe = target.getY() >= world.getMinHeight()
-                && target.getY() < world.getMaxHeight() - 1
-                && target.getBlock().isPassable()
-                && target.clone().add(0, 1, 0).getBlock().isPassable();
+        boolean targetIsSafe = isSafeEventLocation(target);
         if (!targetIsSafe) {
-            plugin.getLogger().warning("Точка арены для " + player.getName()
-                    + " небезопасна; используется точка появления мира.");
-            target = world.getSpawnLocation().clone();
+            plugin.getLogger().warning("Точка арены небезопасна или находится дальше 5000 блоков от 0,0; ищу безопасную точку в разрешённом радиусе.");
+            target = findRandomArenaLocation(world);
+            targetIsSafe = target != null;
+        }
+        if (!targetIsSafe) {
+            player.sendMessage("§cНе удалось найти безопасную точку арены в радиусе 5000 блоков от 0,0.");
+            return;
         }
 
         boolean teleported = player.teleport(target);
