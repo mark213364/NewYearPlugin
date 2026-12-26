@@ -27,6 +27,7 @@ public class NewYearPlugin extends JavaPlugin {
     private GoldenRouletteGUI goldenRouletteGUI;
     private GrinchManager grinchManager;
     private HubGUI hubGUI;
+    private WinterWeatherManager winterWeatherManager;
 
     @Override
     public void onEnable() {
@@ -47,6 +48,7 @@ public class NewYearPlugin extends JavaPlugin {
         goldenRouletteGUI = new GoldenRouletteGUI(this);
         grinchManager = new GrinchManager(this);
         hubGUI = new HubGUI(this);
+        winterWeatherManager = new WinterWeatherManager(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
@@ -63,6 +65,7 @@ public class NewYearPlugin extends JavaPlugin {
         snowFightManager.start();
         treasureHuntManager.start();
         grinchManager.start();
+        winterWeatherManager.start();
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new NewYearPlaceholderExpansion(this).register();
@@ -83,6 +86,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (treasureHuntManager != null) treasureHuntManager.stop();
         if (artifactManager != null) artifactManager.stop();
         if (grinchManager != null) grinchManager.stop();
+        if (winterWeatherManager != null) winterWeatherManager.stop();
         if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
         if (progressManager != null) progressManager.save();
     }
@@ -103,4 +107,5 @@ public class NewYearPlugin extends JavaPlugin {
     public GoldenRouletteGUI getGoldenRouletteGUI() { return goldenRouletteGUI; }
     public GrinchManager getGrinchManager() { return grinchManager; }
     public HubGUI getHubGUI() { return hubGUI; }
+    public WinterWeatherManager getWinterWeatherManager() { return winterWeatherManager; }
 }
