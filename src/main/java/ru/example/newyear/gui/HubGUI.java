@@ -109,10 +109,10 @@ public class HubGUI {
     public void openRecords(Player player) {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Глобальные рекорды");
         register(inv, "records");
-        fillTop(inv, "kills", 10, "§cТоп убийств", Material.IRON_SWORD);
-        fillTop(inv, "grinch_kills", 28, "§2Топ побед над Гринчем", Material.SLIME_BALL);
-        fillTop(inv, "treasures", 14, "§bТоп охотников за сокровищами", Material.CHEST);
-        fillTop(inv, "snow_hits", 32, "§fТоп снежных попаданий", Material.SNOWBALL);
+        fillTop(inv, "kills", 1, "§cТоп убийств", Material.IRON_SWORD);
+        fillTop(inv, "grinch_kills", 3, "§2Топ Гринча", Material.SLIME_BALL);
+        fillTop(inv, "treasures", 5, "§bТоп сокровищ", Material.CHEST);
+        fillTop(inv, "snow_hits", 7, "§fТоп снежных попаданий", Material.SNOWBALL);
         inv.setItem(49, item(Material.ARROW, "§eНазад"));
         player.openInventory(inv);
     }
@@ -125,7 +125,7 @@ public class HubGUI {
             String name;
             try { name = plugin.getProgressManager().getName(UUID.fromString(row.getKey())); }
             catch (IllegalArgumentException ex) { name = row.getKey(); }
-            inv.setItem(start + 9 + i, item(Material.PAPER,
+            inv.setItem(start + 9 * (i + 1), item(Material.PAPER,
                     "§e" + (i + 1) + ". §f" + name, "§7Результат: §b" + row.getValue()));
         }
     }
