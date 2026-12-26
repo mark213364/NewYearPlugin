@@ -33,7 +33,32 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.getRouletteManager().loadRewards();
                 plugin.reloadGuiManagers();
                 plugin.getSnowFightManager().start();
+                plugin.getTreasureHuntManager().start();
                 sender.sendMessage("§a[NewYearPlugin] Конфиги перезагружены!");
+            }
+            case "hunt" -> {
+                if (args.length < 2 || args[1].equalsIgnoreCase("status")) {
+                    var location = plugin.getTreasureHuntManager().getActiveChest();
+                    if (location == null) {
+                        sender.sendMessage("§b❄ §fСейчас праздничный сундук не найден.");
+                    } else {
+                        sender.sendMessage("§b❄ §fСундук активен: §b"
+                                + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ());
+                    }
+                    return true;
+                }
+                if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
+                switch (args[1].toLowerCase()) {
+                    case "start", "spawn" -> {
+                        plugin.getTreasureHuntManager().spawnEvent();
+                        sender.sendMessage("§aКоманда запуска охоты отправлена.");
+                    }
+                    case "stop" -> {
+                        plugin.getTreasureHuntManager().stopEvent();
+                        sender.sendMessage("§cТекущий сундук удалён.");
+                    }
+                    default -> sender.sendMessage("§eИспользование: /" + label + " hunt [status|start|stop|spawn]");
+                }
             }
             case "snow" -> {
                 if (args.length < 2) {
@@ -68,11 +93,8 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             }
             case "stats" -> {
                 Player target = null;
-                if (args.length >= 2) {
-                    target = Bukkit.getPlayer(args[1]);
-                } else if (sender instanceof Player p) {
-                    target = p;
-                }
+                if (args.length >= 2) target = Bukkit.getPlayer(args[1]);
+                else if (sender instanceof Player p) target = p;
                 if (target == null) {
                     sender.sendMessage("§cИгрок не найден.");
                     return true;
@@ -104,13 +126,15 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
 
     private void sendHelp(CommandSender sender) {
         sender.sendMessage("§6--- NewYear ---");
-        sender.sendMessage("§e/ny event delay §7— время до ивента");
+        sender.sendMessage("§e/ny event delay §7— время до снежного боя");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену");
+        sender.sendMessage("§e/ny hunt [status] §7— состояние охоты за подарками");
         sender.sendMessage("§e/ny stats [игрок] §7— статистика");
         sender.sendMessage("§e/ny top §7— топ игроков");
         if (sender.hasPermission("newyear.admin")) {
             sender.sendMessage("§e/ny reload §7— перезагрузить конфиги");
-            sender.sendMessage("§e/ny event start|stop §7— запуск/остановка ивента");
+            sender.sendMessage("§e/ny event start|stop §7— запуск/остановка снежного боя");
+            sender.sendMessage("§e/ny hunt start|stop|spawn §7— управление охотой");
         }
     }
 
@@ -131,6 +155,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             out.add("event");
             out.add("snow");
+            out.add("hunt");
             out.add("stats");
             out.add("top");
             if (sender.hasPermission("newyear.admin")) out.add("reload");
@@ -147,6 +172,15 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             }
             if (args[0].equalsIgnoreCase("snow")) {
                 out.add("join");
+                return filter(out, args[1]);
+            }
+            if (args[0].equalsIgnoreCase("hunt")) {
+                out.add("status");
+                if (sender.hasPermission("newyear.admin")) {
+                    out.add("start");
+                    out.add("stop");
+                    out.add("spawn");
+                }
                 return filter(out, args[1]);
             }
             if (args[0].equalsIgnoreCase("stats")) {
