@@ -87,7 +87,12 @@ public class GrinchManager implements Listener {
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 0.65f);
             bar.addPlayer(player);
         }
+        String worldName = boss.getWorld().getName();
+        int x = boss.getLocation().getBlockX();
+        int y = boss.getLocation().getBlockY();
+        int z = boss.getLocation().getBlockZ();
         Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ПОЯВИЛСЯ! §aОтправляйтесь на бой!");
+        Bukkit.broadcastMessage("§bКоординаты Гринча: §f" + worldName + " §eX: " + x + " Y: " + y + " Z: " + z);
         long attackInterval = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.attack-interval-ticks", 40L));
         attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, attackInterval, attackInterval);
     }
