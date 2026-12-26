@@ -383,7 +383,7 @@ public class SnowFightManager {
 
     private void syncBossBarVisibility(Player player) {
         if (bossBar == null) return;
-        if (active && isInArena(player)) player.showBossBar(bossBar);
+        if (active) player.showBossBar(bossBar);
         else player.hideBossBar(bossBar);
     }
 
