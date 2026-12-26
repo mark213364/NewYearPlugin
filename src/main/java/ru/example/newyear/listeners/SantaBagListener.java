@@ -153,7 +153,7 @@ public class SantaBagListener implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (plugin.getSantaBagManager().isBag(e.getItem())) {
             e.setCancelled(true);
-            plugin.getExchangeGUI().open(e.getPlayer());
+            plugin.getHubGUI().openMain(e.getPlayer());
         }
     }
 }
