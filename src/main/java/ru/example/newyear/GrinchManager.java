@@ -198,6 +198,8 @@ public class GrinchManager implements Listener {
     }
 
     public void stop() {
+        Entity active = bossId == null ? null : Bukkit.getEntity(bossId);
+        if (active != null && !active.isDead()) active.remove();
         if (attackTask != null) attackTask.cancel();
         attackTask = null;
         if (bar != null) bar.removeAll();
