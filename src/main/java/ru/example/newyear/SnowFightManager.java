@@ -155,7 +155,10 @@ public class SnowFightManager {
                 return;
             }
             if (bossBar == null || !active) {
-                cancel();
+                if (bossbarTask != null) {
+                    bossbarTask.cancel();
+                    bossbarTask = null;
+                }
                 return;
             }
             bossBar.progress(Math.max(0f, Math.min(1f, remaining[0] / (float) durationSeconds)));
