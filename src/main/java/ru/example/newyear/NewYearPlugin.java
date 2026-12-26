@@ -3,6 +3,8 @@ package ru.example.newyear;
 import org.bukkit.plugin.java.JavaPlugin;
 import ru.example.newyear.gui.ArtifactGUI;
 import ru.example.newyear.gui.ExchangeGUI;
+import ru.example.newyear.gui.GoldenRouletteGUI;
+import ru.example.newyear.gui.HubGUI;
 import ru.example.newyear.gui.RouletteGUI;
 import ru.example.newyear.listeners.*;
 import ru.example.newyear.util.TextUtil;
@@ -19,6 +21,11 @@ public class NewYearPlugin extends JavaPlugin {
     private TreasureHuntManager treasureHuntManager;
     private ArtifactManager artifactManager;
     private ArtifactGUI artifactGUI;
+    private ProgressManager progressManager;
+    private GoldenGiftManager goldenGiftManager;
+    private GoldenRouletteGUI goldenRouletteGUI;
+    private GrinchManager grinchManager;
+    private HubGUI hubGUI;
 
     @Override
     public void onEnable() {
@@ -34,6 +41,11 @@ public class NewYearPlugin extends JavaPlugin {
         treasureHuntManager = new TreasureHuntManager(this);
         artifactManager = new ArtifactManager(this);
         artifactGUI = new ArtifactGUI(this);
+        progressManager = new ProgressManager(this);
+        goldenGiftManager = new GoldenGiftManager(this);
+        goldenRouletteGUI = new GoldenRouletteGUI(this);
+        grinchManager = new GrinchManager(this);
+        hubGUI = new HubGUI(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
@@ -41,6 +53,7 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
         getServer().getPluginManager().registerEvents(new SnowFightListener(this), this);
         getServer().getPluginManager().registerEvents(new TreasureHuntListener(this), this);
+        getServer().getPluginManager().registerEvents(grinchManager, this);
 
         CommandHandler cmd = new CommandHandler(this);
         getCommand("newyear").setExecutor(cmd);
@@ -62,7 +75,8 @@ public class NewYearPlugin extends JavaPlugin {
         if (snowFightManager != null) snowFightManager.stop();
         if (treasureHuntManager != null) treasureHuntManager.stop();
         if (artifactManager != null) artifactManager.stop();
-        getLogger().info("NewYearPlugin disabled.");
+        if (grinchManager != null) grinchManager.stop();
+        if (progressManager != null) progressManager.save();
     }
 
     public ConfigManager getConfigManager() { return configManager; }
@@ -76,4 +90,9 @@ public class NewYearPlugin extends JavaPlugin {
     public TreasureHuntManager getTreasureHuntManager() { return treasureHuntManager; }
     public ArtifactManager getArtifactManager() { return artifactManager; }
     public ArtifactGUI getArtifactGUI() { return artifactGUI; }
+    public ProgressManager getProgressManager() { return progressManager; }
+    public GoldenGiftManager getGoldenGiftManager() { return goldenGiftManager; }
+    public GoldenRouletteGUI getGoldenRouletteGUI() { return goldenRouletteGUI; }
+    public GrinchManager getGrinchManager() { return grinchManager; }
+    public HubGUI getHubGUI() { return hubGUI; }
 }
