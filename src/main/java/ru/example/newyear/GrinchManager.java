@@ -28,6 +28,7 @@ public class GrinchManager implements Listener {
     private final NamespacedKey key;
     private final Map<UUID, Double> damage = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
+    private final Set<UUID> minionIds = new HashSet<>();
     private UUID bossId;
     private BossBar bar;
     private BukkitTask attackTask;
@@ -153,7 +154,8 @@ public class GrinchManager implements Listener {
             guard.getEquipment().setItemInMainHandDropChance(0f);
             guard.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 45, 0));
             guard.setTarget(target);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> { if (!guard.isDead()) guard.remove(); }, 20L * 45);
+            minionIds.add(guard.getUniqueId());
+            Bukkit.getScheduler().runTaskLater(plugin, () -> { minionIds.remove(guard.getUniqueId()); if (!guard.isDead()) guard.remove(); }, 20L * 45);
         }
         Skeleton archer = world.spawn(boss.getLocation().clone().add(1, 0, 1), Skeleton.class);
         archer.setCustomName("§bСнежный лучник Гринча");
@@ -167,7 +169,8 @@ public class GrinchManager implements Listener {
         archer.getEquipment().setArmorDropChance(0f);
         archer.getEquipment().setItemInMainHandDropChance(0f);
         archer.setTarget(target);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> { if (!archer.isDead()) archer.remove(); }, 20L * 45);
+        minionIds.add(archer.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> { minionIds.remove(archer.getUniqueId()); if (!archer.isDead()) archer.remove(); }, 20L * 45);
         world.playSound(boss.getLocation(), Sound.ENTITY_ZOMBIE_VILLAGER_CURE, 1.5f, 0.7f);
         world.spawnParticle(Particle.SNOWFLAKE, boss.getLocation().add(0, 1, 0), 60, 2, 1, 2, 0.08);
     }
@@ -179,6 +182,7 @@ public class GrinchManager implements Listener {
             return;
         }
         tick++;
+        removeMinions();
         double max = boss.getAttribute(Attribute.MAX_HEALTH).getValue();
         double hp = Math.max(0, boss.getHealth());
         if (bar != null) {
@@ -306,7 +310,16 @@ public class GrinchManager implements Listener {
         leftovers.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
     }
 
+    private void removeMinions() {
+        for (UUID id : new HashSet<>(minionIds)) {
+            Entity minion = Bukkit.getEntity(id);
+            if (minion != null && !minion.isDead()) minion.remove();
+        }
+        minionIds.clear();
+    }
+
     public void stopBoss() {
+        removeMinions();
         Entity active = bossId == null ? null : Bukkit.getEntity(bossId);
         if (active != null && !active.isDead()) active.remove();
         if (attackTask != null) attackTask.cancel();
