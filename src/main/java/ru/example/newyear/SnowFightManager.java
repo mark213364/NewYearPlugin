@@ -111,6 +111,10 @@ public class SnowFightManager {
     }
 
     private void announceStart() {
+        if (active) {
+            plugin.getLogger().warning("Пропускаю запуск снежного боя: предыдущий ивент ещё активен.");
+            return;
+        }
         active = true;
         hits.clear();
 
@@ -135,7 +139,7 @@ public class SnowFightManager {
 
         // BossBar таймер
         bossBar = BossBar.bossBar(
-                Component.text("Снежный бой: " + durationSeconds + " сек").color(NamedTextColor.AQUA),
+                Component.text("❄ Снежный бой — " + formatTime(durationSeconds)).color(NamedTextColor.AQUA),
                 1.0f,
                 BossBar.Color.BLUE,
                 BossBar.Overlay.PROGRESS
