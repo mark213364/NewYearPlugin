@@ -87,7 +87,39 @@ public class ArtifactManager {
                 "Небольшой оберег, наполненный удачей.", List.of(b("LUCK", 1), b("MAX_HEALTH", 1)), PotionEffectType.LUCK);
     }
 
-    private Bonus b(String attribute, double amount) { return new Bonus(attribute, amount, "ADD_NUMBER"); }
+
+    private void loadOverrides() {
+        var settings = plugin.getConfigManager().getSettings();
+        for (Map.Entry<String, Artifact> entry : new ArrayList<>(artifacts.entrySet())) {
+            String path = "artifacts.definitions." + entry.getKey();
+            if (!settings.isConfigurationSection(path)) continue;
+            Artifact base = entry.getValue();
+            String name = settings.getString(path + ".name", base.name());
+            String rarity = settings.getString(path + ".rarity", base.rarity());
+            String slot = settings.getString(path + ".slot", base.slot());
+            String description = settings.getString(path + ".description", base.description());
+            List<Bonus> bonuses = new ArrayList<>();
+            var section = settings.getConfigurationSection(path + ".attributes");
+            if (section != null) {
+                for (String attribute : section.getKeys(false)) {
+                    bonuses.add(new Bonus(attribute.toUpperCase(Locale.ROOT),
+                            section.getDouble(attribute), "ADD_NUMBER"));
+                }
+            } else {
+                bonuses.addAll(base.bonuses());
+            }
+            PotionEffectType effect = base.effect();
+            String effectName = settings.getString(path + ".effect");
+            if (effectName != null) {
+                PotionEffectType configured = PotionEffectType.getByName(effectName.toUpperCase(Locale.ROOT));
+                if (configured != null) effect = configured;
+            }
+            int amplifier = Math.max(0, settings.getInt(path + ".amplifier", base.amplifier()));
+            artifacts.put(entry.getKey(), new Artifact(base.id(), name, rarity, slot, description,
+                    base.material(), base.texture(), List.copyOf(bonuses), effect, amplifier));
+        }
+    }
+\n    private Bonus b(String attribute, double amount) { return new Bonus(attribute, amount, "ADD_NUMBER"); }
     private void addSphere(String id, String name, String rarity, String slot, String description,
                            String texture, List<Bonus> bonuses, PotionEffectType effect, int amplifier) {
         artifacts.put(id, new Artifact(id, name, rarity, slot, description, Material.PLAYER_HEAD, texture, bonuses, effect, amplifier));
