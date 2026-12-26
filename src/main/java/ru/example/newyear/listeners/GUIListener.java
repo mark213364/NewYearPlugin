@@ -20,7 +20,7 @@ public class GUIListener implements Listener {
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
         Inventory top = e.getView().getTopInventory();
-        if (plugin.getExchangeGUI().isExchangeInventory(top)
+        if (plugin.getArtifactGUI().isInventory(top)\n                || plugin.getExchangeGUI().isExchangeInventory(top)
                 || plugin.getRouletteGUI().isRouletteInventory(top)) {
             e.setCancelled(true);
         }
@@ -36,7 +36,7 @@ public class GUIListener implements Listener {
     @EventHandler
     public void onClick(InventoryClickEvent e) {
         Inventory top = e.getView().getTopInventory();
-        if (plugin.getExchangeGUI().isExchangeInventory(top)) {
+        if (plugin.getArtifactGUI().isInventory(top)) {\n            e.setCancelled(true);\n            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {\n                plugin.getArtifactGUI().handleClick(player, top, e.getRawSlot());\n            }\n            return;\n        }\n        if (plugin.getExchangeGUI().isExchangeInventory(top)) {
             e.setCancelled(true);
             if (!(e.getWhoClicked() instanceof Player player)) return;
             if (e.getClickedInventory() != top) return;
