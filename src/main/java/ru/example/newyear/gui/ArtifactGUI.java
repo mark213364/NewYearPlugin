@@ -80,7 +80,7 @@ public class ArtifactGUI {
         if (view.kind() == null) {
             if (rawSlot == 11) openList(player, ArtifactManager.Kind.SPHERE);
             else if (rawSlot == 15) openList(player, ArtifactManager.Kind.TALISMAN);
-            else if (rawSlot == 22) plugin.getExchangeGUI().open(player);
+            else if (rawSlot == 22) plugin.getHubGUI().openMain(player);
             return;
         }
         if (rawSlot == 49) {
