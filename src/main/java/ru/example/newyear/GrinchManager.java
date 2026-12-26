@@ -1,0 +1,224 @@
+package ru.example.newyear;
+
+import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
+import org.bukkit.entity.*;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
+
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+
+public class GrinchManager implements Listener {
+    private final NewYearPlugin plugin;
+    private final NamespacedKey key;
+    private final Map<UUID, Double> damage = new HashMap<>();
+    private final Map<UUID, String> names = new HashMap<>();
+    private UUID bossId;
+    private BossBar bar;
+    private BukkitTask attackTask;
+    private int tick;
+
+    public GrinchManager(NewYearPlugin plugin) {
+        this.plugin = plugin;
+        this.key = new NamespacedKey(plugin, "grinch_boss");
+    }
+
+    public boolean isBoss(Entity entity) {
+        return entity != null && entity.getPersistentDataContainer().has(key, PersistentDataType.BYTE);
+    }
+
+    public void spawn(Location location) {
+        if (bossId != null && Bukkit.getEntity(bossId) != null) {
+            Bukkit.broadcastMessage("§cГринч уже находится в мире!");
+            return;
+        }
+        damage.clear();
+        names.clear();
+        Zombie boss = (Zombie) location.getWorld().spawnEntity(location, EntityType.ZOMBIE);
+        boss.setAdult();
+        boss.setCustomName("§2§lГРИНЧ §a✦ Похититель праздника");
+        boss.setCustomNameVisible(true);
+        boss.setRemoveWhenFarAway(false);
+        boss.setCanPickupItems(false);
+        boss.setPersistent(true);
+        boss.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+        boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(600.0);
+        boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(12.0);
+        boss.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.34);
+        boss.setHealth(600.0);
+        boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
+        equip(boss);
+        bossId = boss.getUniqueId();
+        bar = Bukkit.createBossBar("§2§lГРИНЧ §a600 / 600 HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
+        bar.setVisible(true);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendTitle("§2§lГРИНЧ!", "§aОн пришёл испортить праздник!", 10, 70, 20);
+            player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1f, 0.65f);
+            bar.addPlayer(player);
+        }
+        Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ПОЯВИЛСЯ! §aОтправляйтесь на бой!");
+        attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 40L, 40L);
+    }
+
+    private void equip(Zombie boss) {
+        ItemStack helmet = new ItemStack(Material.CARVED_PUMPKIN);
+        ItemStack chest = leather(Material.LEATHER_CHESTPLATE, Color.GREEN);
+        ItemStack legs = leather(Material.LEATHER_LEGGINGS, Color.GREEN);
+        ItemStack boots = leather(Material.LEATHER_BOOTS, Color.GREEN);
+        boss.getEquipment().setHelmet(helmet);
+        boss.getEquipment().setChestplate(chest);
+        boss.getEquipment().setLeggings(legs);
+        boss.getEquipment().setBoots(boots);
+        boss.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_AXE));
+        boss.getEquipment().setHelmetDropChance(0f);
+        boss.getEquipment().setChestplateDropChance(0f);
+        boss.getEquipment().setLeggingsDropChance(0f);
+        boss.getEquipment().setBootsDropChance(0f);
+        boss.getEquipment().setItemInMainHandDropChance(0f);
+    }
+
+    private ItemStack leather(Material material, Color color) {
+        ItemStack item = new ItemStack(material);
+        LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
+        meta.setColor(color);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private void tick() {
+        Entity entity = bossId == null ? null : Bukkit.getEntity(bossId);
+        if (!(entity instanceof Zombie boss) || boss.isDead()) {
+            stop();
+            return;
+        }
+        tick++;
+        double max = boss.getAttribute(Attribute.MAX_HEALTH).getValue();
+        double hp = Math.max(0, boss.getHealth());
+        if (bar != null) {
+            bar.setProgress(Math.max(0, Math.min(1, hp / max)));
+            bar.setTitle("§2§lГРИНЧ §a" + (int) hp + " / " + (int) max + " HP");
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (p.getWorld().equals(boss.getWorld()) && p.getLocation().distanceSquared(boss.getLocation()) < 1600) {
+                    if (!bar.getPlayers().contains(p)) bar.addPlayer(p);
+                } else bar.removePlayer(p);
+            }
+        }
+        List<Player> nearby = boss.getWorld().getPlayers().stream()
+                .filter(p -> p.getLocation().distanceSquared(boss.getLocation()) <= 20 * 20).toList();
+        if (nearby.isEmpty()) return;
+        if (tick % 3 == 0) {
+            Player target = nearby.get(ThreadLocalRandom.current().nextInt(nearby.size()));
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
+            target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 50, 0));
+            target.sendMessage("§2Гринч окутал вас ледяным проклятием!");
+            boss.getWorld().strikeLightningEffect(target.getLocation());
+        } else if (tick % 3 == 1) {
+            for (int i = 0; i < 6; i++) {
+                Snowball snowball = boss.launchProjectile(Snowball.class);
+                snowball.setVelocity(new Vector(
+                        ThreadLocalRandom.current().nextDouble(-0.45, 0.45),
+                        0.35,
+                        ThreadLocalRandom.current().nextDouble(-0.45, 0.45)));
+            }
+        } else {
+            for (int i = 0; i < 2; i++) {
+                Silverfish minion = boss.getWorld().spawn(boss.getLocation().add(
+                        ThreadLocalRandom.current().nextDouble(-2, 2), 0,
+                        ThreadLocalRandom.current().nextDouble(-2, 2)), Silverfish.class);
+                minion.setCustomName("§aПриспешник Гринча");
+                minion.setCustomNameVisible(true);
+                minion.setTarget(nearby.get(ThreadLocalRandom.current().nextInt(nearby.size())));
+                Bukkit.getScheduler().runTaskLater(plugin, minion::remove, 20L * 30);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBossDamage(EntityDamageByEntityEvent event) {
+        if (!isBoss(event.getEntity())) return;
+        Player player = getPlayer(event.getDamager());
+        if (player == null) return;
+        damage.merge(player.getUniqueId(), event.getFinalDamage(), Double::sum);
+        names.put(player.getUniqueId(), player.getName());
+    }
+
+    private Player getPlayer(Entity damager) {
+        if (damager instanceof Player player) return player;
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Player player) return player;
+        return null;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onDeath(EntityDeathEvent event) {
+        if (!isBoss(event.getEntity())) return;
+        event.getDrops().clear();
+        event.setDroppedExp(0);
+        double total = damage.values().stream().mapToDouble(Double::doubleValue).sum();
+        List<Map.Entry<UUID, Double>> ranked = damage.entrySet().stream()
+                .sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).toList();
+        int rank = 0;
+        for (Map.Entry<UUID, Double> entry : ranked) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null || !player.isOnline()) continue;
+            rank++;
+            double share = total <= 0 ? 0 : entry.getValue() / total;
+            int emeralds = Math.max(2, Math.min(32, (int) Math.ceil(8 + share * 40)));
+            give(player, new ItemStack(Material.EMERALD, emeralds));
+            give(player, new ItemStack(Material.EXPERIENCE_BOTTLE, Math.max(2, Math.min(16, 2 + (int)(share * 14)))));
+            if (rank == 1) give(player, new ItemStack(Material.DIAMOND, 3));
+            if (rank <= 3) player.sendMessage("§6Вы заняли §e" + rank + " §6место по урону Гринчу!");
+            player.sendMessage("§aНаграда за участие: §e" + emeralds + " изумрудов §7(вклад " + (int)(share * 100) + "%)");
+            plugin.getProgressManager().addStat(entry.getKey(), names.getOrDefault(entry.getKey(), player.getName()), "grinch_kills", 1);
+            if (ThreadLocalRandom.current().nextDouble() < 0.01) {
+                give(player, plugin.getGoldenGiftManager().createGift());
+                player.sendMessage("§6✦ Вам выпал редчайший §eЗОЛОТОЙ ПОДАРОК§6!");
+            }
+        }
+        Bukkit.broadcastMessage("§2Гринч повержен! §aСпасибо всем участникам битвы!");
+        stop();
+    }
+
+    private void give(Player player, ItemStack item) {
+        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item);
+        leftovers.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+    }
+
+    public void stop() {
+        if (attackTask != null) attackTask.cancel();
+        attackTask = null;
+        if (bar != null) bar.removeAll();
+        bar = null;
+        bossId = null;
+        damage.clear();
+        names.clear();
+        tick = 0;
+    }
+
+    public void spawnAtConfiguredLocation() {
+        String worldName = plugin.getConfigManager().getSettings().getString("grinch.world", "");
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) {
+            Bukkit.broadcastMessage("§cМир Гринча не настроен. Администратор может задать точку командой /ny grinch spawn.");
+            return;
+        }
+        Location location = new Location(world,
+                plugin.getConfigManager().getSettings().getDouble("grinch.x"),
+                plugin.getConfigManager().getSettings().getDouble("grinch.y"),
+                plugin.getConfigManager().getSettings().getDouble("grinch.z"));
+        spawn(location);
+    }
+}
