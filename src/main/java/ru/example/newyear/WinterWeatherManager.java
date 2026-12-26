@@ -59,12 +59,13 @@ public class WinterWeatherManager {
             for (int x = centerX - radius; x <= centerX + radius; x++) {
                 for (int z = centerZ - radius; z <= centerZ + radius; z++) {
                     if ((x - centerX) * (x - centerX) + (z - centerZ) * (z - centerZ) > radius * radius) continue;
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                     for (int y = Math.max(world.getMinHeight(), centerY - 3);
                          y <= Math.min(world.getMaxHeight() - 2, centerY + 3); y++) {
                         Block block = world.getBlockAt(x, y, z);
                         if (block.getType() != Material.WATER || block.getBlockPower() > 0) continue;
+                        if (world.getHighestBlockYAt(x, z) != y) continue;
                         if (!block.getRelative(0, 1, 0).isPassable()) continue;
-                        if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                         block.setType(Material.ICE, false);
                     }
                 }
