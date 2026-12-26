@@ -42,11 +42,15 @@ public class ExchangeGUI {
         openInventories.add(inv);
 
         String mode = getMode(p);
+        if (mode == null) {
+            p.sendMessage("§cСейчас отключены оба режима открытия рулетки.");
+            return;
+        }
         String modeDisplayRaw = plugin.getConfigManager().getSettings().getString(
                 "roulette.modes." + mode + ".display", mode);
 
         LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
-        Component modeDisplay = ser.deserialize(modeDisplayRaw)
+        Component modeDisplay = ser.deserialize(TextUtil.color(modeDisplayRaw))
                 .decoration(TextDecoration.ITALIC, false);
 
         ItemStack center = plugin.getGiftManager().createGift();
@@ -73,13 +77,19 @@ public class ExchangeGUI {
 
         if (rightClick) {
             String current = getMode(p);
+            if (current == null) {
+                p.sendMessage("§cСейчас отключены оба режима открытия рулетки.");
+                return;
+            }
             String next = current.equals("single") ? "triple" : "single";
             if (!isModeEnabled(next)) {
                 p.sendMessage("§cЭтот режим сейчас отключён.");
                 return;
             }
             setMode(p, next);
-            p.sendMessage("§aРежим открытия изменён: §6" + next);
+            String nextDisplay = plugin.getConfigManager().getSettings().getString(
+                    "roulette.modes." + next + ".display", next);
+            p.sendMessage("§aРежим открытия изменён: §6" + TextUtil.color(nextDisplay));
             open(p);
         } else {
             String mode = getMode(p);
@@ -105,7 +115,8 @@ public class ExchangeGUI {
                 modeKey, PersistentDataType.STRING, "single");
         if ((mode.equals("single") || mode.equals("triple")) && isModeEnabled(mode)) return mode;
         if (isModeEnabled("single")) return "single";
-        return "triple";
+        if (isModeEnabled("triple")) return "triple";
+        return null;
     }
 
     private boolean isModeEnabled(String mode) {
