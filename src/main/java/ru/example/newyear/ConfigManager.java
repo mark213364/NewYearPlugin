@@ -27,13 +27,15 @@ public class ConfigManager {
         if (!settingsFile.exists()) {
             plugin.saveResource("settings.yml", false);
         }
+
+        // Read the server's file as-is. Bundled values are fallback values only:
+        // never copy defaults into or save over an existing user-edited settings.yml.
         settings = YamlConfiguration.loadConfiguration(settingsFile);
         try (InputStream in = plugin.getResource("settings.yml")) {
             if (in != null) {
-                settings.setDefaults(YamlConfiguration.loadConfiguration(
-                        new InputStreamReader(in, StandardCharsets.UTF_8)));
-                settings.options().copyDefaults(true);
-                settings.save(settingsFile);
+                FileConfiguration defaults = YamlConfiguration.loadConfiguration(
+                        new InputStreamReader(in, StandardCharsets.UTF_8));
+                settings.setDefaults(defaults);
             }
         } catch (Exception ex) {
             plugin.getLogger().warning("Не удалось загрузить значения settings.yml по умолчанию: " + ex.getMessage());
