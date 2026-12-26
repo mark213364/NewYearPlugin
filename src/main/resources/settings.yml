@@ -1,5 +1,5 @@
 exchange-gui:
-  title: "&6Сдача подарков"
+  title: "&6Обмен подарков"
   size: 27
   center-slot: 13
 
@@ -36,8 +36,494 @@ roulette:
     single:
       enabled: true
       cost: 1
-      display: "&a1 за раз"
+      display: "&a1 открытие"
     triple:
       enabled: true
       cost: 3
-      display: "&6 3 за раз"
+      display: "&6 3 открытия"
+
+# Охота за подарками: один общий сундук в обычном мире каждые 30 минут.
+treasure-hunt:
+  enabled: true
+  interval-minutes: 30
+  lifetime-minutes: 15
+  min-radius: 150
+  max-radius: 1200
+  loot-rolls-min: 4
+  loot-rolls-max: 7
+
+  # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
+  loot:
+    iron_helmet:
+      material: IRON_HELMET
+      weight: 45
+      amount-min: 1
+      amount-max: 1
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_chestplate:
+      material: IRON_CHESTPLATE
+      weight: 45
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_leggings:
+      material: IRON_LEGGINGS
+      weight: 45
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_boots:
+      material: IRON_BOOTS
+      weight: 45
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        protection: 3
+        unbreaking: 3
+        feather_falling: 2
+    iron_helmet_plain:
+      material: IRON_HELMET
+      weight: 8
+      rarity: "Обычный"
+      rarity-color: "§7"
+    iron_chestplate_plain:
+      material: IRON_CHESTPLATE
+      weight: 8
+      rarity: "Обычный"
+      rarity-color: "§7"
+    iron_leggings_plain:
+      material: IRON_LEGGINGS
+      weight: 8
+      rarity: "Обычный"
+      rarity-color: "§7"
+    iron_boots_plain:
+      material: IRON_BOOTS
+      weight: 8
+      rarity: "Обычный"
+      rarity-color: "§7"
+    iron_sword:
+      material: IRON_SWORD
+      weight: 40
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        sharpness: 3
+        unbreaking: 2
+    iron_pickaxe:
+      material: IRON_PICKAXE
+      weight: 40
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        efficiency: 3
+        unbreaking: 3
+    iron_axe:
+      material: IRON_AXE
+      weight: 30
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    iron_shovel:
+      material: IRON_SHOVEL
+      weight: 20
+      rarity: "Обычный"
+      rarity-color: "§7"
+      enchants:
+        efficiency: 3
+        unbreaking: 2
+    iron_sword_plain:
+      material: IRON_SWORD
+      weight: 6
+      rarity: "Обычный"
+      rarity-color: "§7"
+    iron_pickaxe_plain:
+      material: IRON_PICKAXE
+      weight: 6
+      rarity: "Обычный"
+      rarity-color: "§7"
+    iron_axe_plain:
+      material: IRON_AXE
+      weight: 6
+      rarity: "Обычный"
+      rarity-color: "§7"
+    iron_shovel_plain:
+      material: IRON_SHOVEL
+      weight: 6
+      rarity: "Обычный"
+      rarity-color: "§7"
+
+    diamond_helmet:
+      material: DIAMOND_HELMET
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_chestplate:
+      material: DIAMOND_CHESTPLATE
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_leggings:
+      material: DIAMOND_LEGGINGS
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_boots:
+      material: DIAMOND_BOOTS
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 2
+        unbreaking: 2
+        feather_falling: 2
+    diamond_helmet_plain:
+      material: DIAMOND_HELMET
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+    diamond_chestplate_plain:
+      material: DIAMOND_CHESTPLATE
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+    diamond_leggings_plain:
+      material: DIAMOND_LEGGINGS
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+    diamond_boots_plain:
+      material: DIAMOND_BOOTS
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+    diamond_sword:
+      material: DIAMOND_SWORD
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        sharpness: 2
+        unbreaking: 2
+    diamond_pickaxe:
+      material: DIAMOND_PICKAXE
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_axe:
+      material: DIAMOND_AXE
+      weight: 6
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_shovel:
+      material: DIAMOND_SHOVEL
+      weight: 4
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_sword_plain:
+      material: DIAMOND_SWORD
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+    diamond_pickaxe_plain:
+      material: DIAMOND_PICKAXE
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+    diamond_axe_plain:
+      material: DIAMOND_AXE
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+    diamond_shovel_plain:
+      material: DIAMOND_SHOVEL
+      weight: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+
+    golden_apple:
+      material: GOLDEN_APPLE
+      weight: 45
+      amount-min: 1
+      amount-max: 3
+      rarity: "Необычный"
+      rarity-color: "§a"
+    cooked_beef:
+      material: COOKED_BEEF
+      weight: 35
+      amount-min: 8
+      amount-max: 16
+      rarity: "Обычный"
+      rarity-color: "§7"
+    arrows:
+      material: ARROW
+      weight: 40
+      amount-min: 16
+      amount-max: 32
+      rarity: "Обычный"
+      rarity-color: "§7"
+    healing_potion:
+      material: POTION
+      potion-type: HEALING
+      weight: 35
+      rarity: "Необычный"
+      rarity-color: "§a"
+    strength_potion:
+      material: POTION
+      potion-type: STRENGTH
+      weight: 15
+      rarity: "Редкий"
+      rarity-color: "§b"
+    ender_pearls:
+      material: ENDER_PEARL
+      weight: 20
+      amount-min: 2
+      amount-max: 4
+      rarity: "Необычный"
+      rarity-color: "§a"
+
+    zombie_egg:
+      material: ZOMBIE_SPAWN_EGG
+      weight: 24
+      amount-min: 1
+      amount-max: 2
+      rarity: "Обычный"
+      rarity-color: "§7"
+    skeleton_egg:
+      material: SKELETON_SPAWN_EGG
+      weight: 24
+      amount-min: 1
+      amount-max: 2
+      rarity: "Обычный"
+      rarity-color: "§7"
+    spider_egg:
+      material: SPIDER_SPAWN_EGG
+      weight: 20
+      amount-min: 1
+      amount-max: 2
+      rarity: "Необычный"
+      rarity-color: "§a"
+    creeper_egg:
+      material: CREEPER_SPAWN_EGG
+      weight: 10
+      rarity: "Редкий"
+      rarity-color: "§b"
+    wolf_egg:
+      material: WOLF_SPAWN_EGG
+      weight: 10
+      rarity: "Редкий"
+      rarity-color: "§b"
+    horse_egg:
+      material: HORSE_SPAWN_EGG
+      weight: 10
+      rarity: "Необычный"
+      rarity-color: "§a"
+
+    santa_gift:
+      type: gift
+      weight: 200
+      amount-min: 1
+      amount-max: 2
+      rarity: "Эпический"
+      rarity-color: "§d"
+
+    experience_bottles:
+      material: EXPERIENCE_BOTTLE
+      weight: 25
+      amount-min: 8
+      amount-max: 16
+      rarity: "Необычный"
+      rarity-color: "§a"
+    emeralds:
+      material: EMERALD
+      weight: 25
+      amount-min: 4
+      amount-max: 8
+      rarity: "Необычный"
+      rarity-color: "§a"
+    diamonds:
+      material: DIAMOND
+      weight: 21
+      amount-min: 1
+      amount-max: 3
+      rarity: "Редкий"
+      rarity-color: "§b"
+
+    zombie_spawner:
+      type: spawner
+      material: SPAWNER
+      entity: ZOMBIE
+      weight: 1
+      rarity: "Легендарный"
+      rarity-color: "§6"
+
+
+# Магические артефакты. Атрибуты указаны в единицах Minecraft.
+# Допустимые ключи: MOVEMENT_SPEED, MAX_HEALTH, ARMOR, ARMOR_TOUGHNESS,
+# KNOCKBACK_RESISTANCE, JUMP_STRENGTH, ATTACK_SPEED, LUCK.
+# Эффект — имя PotionEffectType (например NIGHT_VISION, SPEED, RESISTANCE).
+artifacts:
+  definitions:
+    frost:
+      name: "Сфера вечной стужи"
+      rarity: "Легендарная"
+      slot: "Слот головы"
+      description: "Холод древних времён застыл внутри этой сферы."
+      attributes:
+        MOVEMENT_SPEED: 0.04
+        ARMOR: 1
+        KNOCKBACK_RESISTANCE: 0.05
+      effect: SLOW_FALLING
+      amplifier: 0
+    snow_spirit:
+      name: "Сфера снежного духа"
+      rarity: "Эпическая"
+      slot: "Слот головы"
+      description: "Лёгкая, как первый снег, и полная зимней энергии."
+      attributes:
+        MOVEMENT_SPEED: 0.06
+        MAX_HEALTH: 2
+      effect: NIGHT_VISION
+      amplifier: 0
+    wind:
+      name: "Сфера ветрового странника"
+      rarity: "Эпическая"
+      slot: "Слот головы"
+      description: "Ветер помогает своему владельцу двигаться быстрее."
+      attributes:
+        MOVEMENT_SPEED: 0.08
+        JUMP_STRENGTH: 0.05
+        ATTACK_SPEED: 0.03
+      effect: SPEED
+      amplifier: 0
+    quartz:
+      name: "Сфера кварцевой стойкости"
+      rarity: "Редкая"
+      slot: "Слот головы"
+      description: "Кварцевая оболочка укрепляет защиту владельца."
+      attributes:
+        ARMOR: 2
+        ARMOR_TOUGHNESS: 1
+      effect: RESISTANCE
+      amplifier: 0
+    moon:
+      name: "Сфера лунного света"
+      rarity: "Редкая"
+      slot: "Слот головы"
+      description: "Свет луны помогает видеть даже в глубокой темноте."
+      attributes:
+        MOVEMENT_SPEED: 0.03
+        ARMOR: 1
+        MAX_HEALTH: 1
+      effect: NIGHT_VISION
+      amplifier: 0
+    pure_energy:
+      name: "Сфера чистой энергии"
+      rarity: "Эпическая"
+      slot: "Слот головы"
+      description: "Чистая энергия поддерживает жизненные силы."
+      attributes:
+        MAX_HEALTH: 2
+        MOVEMENT_SPEED: 0.03
+      effect: REGENERATION
+      amplifier: 0
+    pearl:
+      name: "Сфера древней жемчужины"
+      rarity: "Легендарная"
+      slot: "Слот головы"
+      description: "Древняя жемчужина хранит силу глубин."
+      attributes:
+        ARMOR: 1
+        ARMOR_TOUGHNESS: 1
+        KNOCKBACK_RESISTANCE: 0.05
+      effect: WATER_BREATHING
+      amplifier: 0
+    ice_heart:
+      name: "Сфера ледяного сердца"
+      rarity: "Легендарная"
+      slot: "Слот головы"
+      description: "Непоколебимое ледяное сердце защищает от опасностей."
+      attributes:
+        MAX_HEALTH: 2
+        ARMOR: 1
+      effect: RESISTANCE
+      amplifier: 0
+    golem:
+      name: "Сфера каменного голема"
+      rarity: "Легендарная"
+      slot: "Слот головы"
+      description: "Тяжёлая сила камня делает владельца почти незыблемым."
+      attributes:
+        ARMOR: 3
+        ARMOR_TOUGHNESS: 2
+        KNOCKBACK_RESISTANCE: 0.10
+        MOVEMENT_SPEED: -0.03
+      effect: SLOWNESS
+      amplifier: 0
+    ember_talisman:
+      name: "Талисман тлеющего угля"
+      rarity: "Редкий"
+      slot: "Вторая рука"
+      description: "Тёплый оберег защищает от пламени."
+      attributes:
+        MAX_HEALTH: 1
+        ARMOR: 1
+      effect: FIRE_RESISTANCE
+      amplifier: 0
+    swift_talisman:
+      name: "Талисман быстрого шага"
+      rarity: "Эпический"
+      slot: "Вторая рука"
+      description: "Оберег ветра ускоряет движения."
+      attributes:
+        MOVEMENT_SPEED: 0.05
+        JUMP_STRENGTH: 0.03
+      effect: SPEED
+      amplifier: 0
+    guardian_talisman:
+      name: "Талисман хранителя"
+      rarity: "Легендарный"
+      slot: "Вторая рука"
+      description: "Древний знак усиливает защиту."
+      attributes:
+        ARMOR: 2
+        KNOCKBACK_RESISTANCE: 0.08
+      effect: RESISTANCE
+      amplifier: 0
+    fortune_talisman:
+      name: "Талисман удачи"
+      rarity: "Редкий"
+      slot: "Вторая рука"
+      description: "Небольшой оберег, наполненный удачей."
+      attributes:
+        LUCK: 1
+        MAX_HEALTH: 1
+      effect: LUCK
+      amplifier: 0

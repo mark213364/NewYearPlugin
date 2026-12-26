@@ -6,6 +6,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import ru.example.newyear.NewYearPlugin;
 
@@ -19,19 +20,36 @@ public class GUIListener implements Listener {
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
         Inventory top = e.getView().getTopInventory();
-        if (plugin.getExchangeGUI().isExchangeInventory(top)
+        if (plugin.getArtifactGUI().isInventory(top)
+                || plugin.getExchangeGUI().isExchangeInventory(top)
                 || plugin.getRouletteGUI().isRouletteInventory(top)) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
+    public void onClose(InventoryCloseEvent e) {
+        if (e.getPlayer() instanceof Player player) {
+            plugin.getRouletteGUI().handleClose(e.getInventory());
+        }
+    }
+
+    @EventHandler
     public void onClick(InventoryClickEvent e) {
         Inventory top = e.getView().getTopInventory();
+        if (plugin.getArtifactGUI().isInventory(top)) {
+            e.setCancelled(true);
+            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
+                plugin.getArtifactGUI().handleClick(player, top, e.getRawSlot());
+            }
+            return;
+        }
         if (plugin.getExchangeGUI().isExchangeInventory(top)) {
             e.setCancelled(true);
             if (!(e.getWhoClicked() instanceof Player player)) return;
-            boolean rightClick = e.getClick() == ClickType.RIGHT || e.getClick() == ClickType.SHIFT_RIGHT;
+            if (e.getClickedInventory() != top) return;
+            boolean rightClick = e.getClick() == ClickType.RIGHT;
+            if (e.getClick() != ClickType.LEFT && !rightClick) return;
             plugin.getExchangeGUI().handleClick(player, e.getRawSlot(), rightClick);
             return;
         }

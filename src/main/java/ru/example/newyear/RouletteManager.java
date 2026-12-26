@@ -95,15 +95,17 @@ public class RouletteManager {
 
         public ItemStack toItem() {
             ItemStack item;
-            if (id.equalsIgnoreCase("present") || material == Material.PLAYER_HEAD) {
-                item = plugin.getGiftManager().createGift();
-            } else if (id.equalsIgnoreCase("santa_bag") || id.equalsIgnoreCase("santabag")) {
+            if (id.equalsIgnoreCase("santa_bag") || id.equalsIgnoreCase("santabag")) {
                 item = plugin.getSantaBagManager().createBag();
+            } else if (id.equalsIgnoreCase("present") || material == Material.PLAYER_HEAD) {
+                item = plugin.getGiftManager().createGift();
             } else {
                 item = new ItemStack(material);
             }
-            item.setAmount(id.equalsIgnoreCase("santa_bag") || id.equalsIgnoreCase("santabag")
-                    ? 1 : Math.max(1, amount));
+            int requestedAmount = id.equalsIgnoreCase("santa_bag") || id.equalsIgnoreCase("santabag")
+                    ? 1 : Math.max(1, amount);
+            int maxStack = Math.max(1, item.getMaxStackSize());
+            item.setAmount(Math.min(requestedAmount, maxStack));
             return item;
         }
     }

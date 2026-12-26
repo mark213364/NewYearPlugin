@@ -29,7 +29,7 @@ public class ExchangeGUI {
 
     public ExchangeGUI(NewYearPlugin plugin) {
         this.plugin = plugin;
-        this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("exchange-gui.title", "&6Сдача подарков"));
+        this.title = TextUtil.color(plugin.getConfigManager().getSettings().getString("exchange-gui.title", "&6Обмен подарков"));
         int configuredSize = plugin.getConfigManager().getSettings().getInt("exchange-gui.size", 27);
         this.size = configuredSize >= 9 && configuredSize <= 54 && configuredSize % 9 == 0 ? configuredSize : 27;
         int configuredCenter = plugin.getConfigManager().getSettings().getInt("exchange-gui.center-slot", 13);
@@ -42,11 +42,15 @@ public class ExchangeGUI {
         openInventories.add(inv);
 
         String mode = getMode(p);
+        if (mode == null) {
+            p.sendMessage("§cСейчас отключены оба режима открытия рулетки.");
+            return;
+        }
         String modeDisplayRaw = plugin.getConfigManager().getSettings().getString(
                 "roulette.modes." + mode + ".display", mode);
 
         LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
-        Component modeDisplay = ser.deserialize(modeDisplayRaw)
+        Component modeDisplay = ser.deserialize(TextUtil.color(modeDisplayRaw))
                 .decoration(TextDecoration.ITALIC, false);
 
         ItemStack center = plugin.getGiftManager().createGift();
@@ -58,31 +62,59 @@ public class ExchangeGUI {
                             .append(modeDisplay),
                     Component.text("ЛКМ — открыть рулетку", NamedTextColor.YELLOW)
                             .decoration(TextDecoration.ITALIC, false),
-                    Component.text("ПКМ — переключить режим", NamedTextColor.YELLOW)
+                    Component.text("ПКМ — сменить режим", NamedTextColor.YELLOW)
                             .decoration(TextDecoration.ITALIC, false)
             ));
             center.setItemMeta(meta);
         }
 
         inv.setItem(centerSlot, center);
+
+        ItemStack collection = new ItemStack(org.bukkit.Material.ENCHANTED_BOOK);
+        ItemMeta collectionMeta = collection.getItemMeta();
+        if (collectionMeta != null) {
+            collectionMeta.displayName(Component.text("✦ Коллекция артефактов ✦", NamedTextColor.LIGHT_PURPLE)
+                    .decoration(TextDecoration.ITALIC, false));
+            collectionMeta.lore(List.of(
+                    Component.text("Сферы и талисманы", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false),
+                    Component.text("Посмотреть способности и характеристики", NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false),
+                    Component.text("ЛКМ — открыть коллекцию", NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false)
+            ));
+            collection.setItemMeta(collectionMeta);
+        }
+        inv.setItem(15, collection);
         p.openInventory(inv);
     }
 
     public void handleClick(Player p, int slot, boolean rightClick) {
+        if (slot == 15) {
+            plugin.getArtifactGUI().openCategories(p);
+            return;
+        }
         if (slot != centerSlot) return;
 
         if (rightClick) {
             String current = getMode(p);
+            if (current == null) {
+                p.sendMessage("§cСейчас отключены оба режима открытия рулетки.");
+                return;
+            }
             String next = current.equals("single") ? "triple" : "single";
             if (!isModeEnabled(next)) {
                 p.sendMessage("§cЭтот режим сейчас отключён.");
                 return;
             }
             setMode(p, next);
-            p.sendMessage("§aРежим открытия переключён на: §6" + next);
+            String nextDisplay = plugin.getConfigManager().getSettings().getString(
+                    "roulette.modes." + next + ".display", next);
+            p.sendMessage("§aРежим открытия изменён: §6" + TextUtil.color(nextDisplay));
             open(p);
         } else {
             String mode = getMode(p);
+            if (mode == null) {
+                p.sendMessage("§cСейчас отключены оба режима открытия рулетки.");
+                return;
+            }
             if (!isModeEnabled(mode)) {
                 p.sendMessage("§cЭтот режим сейчас отключён.");
                 return;
@@ -96,7 +128,7 @@ public class ExchangeGUI {
             }
 
             p.closeInventory();
-            plugin.getRouletteGUI().open(p, mode.equals("triple") ? 3 : 1);
+            plugin.getRouletteGUI().open(p, mode.equals("triple") ? 3 : 1, cost);
         }
     }
 
@@ -105,7 +137,8 @@ public class ExchangeGUI {
                 modeKey, PersistentDataType.STRING, "single");
         if ((mode.equals("single") || mode.equals("triple")) && isModeEnabled(mode)) return mode;
         if (isModeEnabled("single")) return "single";
-        return "triple";
+        if (isModeEnabled("triple")) return "triple";
+        return null;
     }
 
     private boolean isModeEnabled(String mode) {

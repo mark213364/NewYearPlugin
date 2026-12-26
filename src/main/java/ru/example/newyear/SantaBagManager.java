@@ -39,9 +39,9 @@ public class SantaBagManager {
             meta.getPersistentDataContainer().set(bagKey, PersistentDataType.BYTE, (byte) 1);
 
             LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
-            Component name = ser.deserialize("§f§kabcde§r§r §cЗагадочный мешок §r§f§kabcde§r§r")
+            Component name = ser.deserialize("§f§kabcde§r§r §cМешок Санты §r§f§kabcde§r§r")
                     .decoration(TextDecoration.ITALIC, false);
-            Component lore = ser.deserialize("§7Напоминает мешок санты")
+            Component lore = ser.deserialize("§7ПКМ — открыть обмен подарков")
                     .decoration(TextDecoration.ITALIC, false);
 
             meta.displayName(name);
@@ -51,13 +51,27 @@ public class SantaBagManager {
         return item;
     }
 
-    public void give(Player p) {
-        if (countBags(p) > 0) return;
-        p.getInventory().addItem(createBag()).values()
-                .forEach(leftover -> p.getWorld().dropItemNaturally(p.getLocation(), leftover));
+    public boolean give(Player p) {
+        if (countBags(p) > 0) return true;
+        if (!p.getInventory().addItem(createBag()).isEmpty()) {
+            p.sendMessage("§eОсвободите место в инвентаре, чтобы получить мешок Санты.");
+            return false;
+        }
+        return true;
     }
 
     public void ensureSingle(Player p) {
+        // Удаляем мешки, оставшиеся в эндер-сундуке от старых версий плагина.
+        ItemStack[] enderContents = p.getEnderChest().getContents();
+        boolean enderChanged = false;
+        for (int i = 0; i < enderContents.length; i++) {
+            if (isBag(enderContents[i])) {
+                enderContents[i] = null;
+                enderChanged = true;
+            }
+        }
+        if (enderChanged) p.getEnderChest().setContents(enderContents);
+
         boolean found = false;
         for (int i = 0; i < p.getInventory().getSize(); i++) {
             ItemStack item = p.getInventory().getItem(i);
