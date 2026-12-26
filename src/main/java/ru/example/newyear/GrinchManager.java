@@ -12,7 +12,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -78,7 +77,8 @@ public class GrinchManager implements Listener {
         boss.getAttribute(Attribute.SCALE).setBaseValue(Math.max(0.5, plugin.getConfigManager().getSettings().getDouble("grinch.scale", 2.0)));
         boss.setHealth(maxHealth);
         boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
-        equip(boss);
+        boss.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_AXE));
+        boss.getEquipment().setItemInMainHandDropChance(0f);
         bossId = boss.getUniqueId();
         bar = Bukkit.createBossBar("§2§lГРИНЧ §a" + (int) maxHealth + " / " + (int) maxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
@@ -97,31 +97,6 @@ public class GrinchManager implements Listener {
         attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, attackInterval, attackInterval);
     }
 
-    private void equip(Zombie boss) {
-        ItemStack helmet = new ItemStack(Material.CARVED_PUMPKIN);
-        ItemStack chest = leather(Material.LEATHER_CHESTPLATE, Color.GREEN);
-        ItemStack legs = leather(Material.LEATHER_LEGGINGS, Color.GREEN);
-        ItemStack boots = leather(Material.LEATHER_BOOTS, Color.GREEN);
-        boss.getEquipment().setHelmet(helmet);
-        boss.getEquipment().setChestplate(chest);
-        boss.getEquipment().setLeggings(legs);
-        boss.getEquipment().setBoots(boots);
-        boss.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_AXE));
-        boss.getEquipment().setHelmetDropChance(0f);
-        boss.getEquipment().setChestplateDropChance(0f);
-        boss.getEquipment().setLeggingsDropChance(0f);
-        boss.getEquipment().setBootsDropChance(0f);
-        boss.getEquipment().setItemInMainHandDropChance(0f);
-    }
-
-    private ItemStack leather(Material material, Color color) {
-        ItemStack item = new ItemStack(material);
-        LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
-        meta.setColor(color);
-        item.setItemMeta(meta);
-        return item;
-    }
-
     private void tick() {
         Entity entity = bossId == null ? null : Bukkit.getEntity(bossId);
         if (!(entity instanceof Zombie boss) || boss.isDead()) {
@@ -133,7 +108,7 @@ public class GrinchManager implements Listener {
         double hp = Math.max(0, boss.getHealth());
         if (bar != null) {
             bar.setProgress(Math.max(0, Math.min(1, hp / max)));
-            bar.setTitle("§2§lГРИНЧ §a" + (int) hp + " / " + (int) max + " HP");
+            bar.setTitle("§2§lГРИНЧ §a" + (int) hp + " / " + (int) max + " HP §8| §bX: " + boss.getLocation().getBlockX() + " Y: " + boss.getLocation().getBlockY() + " Z: " + boss.getLocation().getBlockZ());
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p.getWorld().equals(boss.getWorld()) && p.getLocation().distanceSquared(boss.getLocation()) < 1600) {
                     if (!bar.getPlayers().contains(p)) bar.addPlayer(p);
