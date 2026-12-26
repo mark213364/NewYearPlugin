@@ -120,16 +120,15 @@ public class TreasureHuntManager {
 
         int minRadius = Math.max(0, plugin.getConfigManager().getSettings()
                 .getInt("treasure-hunt.min-radius", 150));
-        int maxRadius = Math.max(minRadius + 1, plugin.getConfigManager().getSettings()
-                .getInt("treasure-hunt.max-radius", 1200));
+        int maxRadius = Math.min(5000, Math.max(minRadius + 1, plugin.getConfigManager().getSettings()
+                .getInt("treasure-hunt.max-radius", 1200)));
 
         for (int attempt = 0; attempt < 80; attempt++) {
             World world = worlds.get(ThreadLocalRandom.current().nextInt(worlds.size()));
-            Location spawn = world.getSpawnLocation();
             double angle = ThreadLocalRandom.current().nextDouble(0, Math.PI * 2);
-            int radius = ThreadLocalRandom.current().nextInt(minRadius, maxRadius + 1);
-            int x = spawn.getBlockX() + (int) Math.round(Math.cos(angle) * radius);
-            int z = spawn.getBlockZ() + (int) Math.round(Math.sin(angle) * radius);
+            int radius = ThreadLocalRandom.current().nextInt(minRadius, Math.min(5000, maxRadius) + 1);
+            int x = (int) Math.round(Math.cos(angle) * radius);
+            int z = (int) Math.round(Math.sin(angle) * radius);
             Block ground = world.getHighestBlockAt(x, z);
             Location candidate = ground.getLocation().add(0, 1, 0);
             Material groundType = ground.getType();
