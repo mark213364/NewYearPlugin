@@ -97,6 +97,10 @@ public class GoldenRouletteGUI {
         left.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
     }
 
+    public void stopAll() {
+        for (Player player : Bukkit.getOnlinePlayers()) stop(player);
+    }
+
     public void stop(Player player) {
         BukkitTask task = spins.remove(player.getUniqueId());
         if (task != null) {
