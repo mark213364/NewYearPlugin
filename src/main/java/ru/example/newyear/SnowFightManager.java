@@ -7,6 +7,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -36,6 +38,12 @@ public class SnowFightManager {
     // Точки возврата
     private final Map<UUID, Location> returnLocations = new HashMap<>();
     private final Map<UUID, Scoreboard> previousScoreboards = new HashMap<>();
+    private final NamespacedKey returnWorldKey = new NamespacedKey(plugin, "snowfight_return_world");
+    private final NamespacedKey returnXKey = new NamespacedKey(plugin, "snowfight_return_x");
+    private final NamespacedKey returnYKey = new NamespacedKey(plugin, "snowfight_return_y");
+    private final NamespacedKey returnZKey = new NamespacedKey(plugin, "snowfight_return_z");
+    private final NamespacedKey returnYawKey = new NamespacedKey(plugin, "snowfight_return_yaw");
+    private final NamespacedKey returnPitchKey = new NamespacedKey(plugin, "snowfight_return_pitch");
 
     public SnowFightManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -126,9 +134,7 @@ public class SnowFightManager {
                 BossBar.Color.BLUE,
                 BossBar.Overlay.PROGRESS
         );
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            p.showBossBar(bossBar);
-        }
+        syncBossBarVisibility();
         updateSidebar();
 
         final int[] remaining = {durationSeconds};
@@ -138,8 +144,13 @@ public class SnowFightManager {
                 bossbarTask.cancel();
                 return;
             }
-            bossBar.progress(Math.min(1f, remaining[0] / (float) durationSeconds));
-            bossBar.name(Component.text("Снежный бой: " + formatTime(remaining[0])).color(NamedTextColor.AQUA));
+            if (bossBar == null || !active) {
+                cancel();
+                return;
+            }
+            bossBar.progress(Math.max(0f, Math.min(1f, remaining[0] / (float) durationSeconds)));
+            bossBar.name(Component.text("❄ Снежный бой — " + formatTime(remaining[0]))
+                    .color(NamedTextColor.AQUA));
         }, 20L, 20L);
 
         endTask = Bukkit.getScheduler().runTaskLater(plugin, this::endEvent, durationSeconds * 20L);
@@ -185,10 +196,7 @@ public class SnowFightManager {
 
         // Скрываем bossbar и сразу убираем таблицу: после окончания ивента
         // sidebar не должен оставаться видимым во время задержки возврата.
-        if (bossBar != null) {
-            for (Player p : Bukkit.getOnlinePlayers()) p.hideBossBar(bossBar);
-            bossBar = null;
-        }
+        hideBossBarFromEveryone();
         updateSidebar();
 
         // Возврат через 10 секунд
@@ -211,6 +219,7 @@ public class SnowFightManager {
             }
             player.sendMessage("§aВы возвращены на прежнее место.");
             returnLocations.remove(entry.getKey());
+            clearSavedReturnLocation(player);
             restoreScoreboard(player);
         }
         hits.clear();
@@ -278,8 +287,12 @@ public class SnowFightManager {
     }
 
     public void handleJoin(Player player) {
-        if (active && bossBar != null) player.showBossBar(bossBar);
         Location back = returnLocations.get(player.getUniqueId());
+        if (back == null) {
+            back = loadSavedReturnLocation(player);
+            if (back != null) returnLocations.put(player.getUniqueId(), back);
+        }
+        syncBossBarVisibility(player);
         if (active && back != null) {
             joinArena(player);
             return;
@@ -287,6 +300,7 @@ public class SnowFightManager {
         if (!active && back != null) {
             if (teleportToSavedLocation(player, back)) {
                 returnLocations.remove(player.getUniqueId());
+                clearSavedReturnLocation(player);
                 restoreScoreboard(player);
             } else {
                 player.sendMessage("§cНе удалось вернуть вас на сохранённое место. Обратитесь к администратору.");
@@ -306,6 +320,65 @@ public class SnowFightManager {
             }
         }
         return false;
+    }
+
+    private void saveReturnLocation(Player player, Location location) {
+        if (location == null || location.getWorld() == null) return;
+        var data = player.getPersistentDataContainer();
+        data.set(returnWorldKey, PersistentDataType.STRING, location.getWorld().getName());
+        data.set(returnXKey, PersistentDataType.DOUBLE, location.getX());
+        data.set(returnYKey, PersistentDataType.DOUBLE, location.getY());
+        data.set(returnZKey, PersistentDataType.DOUBLE, location.getZ());
+        data.set(returnYawKey, PersistentDataType.FLOAT, location.getYaw());
+        data.set(returnPitchKey, PersistentDataType.FLOAT, location.getPitch());
+    }
+
+    private Location loadSavedReturnLocation(Player player) {
+        var data = player.getPersistentDataContainer();
+        String worldName = data.get(returnWorldKey, PersistentDataType.STRING);
+        if (worldName == null
+                || !data.has(returnXKey, PersistentDataType.DOUBLE)
+                || !data.has(returnYKey, PersistentDataType.DOUBLE)
+                || !data.has(returnZKey, PersistentDataType.DOUBLE)) return null;
+        World world = findWorld(worldName);
+        if (world == null) return null;
+        float yaw = data.getOrDefault(returnYawKey, PersistentDataType.FLOAT, 0f);
+        float pitch = data.getOrDefault(returnPitchKey, PersistentDataType.FLOAT, 0f);
+        return new Location(world,
+                data.get(returnXKey, PersistentDataType.DOUBLE),
+                data.get(returnYKey, PersistentDataType.DOUBLE),
+                data.get(returnZKey, PersistentDataType.DOUBLE), yaw, pitch);
+    }
+
+    private void clearSavedReturnLocation(Player player) {
+        var data = player.getPersistentDataContainer();
+        data.remove(returnWorldKey);
+        data.remove(returnXKey);
+        data.remove(returnYKey);
+        data.remove(returnZKey);
+        data.remove(returnYawKey);
+        data.remove(returnPitchKey);
+    }
+
+    public void handleWorldChange(Player player) {
+        syncBossBarVisibility(player);
+        updateSidebar();
+    }
+
+    private void syncBossBarVisibility() {
+        for (Player player : Bukkit.getOnlinePlayers()) syncBossBarVisibility(player);
+    }
+
+    private void syncBossBarVisibility(Player player) {
+        if (bossBar == null) return;
+        if (active && isInArena(player)) player.showBossBar(bossBar);
+        else player.hideBossBar(bossBar);
+    }
+
+    private void hideBossBarFromEveryone() {
+        if (bossBar == null) return;
+        for (Player player : Bukkit.getOnlinePlayers()) player.hideBossBar(bossBar);
+        bossBar = null;
     }
 
     public boolean isInArena(Player p) {
@@ -367,20 +440,34 @@ public class SnowFightManager {
     }
 
     private void teleportToArena(Player player, World world) {
-        returnLocations.putIfAbsent(player.getUniqueId(), player.getLocation());
-
-        Location loc = world.getSpawnLocation();
+        Location previous = player.getLocation().clone();
+        Location target = world.getSpawnLocation().clone();
         if (plugin.getConfigManager().getConfig().contains("snow-fight.spawn.x")) {
-            loc = new Location(world,
-                    plugin.getConfigManager().getConfig().getInt("snow-fight.spawn.x", 0),
-                    plugin.getConfigManager().getConfig().getInt("snow-fight.spawn.y", 64),
-                    plugin.getConfigManager().getConfig().getInt("snow-fight.spawn.z", 0));
+            target = new Location(world,
+                    plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.x", 0),
+                    plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.y", 64),
+                    plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.z", 0),
+                    (float) plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.yaw", 0),
+                    (float) plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.pitch", 0));
         }
-        player.teleport(loc);
-        if (active && bossBar != null) player.showBossBar(bossBar);
-        if (active) updateSidebar();
+
+        boolean teleported = player.teleport(target);
+        if (!teleported) {
+            plugin.getLogger().warning("Не удалось телепортировать " + player.getName()
+                    + " на заданную точку арены. Пробую точку появления мира.");
+            teleported = player.teleport(world.getSpawnLocation());
+        }
+        if (!teleported) {
+            player.sendMessage("§cНе удалось телепортировать вас на арену. Ваша точка возврата не изменена.");
+            return;
+        }
+
+        returnLocations.putIfAbsent(player.getUniqueId(), previous);
+        saveReturnLocation(player, returnLocations.get(player.getUniqueId()));
+        syncBossBarVisibility(player);
+        updateSidebar();
         player.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1))
                 .values().forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
-        player.sendMessage("§aВы телепортированы на снежный бой!");
+        player.sendMessage("§aВы успешно телепортированы на арену снежного боя!");
     }
 }
