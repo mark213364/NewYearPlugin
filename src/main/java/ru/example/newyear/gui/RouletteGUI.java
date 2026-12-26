@@ -2,6 +2,7 @@ package ru.example.newyear.gui;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -109,8 +110,14 @@ public class RouletteGUI {
                 if (finished) {
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                     for (Lane lane : lanes) {
-                        player.sendMessage("§eВы выиграли: §6" + lane.prize.material.name()
-                                + " x" + lane.prize.amount);
+                        ItemStack prizeItem = lane.prize.toItem();
+                        Component prizeName = prizeItem.getItemMeta() != null
+                                && prizeItem.getItemMeta().displayName() != null
+                                ? prizeItem.getItemMeta().displayName()
+                                : Component.translatable(lane.prize.material);
+                        player.sendMessage(Component.text("Вы выиграли: ")
+                                .append(prizeName)
+                                .append(Component.text(" x" + prizeItem.getAmount())));
                         player.getInventory().addItem(lane.prize.toItem()).values()
                                 .forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
                     }
