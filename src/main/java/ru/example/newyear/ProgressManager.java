@@ -169,6 +169,43 @@ public class ProgressManager {
         return rows.stream().limit(limit).toList();
     }
 
+
+    public void addPendingReward(UUID uuid, String name, int emeralds, int experienceBottles,
+                                 int diamonds, boolean goldenGift) {
+        String base = "players." + uuid + ".pending.";
+        data.set("players." + uuid + ".name", name);
+        data.set(base + "emeralds", data.getInt(base + "emeralds", 0) + emeralds);
+        data.set(base + "experience", data.getInt(base + "experience", 0) + experienceBottles);
+        data.set(base + "diamonds", data.getInt(base + "diamonds", 0) + diamonds);
+        if (goldenGift) data.set(base + "golden_gifts", data.getInt(base + "golden_gifts", 0) + 1);
+        save();
+    }
+
+    public void claimPending(Player player) {
+        String base = "players." + player.getUniqueId() + ".pending.";
+        int emeralds = data.getInt(base + "emeralds", 0);
+        int experience = data.getInt(base + "experience", 0);
+        int diamonds = data.getInt(base + "diamonds", 0);
+        int gold = data.getInt(base + "golden_gifts", 0);
+        if (emeralds + experience + diamonds + gold <= 0) return;
+        data.set(base + "emeralds", 0);
+        data.set(base + "experience", 0);
+        data.set(base + "diamonds", 0);
+        data.set(base + "golden_gifts", 0);
+        give(player, new ItemStack(Material.EMERALD, Math.max(0, emeralds)));
+        give(player, new ItemStack(Material.EXPERIENCE_BOTTLE, Math.max(0, experience)));
+        give(player, new ItemStack(Material.DIAMOND, Math.max(0, diamonds)));
+        for (int i = 0; i < gold; i++) give(player, plugin.getGoldenGiftManager().createGift());
+        player.sendMessage("§6✦ §aВы получили награды, ожидавшие вас после выхода с сервера.");
+        save();
+    }
+
+    private void give(Player player, ItemStack item) {
+        if (item.getAmount() <= 0) return;
+        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item);
+        leftovers.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+    }
+
     public void save() {
         try {
             if (!file.getParentFile().exists()) file.getParentFile().mkdirs();
