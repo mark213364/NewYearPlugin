@@ -14,6 +14,7 @@ import java.util.List;
 public class WinterWeatherManager {
     private final NewYearPlugin plugin;
     private BukkitTask task;
+    private BukkitTask snowfallTask;
 
     public WinterWeatherManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -26,6 +27,7 @@ public class WinterWeatherManager {
 
         long interval = Math.max(20L, settings.getLong("winter.update-interval-ticks", 200L));
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::updateWinter, 1L, interval);
+        snowfallTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnSnowfall, 1L, 10L);
         updateWeather();
     }
 
@@ -33,6 +35,10 @@ public class WinterWeatherManager {
         if (task != null) {
             task.cancel();
             task = null;
+        }
+        if (snowfallTask != null) {
+            snowfallTask.cancel();
+            snowfallTask = null;
         }
     }
 
@@ -58,12 +64,7 @@ public class WinterWeatherManager {
             World world = player.getWorld();
             if (!isWinterWorld(world)) continue;
 
-            // Weather precipitation is biome-dependent in vanilla Minecraft.
-            // Snowflake particles make snowfall visible even in warm biomes.
             if (snowEnabled) {
-                var location = player.getLocation().add(0, 3, 0);
-                world.spawnParticle(Particle.SNOWFLAKE, location, 45,
-                        5.0, 2.5, 5.0, 0.015);
                 addSnowCover(world, player.getLocation().getBlockX(),
                         player.getLocation().getBlockZ(), snowRadius);
             }
@@ -87,6 +88,19 @@ public class WinterWeatherManager {
                     }
                 }
             }
+        }
+    }
+
+    private void spawnSnowfall() {
+        var settings = plugin.getConfigManager().getSettings();
+        if (!settings.getBoolean("winter.enabled", true)
+                || !settings.getBoolean("winter.snow.enabled", true)) return;
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            World world = player.getWorld();
+            if (!isWinterWorld(world)) continue;
+            world.spawnParticle(Particle.SNOWFLAKE, player.getLocation().add(0, 3, 0),
+                    8, 4.0, 2.0, 4.0, 0.01);
         }
     }
 
