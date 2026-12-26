@@ -466,6 +466,16 @@ public class SnowFightManager {
                     (float) plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.pitch", 0));
         }
 
+        boolean targetIsSafe = target.getY() >= world.getMinHeight()
+                && target.getY() < world.getMaxHeight() - 1
+                && target.getBlock().isPassable()
+                && target.clone().add(0, 1, 0).getBlock().isPassable();
+        if (!targetIsSafe) {
+            plugin.getLogger().warning("Точка арены для " + player.getName()
+                    + " небезопасна; используется точка появления мира.");
+            target = world.getSpawnLocation().clone();
+        }
+
         boolean teleported = player.teleport(target);
         if (!teleported) {
             plugin.getLogger().warning("Не удалось телепортировать " + player.getName()
