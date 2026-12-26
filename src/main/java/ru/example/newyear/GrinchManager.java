@@ -30,11 +30,24 @@ public class GrinchManager implements Listener {
     private UUID bossId;
     private BossBar bar;
     private BukkitTask attackTask;
+    private BukkitTask autoSpawnTask;
     private int tick;
 
     public GrinchManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "grinch_boss");
+    }
+
+    public void start() {
+        if (!plugin.getConfigManager().getSettings().getBoolean("grinch.auto-spawn", false)) return;
+        String worldName = plugin.getConfigManager().getSettings().getString("grinch.world", "");
+        if (worldName == null || worldName.isBlank() || Bukkit.getWorld(worldName) == null) {
+            plugin.getLogger().warning("Автоспавн Гринча включён, но мир grinch.world не найден. Используйте /ny grinch spawn.");
+            return;
+        }
+        long intervalMinutes = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.interval-minutes", 360L));
+        autoSpawnTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnAtConfiguredLocation,
+                20L, intervalMinutes * 60L * 20L);
     }
 
     public boolean isBoss(Entity entity) {
@@ -197,7 +210,7 @@ public class GrinchManager implements Listener {
             }
         }
         Bukkit.broadcastMessage("§2Гринч повержен! §aСпасибо всем участникам битвы!");
-        stop();
+        stopBoss();
     }
 
     private void give(Player player, ItemStack item) {
@@ -205,7 +218,7 @@ public class GrinchManager implements Listener {
         leftovers.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
     }
 
-    public void stop() {
+    public void stopBoss() {
         Entity active = bossId == null ? null : Bukkit.getEntity(bossId);
         if (active != null && !active.isDead()) active.remove();
         if (attackTask != null) attackTask.cancel();
@@ -216,6 +229,12 @@ public class GrinchManager implements Listener {
         damage.clear();
         names.clear();
         tick = 0;
+    }
+
+    public void stop() {
+        if (autoSpawnTask != null) autoSpawnTask.cancel();
+        autoSpawnTask = null;
+        stopBoss();
     }
 
     public void spawnAtConfiguredLocation() {
