@@ -537,3 +537,56 @@ grinch:
   x: 0
   y: 80
   z: 0
+
+
+# Настройки босса Гринча
+# Все координаты спавна выбираются случайно в пределах spawn-radius от 0,0.
+grinch:
+  auto-spawn: true
+  interval-minutes: 360
+  world: "world"
+  spawn-radius: 5000
+  health: 600.0
+  attack-damage: 12.0
+  scale: 2.0
+  attack-interval-ticks: 40
+  golden-gift-chance: 0.01
+
+# Золотая рулетка. Вес награды определяет её относительную вероятность.
+golden-roulette:
+  title: "&6✦ Золотая рулетка ✦"
+  spin-steps: 22
+  spin-delay-ticks: 3
+  rewards:
+    nether_star:
+      material: NETHER_STAR
+      weight: 5
+      amount: 1
+    trident:
+      material: TRIDENT
+      weight: 8
+      amount: 1
+    netherite_ingot:
+      material: NETHERITE_INGOT
+      weight: 12
+      amount: 2
+    enchanted_golden_apple:
+      material: ENCHANTED_GOLDEN_APPLE
+      weight: 13
+      amount: 1
+    diamond_block:
+      material: DIAMOND_BLOCK
+      weight: 15
+      amount: 1
+    totem:
+      material: TOTEM_OF_UNDYING
+      weight: 15
+      amount: 1
+    emerald_block:
+      material: EMERALD_BLOCK
+      weight: 15
+      amount: 1
+    diamond:
+      material: DIAMOND
+      weight: 17
+      amount: 16
