@@ -277,7 +277,7 @@ treasure-hunt:
       rarity-color: "§a"
     cooked_beef:
       material: COOKED_BEEF
-      weight: 40
+      weight: 35
       amount-min: 8
       amount-max: 16
       rarity: "Обычный"
