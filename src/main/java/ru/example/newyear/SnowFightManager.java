@@ -38,15 +38,21 @@ public class SnowFightManager {
     // Точки возврата
     private final Map<UUID, Location> returnLocations = new HashMap<>();
     private final Map<UUID, Scoreboard> previousScoreboards = new HashMap<>();
-    private final NamespacedKey returnWorldKey = new NamespacedKey(plugin, "snowfight_return_world");
-    private final NamespacedKey returnXKey = new NamespacedKey(plugin, "snowfight_return_x");
-    private final NamespacedKey returnYKey = new NamespacedKey(plugin, "snowfight_return_y");
-    private final NamespacedKey returnZKey = new NamespacedKey(plugin, "snowfight_return_z");
-    private final NamespacedKey returnYawKey = new NamespacedKey(plugin, "snowfight_return_yaw");
-    private final NamespacedKey returnPitchKey = new NamespacedKey(plugin, "snowfight_return_pitch");
+    private final NamespacedKey returnWorldKey;
+    private final NamespacedKey returnXKey;
+    private final NamespacedKey returnYKey;
+    private final NamespacedKey returnZKey;
+    private final NamespacedKey returnYawKey;
+    private final NamespacedKey returnPitchKey;
 
     public SnowFightManager(NewYearPlugin plugin) {
         this.plugin = plugin;
+        this.returnWorldKey = new NamespacedKey(plugin, "snowfight_return_world");
+        this.returnXKey = new NamespacedKey(plugin, "snowfight_return_x");
+        this.returnYKey = new NamespacedKey(plugin, "snowfight_return_y");
+        this.returnZKey = new NamespacedKey(plugin, "snowfight_return_z");
+        this.returnYawKey = new NamespacedKey(plugin, "snowfight_return_yaw");
+        this.returnPitchKey = new NamespacedKey(plugin, "snowfight_return_pitch");
     }
 
     public void start() {
@@ -341,7 +347,9 @@ public class SnowFightManager {
                 || !data.has(returnYKey, PersistentDataType.DOUBLE)
                 || !data.has(returnZKey, PersistentDataType.DOUBLE)) return null;
         World world = findWorld(worldName);
-        if (world == null) return null;
+        if (world == null) {
+            return Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0).getSpawnLocation();
+        }
         float yaw = data.getOrDefault(returnYawKey, PersistentDataType.FLOAT, 0f);
         float pitch = data.getOrDefault(returnPitchKey, PersistentDataType.FLOAT, 0f);
         return new Location(world,
