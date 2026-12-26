@@ -29,7 +29,7 @@ public class GUIListener implements Listener {
     @EventHandler
     public void onClose(InventoryCloseEvent e) {
         if (e.getPlayer() instanceof Player player) {
-            plugin.getRouletteGUI().handleClose(player, e.getInventory());
+            plugin.getRouletteGUI().handleClose(e.getInventory());
         }
     }
 
