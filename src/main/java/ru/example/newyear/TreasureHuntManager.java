@@ -341,6 +341,11 @@ public class TreasureHuntManager {
         return true;
     }
 
+    public void cancelOpening(Player player, String message) {
+        if (openingPlayer == null || player == null || !openingPlayer.equals(player.getUniqueId())) return;
+        cancelOpening(message);
+    }
+
     public void cancelOpening(String message) {
         if (openingTask != null) {
             openingTask.cancel();
