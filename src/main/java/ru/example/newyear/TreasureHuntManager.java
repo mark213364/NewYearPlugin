@@ -118,9 +118,9 @@ public class TreasureHuntManager {
                 .toList();
         if (worlds.isEmpty()) return null;
 
-        int minRadius = Math.max(0, plugin.getConfigManager().getSettings()
-                .getInt("treasure-hunt.min-radius", 150));
-        int maxRadius = Math.min(5000, Math.max(minRadius + 1, plugin.getConfigManager().getSettings()
+        int minRadius = Math.max(0, Math.min(4999, plugin.getConfigManager().getSettings()
+                .getInt("treasure-hunt.min-radius", 150)));
+        int maxRadius = Math.max(minRadius + 1, Math.min(5000, plugin.getConfigManager().getSettings()
                 .getInt("treasure-hunt.max-radius", 1200)));
 
         for (int attempt = 0; attempt < 80; attempt++) {
