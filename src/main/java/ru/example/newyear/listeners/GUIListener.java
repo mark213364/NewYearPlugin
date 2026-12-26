@@ -99,8 +99,8 @@ public class GUIListener implements Listener {
     }
 
     @EventHandler
-    public void onPlayerKill(EntityDeathEvent event) {
-        if (event.getEntity() instanceof Player && event.getEntity().getKiller() != null) {
+    public void onMobKill(EntityDeathEvent event) {
+        if (event.getEntity().getKiller() != null && !plugin.getGrinchManager().isBoss(event.getEntity())) {
             plugin.getProgressManager().addStat(event.getEntity().getKiller(), "kills", 1);
         }
     }
