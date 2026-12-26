@@ -58,6 +58,17 @@ public class SantaBagManager {
     }
 
     public void ensureSingle(Player p) {
+        // Удаляем мешки, оставшиеся в эндер-сундуке от старых версий плагина.
+        ItemStack[] enderContents = p.getEnderChest().getContents();
+        boolean enderChanged = false;
+        for (int i = 0; i < enderContents.length; i++) {
+            if (isBag(enderContents[i])) {
+                enderContents[i] = null;
+                enderChanged = true;
+            }
+        }
+        if (enderChanged) p.getEnderChest().setContents(enderContents);
+
         boolean found = false;
         for (int i = 0; i < p.getInventory().getSize(); i++) {
             ItemStack item = p.getInventory().getItem(i);
