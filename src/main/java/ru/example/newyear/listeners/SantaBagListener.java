@@ -106,12 +106,11 @@ public class SantaBagListener implements Listener {
         boolean cursorBundle = e.getCursor() != null
                 && (e.getCursor().getType() == org.bukkit.Material.BUNDLE
                 || e.getCursor().getType().name().equals("RED_BUNDLE"));
-        if (top.getType() == InventoryType.PLAYER) {
-            if (bagOnCursor && clickedBundle || bagInClickedSlot && cursorBundle) {
-                e.setCancelled(true);
-            }
+        if (bagOnCursor && clickedBundle || bagInClickedSlot && cursorBundle) {
+            e.setCancelled(true);
             return;
         }
+        if (top.getType() == InventoryType.PLAYER) return;
         boolean bagInHotbar = e.getClick() == ClickType.NUMBER_KEY
                 && e.getHotbarButton() >= 0
                 && plugin.getSantaBagManager().isBag(
