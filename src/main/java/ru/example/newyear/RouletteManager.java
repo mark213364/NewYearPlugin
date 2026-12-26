@@ -24,8 +24,9 @@ public class RouletteManager {
         FileConfiguration settings = plugin.getConfigManager().getSettings();
         ConfigurationSection section = settings.getConfigurationSection("roulette.rewards");
 
-        if (section == null) {
-            plugin.getLogger().warning("RouletteManager: секция roulette.rewards не найдена!");
+        if (section == null || section.getKeys(false).isEmpty()) {
+            plugin.getLogger().warning("RouletteManager: секция roulette.rewards пуста — загружаю стандартный набор наград.");
+            addDefaultRewards();
             return;
         }
 
@@ -50,6 +51,14 @@ public class RouletteManager {
         for (Reward r : rewards) {
             plugin.getLogger().info("  - " + r.id + " (" + r.material + " x" + r.amount + ", weight=" + r.weight + ")");
         }
+    }
+
+    private void addDefaultRewards() {
+        rewards.add(new Reward(plugin, "diamond", Material.DIAMOND, 8, 30));
+        rewards.add(new Reward(plugin, "iron", Material.IRON_INGOT, 16, 25));
+        rewards.add(new Reward(plugin, "gold", Material.GOLD_INGOT, 16, 20));
+        rewards.add(new Reward(plugin, "netherite", Material.NETHERITE_INGOT, 1, 5));
+        rewards.add(new Reward(plugin, "present", Material.PLAYER_HEAD, 3, 20));
     }
 
     public List<Reward> getRewards() {
