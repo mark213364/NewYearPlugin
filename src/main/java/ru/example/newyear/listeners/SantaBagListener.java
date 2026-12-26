@@ -29,8 +29,8 @@ public class SantaBagListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (!plugin.getPlayerDataManager().hasReceivedBag(p)) {
-            plugin.getSantaBagManager().give(p);
+        if (!plugin.getPlayerDataManager().hasReceivedBag(p)
+                && plugin.getSantaBagManager().give(p)) {
             plugin.getPlayerDataManager().markReceivedBag(p);
         }
         plugin.getSantaBagManager().ensureSingle(p);
