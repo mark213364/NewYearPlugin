@@ -36,6 +36,7 @@ public class ArtifactManager {
         this.plugin = plugin;
         this.artifactKey = new NamespacedKey(plugin, "winter_artifact");
         registerDefaults();
+        loadOverrides();
         startEffects();
     }
 
