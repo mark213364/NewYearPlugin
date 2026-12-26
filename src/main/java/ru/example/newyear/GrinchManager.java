@@ -175,7 +175,7 @@ public class GrinchManager implements Listener {
         return null;
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDeath(EntityDeathEvent event) {
         if (!isBoss(event.getEntity())) return;
         event.getDrops().clear();
