@@ -154,7 +154,7 @@ public class RouletteGUI {
         }.runTaskTimer(plugin, 0L, delay);
     }
 
-    public void handleClose(Player player, Inventory inventory) {
+    public void handleClose(Inventory inventory) {
         refundInterruptedSpin(inventory, activeSpins.get(inventory));
     }
 
@@ -182,7 +182,6 @@ public class RouletteGUI {
         private final int refundAmount;
         private boolean completed;
         private BukkitTask task;
-        private int taskId;
 
         private SpinSession(Player player, int refundAmount) {
             this.player = player;
