@@ -56,6 +56,8 @@ public class SantaBagListener implements Listener {
         if (!(e.getWhoClicked() instanceof Player player)) return;
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (!player.isOnline() || plugin.getSantaBagManager().countBags(player) > 0
+                    || plugin.getSantaBagManager().isBag(player.getItemOnCursor())
+                    || plugin.getSantaBagManager().isBag(player.getInventory().getItemInOffHand())
                     || player.getInventory().firstEmpty() < 0) return;
             if (plugin.getSantaBagManager().give(player)) {
                 plugin.getPlayerDataManager().markReceivedBag(player);
