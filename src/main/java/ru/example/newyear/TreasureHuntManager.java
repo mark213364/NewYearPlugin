@@ -1,6 +1,9 @@
 package ru.example.newyear;
 
 import org.bukkit.Bukkit;
+import org.bukkit.BossBar;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -34,6 +37,7 @@ public class TreasureHuntManager {
     private BukkitTask expiryTask;
     private BukkitTask particleTask;
     private BukkitTask openingTask;
+    private BossBar openingBossBar;
     private java.util.UUID openingPlayer;
     private long openingEndsAt;
     private boolean openingCompleted;
@@ -323,29 +327,34 @@ public class TreasureHuntManager {
         }
 
         openingPlayer = player.getUniqueId();
-        openingEndsAt = System.currentTimeMillis() + 120_000L;
+        openingEndsAt = System.currentTimeMillis() + 180_000L;
+        createOpeningBossBar();
         Bukkit.broadcastMessage("§b❄ §fИгрок §b" + player.getName()
-                + " §fначал открывать праздничный сундук! §7(2 минуты)");
-        player.sendMessage("§b❄ §fОткрытие началось! Через §e2 минуты §fсундук станет доступен всем.");
+                + " §fначал открывать праздничный сундук! §7(3 минуты)");
+        player.sendMessage("§b❄ §fОткрытие началось! Через §e3 минуты §fсундук станет доступен всем.");
         openingTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (activeChest == null) {
-                cancelOpening(null);
+            if (activeChest == null || !isTreasureChest(activeChest.getBlock())) {
+                removeChest(false);
                 return;
             }
-            long remaining = Math.max(0L, (openingEndsAt - System.currentTimeMillis() + 999L) / 1000L);
+            long remainingMillis = Math.max(0L, openingEndsAt - System.currentTimeMillis());
+            long remaining = (remainingMillis + 999L) / 1000L;
             Player opener = openingPlayer == null ? null : Bukkit.getPlayer(openingPlayer);
             if (opener != null && opener.isOnline()) {
                 opener.sendActionBar(Component.text("❄ Открытие сундука: " + remaining + " сек."));
             }
+            updateOpeningBossBar(remainingMillis);
             if (remaining <= 0L) {
                 if (openingTask != null) {
                     openingTask.cancel();
                     openingTask = null;
                 }
                 openingCompleted = true;
-                Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт! §fВсе игроки могут забрать добычу.");
-                if (opener != null && opener.isOnline()) openTreasureInventory(opener);
                 openingPlayer = null;
+                hideOpeningBossBar();
+                scheduleOpenedChestRemoval();
+                Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт! §fВсе игроки могут забрать добычу. §7Он исчезнет через 5 минут.");
+                if (opener != null && opener.isOnline()) openTreasureInventory(opener);
             }
         }, 0L, 20L);
         return true;
@@ -365,7 +374,48 @@ public class TreasureHuntManager {
         cancelOpening(message);
     }
 
+    private void createOpeningBossBar() {
+        hideOpeningBossBar();
+        openingBossBar = Bukkit.createBossBar("§b❄ Сундук откроется через 03:00", BarColor.BLUE, BarStyle.SOLID);
+        updateOpeningBossBar(180_000L);
+    }
+
+    private void updateOpeningBossBar(long remainingMillis) {
+        if (openingBossBar == null || activeChest == null) return;
+        long seconds = Math.max(0L, (remainingMillis + 999L) / 1000L);
+        openingBossBar.setTitle(String.format(Locale.ROOT,
+                "§b❄ Сундук откроется через §f%02d:%02d", seconds / 60L, seconds % 60L));
+        openingBossBar.setProgress(Math.max(0.0, Math.min(1.0, remainingMillis / 180_000.0)));
+        double radius = plugin.getConfigManager().getSettings().getDouble("treasure-hunt.bossbar-radius", 40.0);
+        double radiusSquared = Math.pow(Math.max(35.0, Math.min(50.0, radius)), 2.0);
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            boolean nearby = online.getWorld().equals(activeChest.getWorld())
+                    && online.getLocation().distanceSquared(activeChest.clone().add(0.5, 0.5, 0.5)) <= radiusSquared;
+            if (nearby) {
+                if (!openingBossBar.getPlayers().contains(online)) openingBossBar.addPlayer(online);
+            } else {
+                openingBossBar.removePlayer(online);
+            }
+        }
+    }
+
+    private void hideOpeningBossBar() {
+        if (openingBossBar != null) {
+            openingBossBar.removeAll();
+            openingBossBar = null;
+        }
+    }
+
+    private void scheduleOpenedChestRemoval() {
+        cancelExpiry();
+        long lifetime = Math.max(1L,
+                plugin.getConfigManager().getSettings().getLong("treasure-hunt.opened-lifetime-minutes", 5L));
+        expiryTask = Bukkit.getScheduler().runTaskLater(plugin, () -> removeChest(true),
+                lifetime * 60L * 20L);
+    }
+
     public void cancelOpening(String message) {
+        hideOpeningBossBar();
         if (openingTask != null) {
             openingTask.cancel();
             openingTask = null;
@@ -403,7 +453,7 @@ public class TreasureHuntManager {
                 cancelParticleTask();
                 return;
             }
-            if (block.getState() instanceof Chest chest && chest.getBlockInventory().isEmpty()) {
+            if (block.getState() instanceof Chest chest && chest.getBlockInventory().isEmpty() && !openingCompleted) {
                 removeChest(false);
                 Bukkit.broadcastMessage("§b❄ §fПраздничный сундук полностью разобран! До следующей охоты — 30 минут.");
             }
@@ -419,6 +469,7 @@ public class TreasureHuntManager {
         }
         cancelExpiry();
         cancelParticleTask();
+        hideOpeningBossBar();
         if (expired) Bukkit.broadcastMessage("§b❄ §7Время поиска праздничного сундука истекло.");
     }
 
