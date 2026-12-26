@@ -96,6 +96,7 @@ public class GUIListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         plugin.getProgressManager().applyTitle(event.getPlayer());
+        plugin.getProgressManager().claimPending(event.getPlayer());
     }
 
     @EventHandler
