@@ -64,9 +64,9 @@ public class GUIListener implements Listener {
         }
         if (plugin.getGoldenRouletteGUI().isInventory(top)) {
             e.setCancelled(true);
-            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top
-                    && e.getRawSlot() == 13) {
-                plugin.getGoldenRouletteGUI().click(player);
+            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
+                if (e.getRawSlot() == 13) plugin.getGoldenRouletteGUI().click(player);
+                else if (e.getRawSlot() == 22) plugin.getHubGUI().openMain(player);
             }
             return;
         }
