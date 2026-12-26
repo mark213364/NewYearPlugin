@@ -2,11 +2,16 @@ package ru.example.newyear.listeners;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.block.Action;
 import org.bukkit.inventory.Inventory;
 import ru.example.newyear.NewYearPlugin;
 
@@ -21,6 +26,8 @@ public class GUIListener implements Listener {
     public void onDrag(InventoryDragEvent e) {
         Inventory top = e.getView().getTopInventory();
         if (plugin.getArtifactGUI().isInventory(top)
+                || plugin.getHubGUI().isInventory(top)
+                || plugin.getGoldenRouletteGUI().isInventory(top)
                 || plugin.getExchangeGUI().isExchangeInventory(top)
                 || plugin.getRouletteGUI().isRouletteInventory(top)) {
             e.setCancelled(true);
@@ -31,6 +38,10 @@ public class GUIListener implements Listener {
     public void onClose(InventoryCloseEvent e) {
         if (e.getPlayer() instanceof Player player) {
             plugin.getRouletteGUI().handleClose(e.getInventory());
+            plugin.getHubGUI().stopAnimation(player);
+            if (plugin.getGoldenRouletteGUI().isInventory(e.getInventory())) {
+                plugin.getGoldenRouletteGUI().stop(player);
+            }
         }
     }
 
@@ -41,6 +52,21 @@ public class GUIListener implements Listener {
             e.setCancelled(true);
             if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
                 plugin.getArtifactGUI().handleClick(player, top, e.getRawSlot());
+            }
+            return;
+        }
+        if (plugin.getHubGUI().isInventory(top)) {
+            e.setCancelled(true);
+            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
+                plugin.getHubGUI().handleClick(player, top, e.getRawSlot());
+            }
+            return;
+        }
+        if (plugin.getGoldenRouletteGUI().isInventory(top)) {
+            e.setCancelled(true);
+            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top
+                    && e.getRawSlot() == 13) {
+                plugin.getGoldenRouletteGUI().click(player);
             }
             return;
         }
@@ -55,6 +81,27 @@ public class GUIListener implements Listener {
         }
         if (plugin.getRouletteGUI().isRouletteInventory(top)) {
             e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGoldenGiftUse(PlayerInteractEvent event) {
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+                || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
+        if (!plugin.getGoldenGiftManager().isGift(event.getItem())) return;
+        event.setCancelled(true);
+        plugin.getGoldenRouletteGUI().open(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        plugin.getProgressManager().applyTitle(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onPlayerKill(EntityDeathEvent event) {
+        if (event.getEntity() instanceof Player && event.getEntity().getKiller() != null) {
+            plugin.getProgressManager().addStat(event.getEntity().getKiller(), "kills", 1);
         }
     }
 }
