@@ -5,6 +5,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -91,6 +94,34 @@ public class GUIListener implements Listener {
         if (!plugin.getGoldenGiftManager().isGift(event.getItem())) return;
         event.setCancelled(true);
         plugin.getGoldenRouletteGUI().open(event.getPlayer());
+    }
+
+
+    private boolean containsGoldenGift(org.bukkit.inventory.ItemStack[] matrix) {
+        for (org.bukkit.inventory.ItemStack item : matrix) {
+            if (plugin.getGoldenGiftManager().isGift(item)) return true;
+        }
+        return false;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPrepareGoldenGiftCraft(PrepareItemCraftEvent event) {
+        if (containsGoldenGift(event.getInventory().getMatrix())) {
+            event.getInventory().setResult(null);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGoldenGiftCraft(CraftItemEvent event) {
+        if (containsGoldenGift(event.getInventory().getMatrix())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGoldenGiftPlace(BlockPlaceEvent event) {
+        if (plugin.getGoldenGiftManager().isGift(event.getItemInHand())) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cЗолотой подарок нельзя поставить как обычный блок.");
+        }
     }
 
     @EventHandler
