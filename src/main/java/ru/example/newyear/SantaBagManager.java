@@ -51,10 +51,13 @@ public class SantaBagManager {
         return item;
     }
 
-    public void give(Player p) {
-        if (countBags(p) > 0) return;
-        p.getInventory().addItem(createBag()).values()
-                .forEach(leftover -> p.getWorld().dropItemNaturally(p.getLocation(), leftover));
+    public boolean give(Player p) {
+        if (countBags(p) > 0) return true;
+        if (!p.getInventory().addItem(createBag()).isEmpty()) {
+            p.sendMessage("§eОсвободите место в инвентаре, чтобы получить мешок Санты.");
+            return false;
+        }
+        return true;
     }
 
     public void ensureSingle(Player p) {
