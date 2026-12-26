@@ -197,9 +197,16 @@ public class GrinchManager implements Listener {
             String playerName = names.getOrDefault(uuid, plugin.getProgressManager().getName(uuid));
             Player player = Bukkit.getPlayer(uuid);
             double share = total <= 0 ? 0 : entry.getValue() / total;
-            int emeralds = Math.max(2, Math.min(32, (int) Math.ceil(8 + share * 40)));
-            int bottles = Math.max(2, Math.min(16, 2 + (int)(share * 14)));
-            int diamonds = rank == 1 ? 3 : 0;
+            var rewards = plugin.getConfigManager().getSettings();
+            String rewardPath = "grinch.rewards.";
+            int emeralds = Math.max(rewards.getInt(rewardPath + "emerald-min", 2),
+                    Math.min(rewards.getInt(rewardPath + "emerald-max", 32),
+                            (int) Math.ceil(rewards.getDouble(rewardPath + "emerald-base", 8)
+                                    + share * rewards.getDouble(rewardPath + "emerald-percentage", 40))));
+            int bottles = Math.max(1, Math.min(rewards.getInt(rewardPath + "experience-max", 16),
+                    rewards.getInt(rewardPath + "experience-base", 2)
+                            + (int) (share * rewards.getDouble(rewardPath + "experience-percentage", 14))));
+            int diamonds = rank == 1 ? Math.max(0, rewards.getInt(rewardPath + "first-place-diamonds", 3)) : 0;
             boolean goldenGift = uuid.equals(goldenWinner);
             plugin.getProgressManager().addStat(uuid, playerName, "grinch_kills", 1);
             if (player != null && player.isOnline()) {
