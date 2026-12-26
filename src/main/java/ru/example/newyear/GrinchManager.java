@@ -246,6 +246,28 @@ public class GrinchManager implements Listener {
         stopBoss();
     }
 
+    private Location findRandomSpawnLocation(World world) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int attempt = 0; attempt < 120; attempt++) {
+            double angle = random.nextDouble(0, Math.PI * 2);
+            double radius = Math.sqrt(random.nextDouble()) * 5000.0;
+            int x = (int) Math.round(Math.cos(angle) * radius);
+            int z = (int) Math.round(Math.sin(angle) * radius);
+            if (!world.getWorldBorder().isInside(new Location(world, x, 64, z))) continue;
+            org.bukkit.block.Block ground = world.getHighestBlockAt(x, z);
+            Location candidate = ground.getLocation().add(0.5, 1, 0.5);
+            if (!ground.getType().isSolid() || ground.isLiquid()
+                    || !candidate.getBlock().isPassable()
+                    || !candidate.clone().add(0, 1, 0).getBlock().isPassable()) continue;
+            return candidate;
+        }
+        Location spawn = world.getSpawnLocation().clone();
+        if (spawn.getX() * spawn.getX() + spawn.getZ() * spawn.getZ() <= 25_000_000.0
+                && spawn.getBlock().isPassable()
+                && spawn.clone().add(0, 1, 0).getBlock().isPassable()) return spawn;
+        return null;
+    }
+
     public void spawnAtConfiguredLocation() {
         String worldName = plugin.getConfigManager().getSettings().getString("grinch.world", "");
         World world = Bukkit.getWorld(worldName);
@@ -253,10 +275,12 @@ public class GrinchManager implements Listener {
             Bukkit.broadcastMessage("§cМир Гринча не настроен. Администратор может задать точку командой /ny grinch spawn.");
             return;
         }
-        Location location = new Location(world,
-                plugin.getConfigManager().getSettings().getDouble("grinch.x"),
-                plugin.getConfigManager().getSettings().getDouble("grinch.y"),
-                plugin.getConfigManager().getSettings().getDouble("grinch.z"));
+        Location location = findRandomSpawnLocation(world);
+        if (location == null) {
+            plugin.getLogger().warning("Не удалось найти безопасную точку для Гринча в радиусе 5000 блоков от 0,0.");
+            Bukkit.broadcastMessage("§cНе удалось найти безопасное место для появления Гринча.");
+            return;
+        }
         spawn(location);
     }
 }
