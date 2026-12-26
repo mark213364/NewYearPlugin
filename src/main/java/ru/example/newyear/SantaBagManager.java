@@ -41,7 +41,7 @@ public class SantaBagManager {
             LegacyComponentSerializer ser = LegacyComponentSerializer.legacySection();
             Component name = ser.deserialize("§f§kabcde§r§r §cМешок Санты §r§f§kabcde§r§r")
                     .decoration(TextDecoration.ITALIC, false);
-            Component lore = ser.deserialize("§7ПКМ — открыть обмен подарков")
+            Component lore = ser.deserialize("§7ПКМ — открыть новогодний хаб")
                     .decoration(TextDecoration.ITALIC, false);
 
             meta.displayName(name);
