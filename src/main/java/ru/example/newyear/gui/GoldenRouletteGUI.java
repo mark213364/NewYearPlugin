@@ -17,14 +17,11 @@ public class GoldenRouletteGUI {
     private final Set<Inventory> inventories = Collections.newSetFromMap(new WeakHashMap<>());
     private final Map<UUID, BukkitTask> spins = new HashMap<>();
     private final Map<UUID, Inventory> spinInventories = new HashMap<>();
-    private final Material[] rewards = {Material.NETHERITE_INGOT, Material.DIAMOND_BLOCK,
-            Material.ENCHANTED_GOLDEN_APPLE, Material.TRIDENT, Material.NETHER_STAR,
-            Material.TOTEM_OF_UNDYING, Material.DIAMOND, Material.EMERALD_BLOCK};
 
     public GoldenRouletteGUI(NewYearPlugin plugin) { this.plugin = plugin; }
 
     public void open(Player player) {
-        Inventory inv = Bukkit.createInventory(null, 27, "§6✦ Золотая рулетка ✦");
+        Inventory inv = Bukkit.createInventory(null, 27, org.bukkit.ChatColor.translateAlternateColorCodes('&', plugin.getConfigManager().getSettings().getString("golden-roulette.title", "&6✦ Золотая рулетка ✦")));
         inventories.add(inv);
         ItemStack info = new ItemStack(Material.GOLD_BLOCK);
         ItemMeta meta = info.getItemMeta();
@@ -56,7 +53,7 @@ public class GoldenRouletteGUI {
         }
         final Inventory rollingInventory = inv;
         final int[] step = {0};
-        final Material[] selected = {rewards[0]};
+        final Material[] selected = {rollReward()};
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             step[0]++;
             selected[0] = rollReward();
@@ -65,7 +62,7 @@ public class GoldenRouletteGUI {
             meta.setDisplayName("§e" + selected[0].name());
             icon.setItemMeta(meta);
             rollingInventory.setItem(13, icon);
-            if (step[0] >= 22) {
+            if (step[0] >= Math.max(1, plugin.getConfigManager().getSettings().getInt("golden-roulette.spin-steps", 22))) {
                 BukkitTask current = spins.remove(player.getUniqueId());
                 spinInventories.remove(player.getUniqueId());
                 if (current != null) current.cancel();
@@ -73,25 +70,44 @@ public class GoldenRouletteGUI {
                 player.sendTitle("§6ЗОЛОТАЯ РУЛЕТКА", "§eВаша награда: " + selected[0].name(), 5, 50, 15);
                 player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
             }
-        }, 0L, 3L);
+        }, 0L, Math.max(1L, plugin.getConfigManager().getSettings().getLong("golden-roulette.spin-delay-ticks", 3L)));
         spins.put(player.getUniqueId(), task);
         spinInventories.put(player.getUniqueId(), rollingInventory);
     }
 
     private Material rollReward() {
-        int roll = ThreadLocalRandom.current().nextInt(100);
-        if (roll < 5) return Material.NETHER_STAR;
-        if (roll < 13) return Material.TRIDENT;
-        if (roll < 25) return Material.NETHERITE_INGOT;
-        if (roll < 38) return Material.ENCHANTED_GOLDEN_APPLE;
-        if (roll < 53) return Material.DIAMOND_BLOCK;
-        if (roll < 68) return Material.TOTEM_OF_UNDYING;
-        if (roll < 83) return Material.EMERALD_BLOCK;
+        var settings = plugin.getConfigManager().getSettings();
+        var section = settings.getConfigurationSection("golden-roulette.rewards");
+        if (section == null) return Material.DIAMOND;
+        int total = 0;
+        for (String key : section.getKeys(false)) total += Math.max(0, section.getInt(key + ".weight", 0));
+        if (total <= 0) return Material.DIAMOND;
+        int roll = ThreadLocalRandom.current().nextInt(total);
+        for (String key : section.getKeys(false)) {
+            roll -= Math.max(0, section.getInt(key + ".weight", 0));
+            if (roll < 0) {
+                Material material = Material.matchMaterial(settings.getString("golden-roulette.rewards." + key + ".material", ""));
+                return material == null ? Material.DIAMOND : material;
+            }
+        }
         return Material.DIAMOND;
     }
 
+    private int getRewardAmount(Material material) {
+        var settings = plugin.getConfigManager().getSettings();
+        var section = settings.getConfigurationSection("golden-roulette.rewards");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                if (Material.matchMaterial(settings.getString("golden-roulette.rewards." + key + ".material", "")) == material) {
+                    return Math.max(1, settings.getInt("golden-roulette.rewards." + key + ".amount", 1));
+                }
+            }
+        }
+        return 1;
+    }
+
     private void giveReward(Player player, Material reward) {
-        int amount = reward == Material.DIAMOND ? 16 : reward == Material.NETHERITE_INGOT ? 2 : 1;
+        int amount = getRewardAmount(reward);
         ItemStack item = new ItemStack(reward, amount);
         Map<Integer, ItemStack> left = player.getInventory().addItem(item);
         left.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
