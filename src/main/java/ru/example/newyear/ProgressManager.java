@@ -32,6 +32,7 @@ public class ProgressManager {
         achievements.put("treasure_1", "§bИскатель сокровищ");
         achievements.put("treasure_10", "§3Повелитель тайников");
         achievements.put("snow_1", "§fСнежный боец");
+        achievements.put("snow_100", "§bМастер снежной битвы");
         achievements.put("grinch_1", "§aСпаситель праздника");
         achievements.put("grinch_5", "§2Кошмар Гринча");
         thresholds.put("kills", 0);
@@ -73,6 +74,8 @@ public class ProgressManager {
             if (value >= 10) unlock(player, "treasure_10", 10);
         } else if (stat.equals("snow_joins") && value >= 1) {
             unlock(player, "snow_1", 2);
+        } else if (stat.equals("snow_hits") && value >= 100) {
+            unlock(player, "snow_100", 8);
         } else if (stat.equals("grinch_kills")) {
             if (value >= 1) unlock(player, "grinch_1", 10);
             if (value >= 5) unlock(player, "grinch_5", 25);
@@ -92,6 +95,7 @@ public class ProgressManager {
             if (value >= 10) data.set(base + "treasure_10", true);
         }
         if (stat.equals("snow_joins") && value >= 1) data.set(base + "snow_1", true);
+        if (stat.equals("snow_hits") && value >= 100) data.set(base + "snow_100", true);
         if (stat.equals("grinch_kills")) {
             if (value >= 1) data.set(base + "grinch_1", true);
             if (value >= 5) data.set(base + "grinch_5", true);
