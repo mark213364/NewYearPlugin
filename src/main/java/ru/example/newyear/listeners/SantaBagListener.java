@@ -57,7 +57,7 @@ public class SantaBagListener implements Listener {
     public void onDrop(PlayerDropItemEvent e) {
         if (plugin.getSantaBagManager().isBag(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage("§cЗагадочный мешок нельзя выбрасывать.");
+            e.getPlayer().sendMessage("§cМешок Санты нельзя выбрасывать.");
         }
     }
 
