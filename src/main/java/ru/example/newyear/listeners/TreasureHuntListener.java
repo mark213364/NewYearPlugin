@@ -1,0 +1,80 @@
+package ru.example.newyear.listeners;
+
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.block.Action;
+import ru.example.newyear.NewYearPlugin;
+
+public class TreasureHuntListener implements Listener {
+    private final NewYearPlugin plugin;
+
+    public TreasureHuntListener(NewYearPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTreasureBreak(BlockBreakEvent event) {
+        if (plugin.getTreasureHuntManager().isTreasureChest(event.getBlock())) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cЭтот праздничный сундук нельзя сломать!");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTreasureInteract(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
+        if (plugin.getTreasureHuntManager().isTreasureChest(event.getClickedBlock())) {
+            event.setCancelled(false);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTreasureClick(InventoryClickEvent event) {
+        if (plugin.getTreasureHuntManager().isTreasureInventory(event.getView().getTopInventory())) {
+            plugin.getTreasureHuntManager().checkEmptyNextTick();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTreasureDrag(InventoryDragEvent event) {
+        if (plugin.getTreasureHuntManager().isTreasureInventory(event.getView().getTopInventory())) {
+            plugin.getTreasureHuntManager().checkEmptyNextTick();
+        }
+    }
+
+    @EventHandler
+    public void onHopperMove(InventoryMoveItemEvent event) {
+        if (plugin.getTreasureHuntManager().isTreasureInventory(event.getSource())
+                || plugin.getTreasureHuntManager().isTreasureInventory(event.getDestination())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onHopperPickup(InventoryPickupItemEvent event) {
+        if (plugin.getTreasureHuntManager().isTreasureInventory(event.getInventory())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onExplosion(EntityExplodeEvent event) {
+        event.blockList().removeIf(plugin.getTreasureHuntManager()::isTreasureChest);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSpawnerPlace(BlockPlaceEvent event) {
+        plugin.getTreasureHuntManager().placeSpawner(event.getBlockPlaced(), event.getItemInHand());
+    }
+}
