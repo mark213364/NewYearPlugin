@@ -12,6 +12,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -77,8 +79,8 @@ public class GrinchManager implements Listener {
         boss.getAttribute(Attribute.SCALE).setBaseValue(Math.max(0.5, plugin.getConfigManager().getSettings().getDouble("grinch.scale", 2.0)));
         boss.setHealth(maxHealth);
         boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
-        boss.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_AXE));
-        boss.getEquipment().setItemInMainHandDropChance(0f);
+        equip(boss);
+
         bossId = boss.getUniqueId();
         bar = Bukkit.createBossBar("§2§lГРИНЧ §a" + (int) maxHealth + " / " + (int) maxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
@@ -97,6 +99,79 @@ public class GrinchManager implements Listener {
         attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, attackInterval, attackInterval);
     }
 
+    private void equip(Zombie boss) {
+        ItemStack helmet = new ItemStack(Material.CARVED_PUMPKIN);
+        ItemStack chest = leather(Material.LEATHER_CHESTPLATE, Color.GREEN);
+        ItemStack legs = leather(Material.LEATHER_LEGGINGS, Color.GREEN);
+        ItemStack boots = leather(Material.LEATHER_BOOTS, Color.GREEN);
+        boss.getEquipment().setHelmet(helmet);
+        boss.getEquipment().setChestplate(chest);
+        boss.getEquipment().setLeggings(legs);
+        boss.getEquipment().setBoots(boots);
+        ItemStack weapon = new ItemStack(Material.NETHERITE_AXE);
+        weapon.addUnsafeEnchantment(Enchantment.SHARPNESS, 5);
+        weapon.addUnsafeEnchantment(Enchantment.KNOCKBACK, 2);
+        weapon.addUnsafeEnchantment(Enchantment.FIRE_ASPECT, 2);
+        boss.getEquipment().setItemInMainHand(weapon);
+        boss.getEquipment().setHelmetDropChance(0f);
+        boss.getEquipment().setChestplateDropChance(0f);
+        boss.getEquipment().setLeggingsDropChance(0f);
+        boss.getEquipment().setBootsDropChance(0f);
+        boss.getEquipment().setItemInMainHandDropChance(0f);
+    }
+
+    private ItemStack leather(Material material, Color color) {
+        ItemStack item = new ItemStack(material);
+        LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
+        meta.setColor(color);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private void summonMinions(Zombie boss, List<Player> targets) {
+        World world = boss.getWorld();
+        Player target = targets.get(ThreadLocalRandom.current().nextInt(targets.size()));
+        for (int i = 0; i < 2; i++) {
+            Location at = boss.getLocation().clone().add(
+                    ThreadLocalRandom.current().nextDouble(-2.5, 2.5), 0,
+                    ThreadLocalRandom.current().nextDouble(-2.5, 2.5));
+            Zombie guard = world.spawn(at, Zombie.class);
+            guard.setAdult();
+            guard.setCustomName("§aЛедяной страж Гринча");
+            guard.setCustomNameVisible(true);
+            guard.setCanPickupItems(false);
+            guard.getAttribute(Attribute.MAX_HEALTH).setBaseValue(32.0);
+            guard.setHealth(32.0);
+            guard.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(7.0);
+            guard.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.29);
+            guard.getEquipment().setHelmet(new ItemStack(Material.IRON_HELMET));
+            guard.getEquipment().setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
+            guard.getEquipment().setLeggings(new ItemStack(Material.IRON_LEGGINGS));
+            guard.getEquipment().setBoots(new ItemStack(Material.IRON_BOOTS));
+            guard.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
+            guard.getEquipment().setArmorDropChance(0f);
+            guard.getEquipment().setItemInMainHandDropChance(0f);
+            guard.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 45, 0));
+            guard.setTarget(target);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> { if (!guard.isDead()) guard.remove(); }, 20L * 45);
+        }
+        Skeleton archer = world.spawn(boss.getLocation().clone().add(1, 0, 1), Skeleton.class);
+        archer.setCustomName("§bСнежный лучник Гринча");
+        archer.setCustomNameVisible(true);
+        archer.setCanPickupItems(false);
+        archer.getAttribute(Attribute.MAX_HEALTH).setBaseValue(24.0);
+        archer.setHealth(24.0);
+        archer.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.25);
+        archer.getEquipment().setHelmet(new ItemStack(Material.CHAINMAIL_HELMET));
+        archer.getEquipment().setItemInMainHand(new ItemStack(Material.BOW));
+        archer.getEquipment().setArmorDropChance(0f);
+        archer.getEquipment().setItemInMainHandDropChance(0f);
+        archer.setTarget(target);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> { if (!archer.isDead()) archer.remove(); }, 20L * 45);
+        world.playSound(boss.getLocation(), Sound.ENTITY_ZOMBIE_VILLAGER_CURE, 1.5f, 0.7f);
+        world.spawnParticle(Particle.SNOWFLAKE, boss.getLocation().add(0, 1, 0), 60, 2, 1, 2, 0.08);
+    }
+
     private void tick() {
         Entity entity = bossId == null ? null : Bukkit.getEntity(bossId);
         if (!(entity instanceof Zombie boss) || boss.isDead()) {
@@ -108,7 +183,7 @@ public class GrinchManager implements Listener {
         double hp = Math.max(0, boss.getHealth());
         if (bar != null) {
             bar.setProgress(Math.max(0, Math.min(1, hp / max)));
-            bar.setTitle("§2§lГРИНЧ §a" + (int) hp + " / " + (int) max + " HP §8| §bX: " + boss.getLocation().getBlockX() + " Y: " + boss.getLocation().getBlockY() + " Z: " + boss.getLocation().getBlockZ());
+            bar.setTitle("§2§lГРИНЧ §a" + (int) hp + " / " + (int) max + " HP");
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p.getWorld().equals(boss.getWorld()) && p.getLocation().distanceSquared(boss.getLocation()) < 1600) {
                     if (!bar.getPlayers().contains(p)) bar.addPlayer(p);
@@ -118,30 +193,46 @@ public class GrinchManager implements Listener {
         List<Player> nearby = boss.getWorld().getPlayers().stream()
                 .filter(p -> p.getLocation().distanceSquared(boss.getLocation()) <= 20 * 20).toList();
         if (nearby.isEmpty()) return;
-        if (tick % 3 == 0) {
-            Player target = nearby.get(ThreadLocalRandom.current().nextInt(nearby.size()));
-            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
-            target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 50, 0));
-            target.sendMessage("§2Гринч окутал вас ледяным проклятием!");
+        int attack = tick % 5;
+        Player target = nearby.get(ThreadLocalRandom.current().nextInt(nearby.size()));
+        if (attack == 0) {
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 2));
+            target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 70, 0));
+            target.sendMessage("§b❄ Гринч наложил на вас ледяное проклятие!");
             boss.getWorld().strikeLightningEffect(target.getLocation());
-        } else if (tick % 3 == 1) {
-            for (int i = 0; i < 6; i++) {
+            target.getWorld().spawnParticle(Particle.SNOWFLAKE, target.getLocation().add(0, 1, 0), 45, 1, 1, 1, 0.04);
+        } else if (attack == 1) {
+            Location origin = boss.getEyeLocation();
+            Vector direction = target.getEyeLocation().toVector().subtract(origin.toVector()).normalize();
+            for (int i = -2; i <= 2; i++) {
                 Snowball snowball = boss.launchProjectile(Snowball.class);
-                snowball.setVelocity(new Vector(
-                        ThreadLocalRandom.current().nextDouble(-0.45, 0.45),
-                        0.35,
-                        ThreadLocalRandom.current().nextDouble(-0.45, 0.45)));
+                Vector spread = direction.clone().add(new Vector(i * 0.10, 0, i * 0.035)).normalize();
+                snowball.setVelocity(spread.multiply(1.35));
+            }
+            boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_SNOW_GOLEM_SHOOT, 2f, 0.6f);
+        } else if (attack == 2) {
+            summonMinions(boss, nearby);
+        } else if (attack == 3) {
+            Location center = boss.getLocation();
+            boss.getWorld().playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.65f);
+            boss.getWorld().spawnParticle(Particle.SNOWFLAKE, center, 100, 3, 0.5, 3, 0.08);
+            for (Player player : nearby) {
+                if (player.getLocation().distanceSquared(center) <= 64) {
+                    player.damage(6.0, boss);
+                    Vector knockback = player.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.4);
+                    knockback.setY(0.55);
+                    player.setVelocity(knockback);
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
+                }
             }
         } else {
-            for (int i = 0; i < 2; i++) {
-                Silverfish minion = boss.getWorld().spawn(boss.getLocation().add(
-                        ThreadLocalRandom.current().nextDouble(-2, 2), 0,
-                        ThreadLocalRandom.current().nextDouble(-2, 2)), Silverfish.class);
-                minion.setCustomName("§aПриспешник Гринча");
-                minion.setCustomNameVisible(true);
-                minion.setTarget(nearby.get(ThreadLocalRandom.current().nextInt(nearby.size())));
-                Bukkit.getScheduler().runTaskLater(plugin, minion::remove, 20L * 30);
+            for (int i = 0; i < 3; i++) {
+                Snowball snowball = boss.launchProjectile(Snowball.class);
+                Vector aim = target.getEyeLocation().toVector().subtract(boss.getEyeLocation().toVector()).normalize();
+                snowball.setVelocity(aim.rotateAroundY((i - 1) * 0.22).multiply(1.15));
             }
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 60, 1, false, false));
+            boss.getWorld().spawnParticle(Particle.SNOWFLAKE, boss.getLocation().add(0, 1, 0), 35, 1, 1, 1, 0.06);
         }
     }
 
