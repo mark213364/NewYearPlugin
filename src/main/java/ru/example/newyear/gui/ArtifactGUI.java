@@ -7,7 +7,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import ru.example.newyear.ArtifactManager;
-import ru.example.newyear.NewYearPlugin;\nimport ru.example.newyear.util.TextUtil;
+import ru.example.newyear.NewYearPlugin;
+import ru.example.newyear.util.TextUtil;
 
 import java.util.*;
 
