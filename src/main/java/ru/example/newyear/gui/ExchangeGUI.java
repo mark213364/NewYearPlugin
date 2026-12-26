@@ -93,6 +93,10 @@ public class ExchangeGUI {
             open(p);
         } else {
             String mode = getMode(p);
+            if (mode == null) {
+                p.sendMessage("§cСейчас отключены оба режима открытия рулетки.");
+                return;
+            }
             if (!isModeEnabled(mode)) {
                 p.sendMessage("§cЭтот режим сейчас отключён.");
                 return;
