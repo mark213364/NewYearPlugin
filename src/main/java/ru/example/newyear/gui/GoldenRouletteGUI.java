@@ -10,6 +10,7 @@ import org.bukkit.scheduler.BukkitTask;
 import ru.example.newyear.NewYearPlugin;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class GoldenRouletteGUI {
     private final NewYearPlugin plugin;
@@ -58,7 +59,7 @@ public class GoldenRouletteGUI {
         final Material[] selected = {rewards[0]};
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             step[0]++;
-            selected[0] = rewards[new Random().nextInt(rewards.length)];
+            selected[0] = rollReward();
             ItemStack icon = new ItemStack(selected[0]);
             ItemMeta meta = icon.getItemMeta();
             meta.setDisplayName("§e" + selected[0].name());
@@ -75,6 +76,18 @@ public class GoldenRouletteGUI {
         }, 0L, 3L);
         spins.put(player.getUniqueId(), task);
         spinInventories.put(player.getUniqueId(), rollingInventory);
+    }
+
+    private Material rollReward() {
+        int roll = ThreadLocalRandom.current().nextInt(100);
+        if (roll < 5) return Material.NETHER_STAR;
+        if (roll < 13) return Material.TRIDENT;
+        if (roll < 25) return Material.NETHERITE_INGOT;
+        if (roll < 38) return Material.ENCHANTED_GOLDEN_APPLE;
+        if (roll < 53) return Material.DIAMOND_BLOCK;
+        if (roll < 68) return Material.TOTEM_OF_UNDYING;
+        if (roll < 83) return Material.EMERALD_BLOCK;
+        return Material.DIAMOND;
     }
 
     private void giveReward(Player player, Material reward) {
