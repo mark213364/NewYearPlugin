@@ -551,6 +551,15 @@ grinch:
   scale: 2.0
   attack-interval-ticks: 40
   golden-gift-chance: 0.01
+  rewards:
+    emerald-base: 8
+    emerald-percentage: 40
+    emerald-min: 2
+    emerald-max: 32
+    experience-base: 2
+    experience-percentage: 14
+    experience-max: 16
+    first-place-diamonds: 3
 
 # Золотая рулетка. Вес награды определяет её относительную вероятность.
 golden-roulette:
@@ -604,15 +613,3 @@ progress:
     snow_100: 8
     grinch_1: 10
     grinch_5: 25
-
-# Награды участникам Гринч-босса.
-grinch:
-  rewards:
-    emerald-base: 8
-    emerald-percentage: 40
-    emerald-min: 2
-    emerald-max: 32
-    experience-base: 2
-    experience-percentage: 14
-    experience-max: 16
-    first-place-diamonds: 3
