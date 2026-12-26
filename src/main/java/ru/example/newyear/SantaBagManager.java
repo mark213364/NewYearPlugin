@@ -72,7 +72,10 @@ public class SantaBagManager {
         }
         if (enderChanged) p.getEnderChest().setContents(enderContents);
 
-        boolean found = false;
+        // Предмет на курсоре тоже считается принадлежащим игроку мешком.
+        // Если мешок уже на курсоре, убираем возможные дубликаты из инвентаря,
+        // но не выдаём новый и не трогаем предмет в руке курсора.
+        boolean found = isBag(p.getItemOnCursor());
         for (int i = 0; i < p.getInventory().getSize(); i++) {
             ItemStack item = p.getInventory().getItem(i);
             if (!isBag(item)) continue;
@@ -90,6 +93,9 @@ public class SantaBagManager {
         for (ItemStack item : p.getInventory().getContents()) {
             if (isBag(item)) count += item.getAmount();
         }
+        // Bukkit хранит курсор отдельно от PlayerInventory#getContents().
+        ItemStack cursor = p.getItemOnCursor();
+        if (isBag(cursor)) count += cursor.getAmount();
         return count;
     }
 }
