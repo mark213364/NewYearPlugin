@@ -74,6 +74,8 @@ public class GrinchManager implements Listener {
         boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(600.0);
         boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(12.0);
         boss.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.34);
+        // Attribute.SCALE enlarges both the rendered entity and its collision box.
+        boss.getAttribute(Attribute.SCALE).setBaseValue(2.0);
         boss.setHealth(600.0);
         boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
         equip(boss);
