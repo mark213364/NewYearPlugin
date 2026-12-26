@@ -61,6 +61,7 @@ public class NewYearPlugin extends JavaPlugin {
 
         snowFightManager.start();
         treasureHuntManager.start();
+        grinchManager.start();
 
         getLogger().info("NewYearPlugin enabled!");
     }
