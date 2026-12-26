@@ -9,6 +9,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -46,6 +47,13 @@ public class TreasureHuntListener implements Listener {
     @EventHandler
     public void onOpeningQuit(PlayerQuitEvent event) {
         plugin.getTreasureHuntManager().cancelOpening(event.getPlayer(), "§cОткрытие отменено: вы вышли с сервера.");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onOpeningDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof org.bukkit.entity.Player player) {
+            plugin.getTreasureHuntManager().cancelOpening(player, "§cОткрытие отменено: вам помешали!");
+        }
     }
 
     @EventHandler
