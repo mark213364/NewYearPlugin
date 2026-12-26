@@ -24,7 +24,8 @@ public class ArtifactGUI {
         Inventory inv = Bukkit.createInventory(null, 27, "§0✦ Коллекция артефактов");
         inv.setItem(11, button(Material.PLAYER_HEAD, "§b✧ Сферы", "§7Магические сферы для слота головы", "§eНажмите, чтобы посмотреть"));
         inv.setItem(15, button(Material.TOTEM_OF_UNDYING, "§6✧ Талисманы", "§7Обереги для второй руки", "§eНажмите, чтобы посмотреть"));
-        inv.setItem(22, button(Material.BARRIER, "§cНазад", "§7Вернуться в мешок Санты"));
+        inv.setItem(22, button(Material.BARRIER, "§cНазад", "§7Вернуться в новогодний хаб"));
+        inv.setItem(4, button(Material.BOOK, "§eТолько просмотр", "§7Предметы из этой коллекции нельзя забрать."));
         register(inv, new View(null, null));
         player.openInventory(inv);
     }
