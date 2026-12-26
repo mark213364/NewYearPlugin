@@ -84,22 +84,28 @@ public class ProgressManager {
     }
 
     private void checkOfflineAchievements(UUID uuid, String stat, int value) {
-        String base = "players." + uuid + ".achievements.";
         if (stat.equals("kills")) {
-            if (value >= 1) data.set(base + "first_blood", true);
-            if (value >= 10) data.set(base + "slayer_10", true);
-            if (value >= 50) data.set(base + "slayer_50", true);
+            if (value >= 1) unlockOffline(uuid, "first_blood", 2);
+            if (value >= 10) unlockOffline(uuid, "slayer_10", 5);
+            if (value >= 50) unlockOffline(uuid, "slayer_50", 12);
         }
         if (stat.equals("treasures")) {
-            if (value >= 1) data.set(base + "treasure_1", true);
-            if (value >= 10) data.set(base + "treasure_10", true);
+            if (value >= 1) unlockOffline(uuid, "treasure_1", 3);
+            if (value >= 10) unlockOffline(uuid, "treasure_10", 10);
         }
-        if (stat.equals("snow_joins") && value >= 1) data.set(base + "snow_1", true);
-        if (stat.equals("snow_hits") && value >= 100) data.set(base + "snow_100", true);
+        if (stat.equals("snow_joins") && value >= 1) unlockOffline(uuid, "snow_1", 2);
+        if (stat.equals("snow_hits") && value >= 100) unlockOffline(uuid, "snow_100", 8);
         if (stat.equals("grinch_kills")) {
-            if (value >= 1) data.set(base + "grinch_1", true);
-            if (value >= 5) data.set(base + "grinch_5", true);
+            if (value >= 1) unlockOffline(uuid, "grinch_1", 10);
+            if (value >= 5) unlockOffline(uuid, "grinch_5", 25);
         }
+    }
+
+    private void unlockOffline(UUID uuid, String id, int emeralds) {
+        String path = "players." + uuid + ".achievements." + id;
+        if (data.getBoolean(path)) return;
+        data.set(path, true);
+        addPendingReward(uuid, getName(uuid), emeralds, 0, 0, false);
     }
 
     private void unlock(Player player, String id, int emeralds) {
