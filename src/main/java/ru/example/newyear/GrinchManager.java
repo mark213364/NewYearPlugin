@@ -150,7 +150,10 @@ public class GrinchManager implements Listener {
             guard.getEquipment().setLeggings(new ItemStack(Material.IRON_LEGGINGS));
             guard.getEquipment().setBoots(new ItemStack(Material.IRON_BOOTS));
             guard.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
-            guard.getEquipment().setArmorDropChance(0f);
+            guard.getEquipment().setHelmetDropChance(0f);
+            guard.getEquipment().setChestplateDropChance(0f);
+            guard.getEquipment().setLeggingsDropChance(0f);
+            guard.getEquipment().setBootsDropChance(0f);
             guard.getEquipment().setItemInMainHandDropChance(0f);
             guard.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 45, 0));
             guard.setTarget(target);
@@ -166,7 +169,7 @@ public class GrinchManager implements Listener {
         archer.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.25);
         archer.getEquipment().setHelmet(new ItemStack(Material.CHAINMAIL_HELMET));
         archer.getEquipment().setItemInMainHand(new ItemStack(Material.BOW));
-        archer.getEquipment().setArmorDropChance(0f);
+        archer.getEquipment().setHelmetDropChance(0f);
         archer.getEquipment().setItemInMainHandDropChance(0f);
         archer.setTarget(target);
         minionIds.add(archer.getUniqueId());
