@@ -55,6 +55,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.reloadGuiManagers();
                 plugin.getSnowFightManager().start();
                 plugin.getTreasureHuntManager().start();
+                plugin.getGrinchManager().start();
                 sender.sendMessage("§a[NewYearPlugin] Конфиги перезагружены!");
             }
             case "hunt" -> {
