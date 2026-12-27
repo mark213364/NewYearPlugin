@@ -72,7 +72,7 @@ public class TreasureHuntManager {
         }
         long interval = Math.max(1L,
                 plugin.getConfigManager().getSettings().getLong("treasure-hunt.interval-minutes", 30L));
-        scheduleTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnEvent,
+        scheduleTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> spawnEvent(),
                 interval * 60L * 20L, interval * 60L * 20L);
         plugin.getLogger().info("Treasure Hunt scheduled every " + interval + " minutes.");
     }
