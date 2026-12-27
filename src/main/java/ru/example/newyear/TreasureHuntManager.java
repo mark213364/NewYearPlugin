@@ -258,6 +258,10 @@ public class TreasureHuntManager {
         if (type.equals("custom-potion")) {
             item = plugin.getPotionManager().createPotion(settings.getString(path + ".potion-id", ""));
             if (item == null) return null;
+        } else if (type.equals("special-item")) {
+            String specialId = settings.getString(path + ".item-id", "");
+            if (specialId.equals("mega_bulldozer")) item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
+            else return null;
         } else if (type.equals("gift")) {
             item = plugin.getGiftManager().createGift();
             item.setAmount(Math.min(amount, item.getMaxStackSize()));
