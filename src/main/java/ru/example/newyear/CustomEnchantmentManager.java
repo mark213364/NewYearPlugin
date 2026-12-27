@@ -52,7 +52,7 @@ public class CustomEnchantmentManager implements Listener {
     private void registerDefaults() {
         enchants.put("bulldozer", new Enchant("bulldozer", "Бульдозер", "Копает область 3×3 вокруг блока.", "I–II", "55E7FF",
                 Set.of(Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE, Material.GOLDEN_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE)));
-        enchants.put("magnet", new Enchant("magnet", "Магнит", "Притягивает добытые предметы к владельцу.", "I", "65D6A6", Set.of(Material.values())));
+        enchants.put("magnet", new Enchant("magnet", "Магнит", "Сразу помещает ценные ресурсы в инвентарь, остальные предметы притягивает к владельцу.", "I", "65D6A6", Set.of(Material.values())));
         enchants.put("autosmelt", new Enchant("autosmelt", "Автоплавка", "Автоматически переплавляет добытые руды.", "I", "FF9B55",
                 Set.of(Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE, Material.GOLDEN_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE)));
         enchants.put("lumberjack", new Enchant("lumberjack", "Дровосек", "Срубает соединённое дерево целиком.", "I", "B4E36D",
