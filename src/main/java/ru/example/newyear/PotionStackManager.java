@@ -17,7 +17,7 @@ public class PotionStackManager {
     public void start() {
         stop();
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!plugin.getConfigManager().getSettings().getBoolean("potion-stacking.enabled", true)) return;
+            if (!plugin.getPotionsConfig().getBoolean("enabled", true)) return;
             for (Player player : Bukkit.getOnlinePlayers()) normalize(player.getInventory());
         }, 1L, 40L);
     }
@@ -37,7 +37,7 @@ public class PotionStackManager {
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
             if (!isPotion(item)) continue;
-            setStackLimit(item, Math.max(1, Math.min(99, plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size", 64))));
+            setStackLimit(item, Math.max(1, Math.min(99, plugin.getPotionsConfig().getInt("max-stack-size", 64))));
         }
         for (int i = 0; i < contents.length; i++) {
             ItemStack target = contents[i];
