@@ -180,7 +180,7 @@ public class TreasureHuntManager {
                 : count == 3 ? new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH}
                 : new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
         int[][] offsets = {{0,-1},{1,0},{0,1},{-1,0}};
-        for (int attempt = 0; attempt < 100; attempt++) {
+        for (int attempt = 0; attempt < 20; attempt++) {
             Location center = findSpawnLocation();
             if (center == null) return List.of();
             List<Location> result = new ArrayList<>();
@@ -197,8 +197,12 @@ public class TreasureHuntManager {
                 Block ground = chestLoc.clone().add(0, -1, 0).getBlock();
                 Block target = chestLoc.getBlock();
                 Block above = chestLoc.clone().add(0, 1, 0).getBlock();
+                String groundName = ground.getType().name();
                 if (!ground.getType().isSolid() || ground.isLiquid() || !target.isEmpty() || !above.isEmpty()
-                        || !target.getWorld().getWorldBorder().isInside(chestLoc)) {
+                        || !target.getWorld().getWorldBorder().isInside(chestLoc)
+                        || groundName.contains("LEAVES") || groundName.contains("ICE")
+                        || groundName.contains("CACTUS") || groundName.contains("MAGMA")
+                        || groundName.contains("CAMPFIRE")) {
                     valid = false;
                     break;
                 }
