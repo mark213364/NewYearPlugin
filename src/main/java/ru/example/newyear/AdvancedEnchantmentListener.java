@@ -178,7 +178,7 @@ public final class AdvancedEnchantmentListener implements Listener {
                     Block next = block.getRelative(face);
                     if (!seen.contains(next) && next.getType() == type) queue.add(next);
                 }
-                block.breakNaturally(tool);
+                plugin.getCustomEnchantmentManager().breakWithCustomDrops(block, player, tool);
             }
         } finally { mining.remove(player.getUniqueId()); }
     }
