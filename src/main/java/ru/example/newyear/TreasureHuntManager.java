@@ -153,6 +153,10 @@ public class TreasureHuntManager {
             fillLoot(liveChest.getBlockInventory());
             liveChest.update(true, false);
         }
+        if (activeChests.isEmpty()) {
+            plugin.getLogger().severe("Treasure Hunt: no chest blocks survived placement; event spawn aborted.");
+            return;
+        }
         activeChest = activeChests.get(0).clone();
         openingCompleted = false;
         openingDurationMillis = openingDurationForRarity();
