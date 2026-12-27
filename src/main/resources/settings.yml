@@ -858,27 +858,179 @@ grinch:
       damage-multiplier: 1.8
       loot-rolls-min: 3
       loot-rolls-max: 5
+  # Награды за убийство: несколько небольших выпадений, состав зависит от редкости.
+  # Вес внутри пула влияет на шанс конкретного предмета.
   drops:
     common:
-      material: GOLD_INGOT
-      amount-min: 12
-      amount-max: 24
+      items:
+        redstone:
+          material: REDSTONE
+          weight: 30
+          amount-min: 8
+          amount-max: 16
+        slime_blocks:
+          material: SLIME_BLOCK
+          weight: 12
+          amount-min: 2
+          amount-max: 4
+        lapis:
+          material: LAPIS_LAZULI
+          weight: 20
+          amount-min: 8
+          amount-max: 16
+        quartz:
+          material: QUARTZ
+          weight: 20
+          amount-min: 8
+          amount-max: 16
+        iron:
+          material: IRON_INGOT
+          weight: 25
+          amount-min: 6
+          amount-max: 12
+        gold:
+          material: GOLD_INGOT
+          weight: 18
+          amount-min: 4
+          amount-max: 8
     uncommon:
-      material: GOLDEN_APPLE
-      amount-min: 2
-      amount-max: 4
+      items:
+        emeralds:
+          material: EMERALD
+          weight: 24
+          amount-min: 3
+          amount-max: 6
+        amethyst:
+          material: AMETHYST_SHARD
+          weight: 20
+          amount-min: 6
+          amount-max: 12
+        iron:
+          material: IRON_INGOT
+          weight: 15
+          amount-min: 8
+          amount-max: 14
+        gold:
+          material: GOLD_INGOT
+          weight: 18
+          amount-min: 6
+          amount-max: 10
+        ender_pearls:
+          material: ENDER_PEARL
+          weight: 12
+          amount-min: 2
+          amount-max: 3
+        chicken_eggs:
+          material: EGG
+          weight: 8
+          amount-min: 4
+          amount-max: 8
     rare:
-      material: DIAMOND
-      amount-min: 4
-      amount-max: 8
+      items:
+        diamonds:
+          material: DIAMOND
+          weight: 24
+          amount-min: 2
+          amount-max: 4
+        golden_apples:
+          material: GOLDEN_APPLE
+          weight: 20
+          amount-min: 1
+          amount-max: 2
+        emeralds:
+          material: EMERALD
+          weight: 18
+          amount-min: 4
+          amount-max: 7
+        echo_shards:
+          material: ECHO_SHARD
+          weight: 7
+          amount-min: 1
+          amount-max: 2
+        totems:
+          material: TOTEM_OF_UNDYING
+          weight: 4
+          amount-min: 1
+          amount-max: 1
+        armor_trim_coast:
+          material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 5
+          amount-min: 1
+          amount-max: 1
     epic:
-      material: NETHERITE_INGOT
-      amount-min: 2
-      amount-max: 4
+      items:
+        netherite_ingots:
+          material: NETHERITE_INGOT
+          weight: 18
+          amount-min: 1
+          amount-max: 2
+        enchanted_golden_apples:
+          material: ENCHANTED_GOLDEN_APPLE
+          weight: 12
+          amount-min: 1
+          amount-max: 1
+        totems:
+          material: TOTEM_OF_UNDYING
+          weight: 10
+          amount-min: 1
+          amount-max: 1
+        armor_trim_templates:
+          material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 10
+          amount-min: 1
+          amount-max: 1
+        armor_trim_dune:
+          material: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
+        diamonds:
+          material: DIAMOND
+          weight: 16
+          amount-min: 3
+          amount-max: 5
+        spawner:
+          material: SPAWNER
+          weight: 1
+          amount-min: 1
+          amount-max: 1
     legendary:
-      material: NETHER_STAR
-      amount-min: 1
-      amount-max: 1
+      items:
+        enchanted_golden_apples:
+          material: ENCHANTED_GOLDEN_APPLE
+          weight: 12
+          amount-min: 1
+          amount-max: 2
+        netherite_ingots:
+          material: NETHERITE_INGOT
+          weight: 18
+          amount-min: 2
+          amount-max: 3
+        armor_trim_tide:
+          material: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
+        armor_trim_ward:
+          material: WARD_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
+        armor_trim_silence:
+          material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+        netherite_blocks:
+          material: NETHERITE_BLOCK
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+        spawner:
+          material: SPAWNER
+          weight: 2
+          amount-min: 1
+          amount-max: 1
   rewards:
     # Небольшая гарантированная награда за участие + бонус за долю нанесённого урона.
     emerald-base: 1
