@@ -31,7 +31,7 @@ public class EnchantmentGUI {
             if (meta != null) {
                 meta.setDisplayName(TextUtil.gradient("✦ " + enchant.name(), 0x55E7FF, 0xA56BFF));
                 meta.setLore(List.of("§7" + enchant.description(), "§7Уровни: §f" + enchant.levels(),
-                        "§8", "§eНажмите, чтобы наложить на предмет в основной руке."));
+                        "§7Шанс со стола: §f" + Math.round(plugin.getEnchantmentsConfig().getDouble("enchants." + enchant.id() + ".chance", 0.10) * 100) + "%", "§8", "§eПолучается случайно при зачаровании на столе."));
                 icon.setItemMeta(meta);
             }
             inv.setItem(slots[index++], icon);
@@ -75,6 +75,7 @@ public class EnchantmentGUI {
         List<String> page = ids.get(inv);
         if (index < 0 || page == null || index >= page.size()) return;
         String id = page.get(index);
-        if (plugin.getCustomEnchantmentManager().apply(player, id)) open(player);
+        double chance = plugin.getEnchantmentsConfig().getDouble("enchants." + id + ".chance", 0.10);
+        player.sendMessage("§d✦ §f" + id + " §7может выпасть со стола с шансом §f" + Math.round(Math.max(0.0, Math.min(0.20, chance)) * 100) + "%§7. Зачаруйте подходящий предмет на столе.");
     }
 }
