@@ -34,6 +34,96 @@ enchants:
     chance: 0.18
     table-max-level: 1
     max-level: 1
+  vampirism:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 2
+  poison:
+    enabled: true
+    chance: 0.12
+    table-max-level: 1
+    max-level: 3
+  detection:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 3
+  oxidation:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 3
+  experienced:
+    enabled: true
+    chance: 0.14
+    table-max-level: 1
+    max-level: 3
+  stupor:
+    enabled: true
+    chance: 0.08
+    table-max-level: 1
+    max-level: 3
+  attraction:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 3
+  scout:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 3
+  sniper:
+    enabled: true
+    chance: 0.12
+    table-max-level: 1
+    max-level: 3
+  demolition:
+    enabled: true
+    chance: 0.08
+    table-max-level: 1
+    max-level: 3
+  jumper:
+    enabled: true
+    chance: 0.12
+    table-max-level: 1
+    max-level: 3
+  lavawalker:
+    enabled: true
+    chance: 0.08
+    table-max-level: 1
+    max-level: 2
+  web:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 3
+  unstable:
+    enabled: true
+    chance: 0.12
+    table-max-level: 1
+    max-level: 3
+  heavy:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 3
+  corkscrew:
+    enabled: true
+    chance: 0.08
+    table-max-level: 1
+    max-level: 3
+  power:
+    enabled: true
+    chance: 0.08
+    table-max-level: 1
+    max-level: 3
+  return:
+    enabled: true
+    chance: 0.10
+    table-max-level: 1
+    max-level: 3
 
 # Повышенные максимумы ванильных зачарований для объединения на наковальне.
 # Стол зачарований эти значения НЕ использует и остаётся ванильным.
