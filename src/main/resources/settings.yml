@@ -97,6 +97,51 @@ roulette:
       potion-id: hunter_focus
       amount: 1
       weight: 5
+    swift_wind_potion:
+      material: POTION
+      potion-id: swift_wind
+      amount: 1
+      weight: 4
+    miner_blessing_potion:
+      material: POTION
+      potion-id: miner_blessing
+      amount: 1
+      weight: 3
+    deep_breath_potion:
+      material: POTION
+      potion-id: deep_breath
+      amount: 1
+      weight: 3
+    healing_mist_potion:
+      material: SPLASH_POTION
+      potion-id: healing_mist
+      amount: 1
+      weight: 3
+    snow_runner_potion:
+      material: POTION
+      potion-id: snow_runner
+      amount: 1
+      weight: 4
+    guardian_ward_potion:
+      material: POTION
+      potion-id: guardian_ward
+      amount: 1
+      weight: 2
+    lucky_harvest_potion:
+      material: POTION
+      potion-id: lucky_harvest
+      amount: 1
+      weight: 3
+    ember_resolve_potion:
+      material: SPLASH_POTION
+      potion-id: ember_resolve
+      amount: 1
+      weight: 3
+    night_scout_potion:
+      material: POTION
+      potion-id: night_scout
+      amount: 1
+      weight: 3
 
   modes:
     single:
@@ -130,26 +175,31 @@ treasure-hunt:
       color: "§7"
       loot-rolls-min: 3
       loot-rolls-max: 4
+      opening-minutes: 2
     uncommon:
       name: "Необычная"
       color: "§a"
       loot-rolls-min: 4
       loot-rolls-max: 5
+      opening-minutes: 2
     rare:
       name: "Редкая"
       color: "§b"
       loot-rolls-min: 5
       loot-rolls-max: 6
+      opening-minutes: 3
     epic:
       name: "Эпическая"
       color: "§d"
       loot-rolls-min: 6
       loot-rolls-max: 7
+      opening-minutes: 4
     legendary:
       name: "Легендарная"
       color: "§6"
       loot-rolls-min: 7
       loot-rolls-max: 9
+      opening-minutes: 5
 
   # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
   loot:
@@ -377,6 +427,51 @@ treasure-hunt:
       type: custom-potion
       potion-id: hunter_focus
       weight: 14
+      pool: rare
+    swift_wind_potion:
+      type: custom-potion
+      potion-id: swift_wind
+      weight: 12
+      pool: uncommon
+    miner_blessing_potion:
+      type: custom-potion
+      potion-id: miner_blessing
+      weight: 12
+      pool: uncommon
+    deep_breath_potion:
+      type: custom-potion
+      potion-id: deep_breath
+      weight: 10
+      pool: rare
+    healing_mist_potion:
+      type: custom-potion
+      potion-id: healing_mist
+      weight: 10
+      pool: uncommon
+    snow_runner_potion:
+      type: custom-potion
+      potion-id: snow_runner
+      weight: 10
+      pool: rare
+    guardian_ward_potion:
+      type: custom-potion
+      potion-id: guardian_ward
+      weight: 8
+      pool: epic
+    lucky_harvest_potion:
+      type: custom-potion
+      potion-id: lucky_harvest
+      weight: 10
+      pool: rare
+    ember_resolve_potion:
+      type: custom-potion
+      potion-id: ember_resolve
+      weight: 8
+      pool: epic
+    night_scout_potion:
+      type: custom-potion
+      potion-id: night_scout
+      weight: 10
       pool: rare
     ender_pearls:
       material: ENDER_PEARL
@@ -846,6 +941,51 @@ golden-roulette:
       material: POTION
       potion-id: hunter_focus
       weight: 5
+      amount: 1
+    swift_wind_potion:
+      material: POTION
+      potion-id: swift_wind
+      weight: 4
+      amount: 1
+    miner_blessing_potion:
+      material: POTION
+      potion-id: miner_blessing
+      weight: 4
+      amount: 1
+    deep_breath_potion:
+      material: POTION
+      potion-id: deep_breath
+      weight: 3
+      amount: 1
+    healing_mist_potion:
+      material: SPLASH_POTION
+      potion-id: healing_mist
+      weight: 3
+      amount: 1
+    snow_runner_potion:
+      material: POTION
+      potion-id: snow_runner
+      weight: 4
+      amount: 1
+    guardian_ward_potion:
+      material: POTION
+      potion-id: guardian_ward
+      weight: 3
+      amount: 1
+    lucky_harvest_potion:
+      material: POTION
+      potion-id: lucky_harvest
+      weight: 3
+      amount: 1
+    ember_resolve_potion:
+      material: SPLASH_POTION
+      potion-id: ember_resolve
+      weight: 3
+      amount: 1
+    night_scout_potion:
+      material: POTION
+      potion-id: night_scout
+      weight: 3
       amount: 1
     mega_bulldozer:
       material: NETHERITE_PICKAXE
