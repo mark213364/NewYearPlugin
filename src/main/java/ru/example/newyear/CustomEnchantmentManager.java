@@ -64,11 +64,12 @@ public class CustomEnchantmentManager implements Listener {
         Enchant enchant = enchants.get(id);
         ItemStack item = player.getInventory().getItemInMainHand();
         if (enchant == null || item.getType().isAir()) return false;
-        if (!enchant.tools().contains(Material.values()[item.getType().ordinal()]) && !enchant.tools().contains(item.getType())) return false;
+        if (!supports(id, item.getType())) return false;
         if (id.equals("bulldozer") && item.getType().name().contains("PICKAXE") == false) return false;
         if (id.equals("autosmelt") && !item.getType().name().endsWith("PICKAXE")) return false;
         if (id.equals("lumberjack") && !item.getType().name().endsWith("AXE")) return false;
-        int max = id.equals("bulldozer") ? 2 : 1;
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants." + id + ".enabled", true)) { player.sendMessage("§cЭто зачарование отключено в настройках."); return false; }
+        int max = plugin.getConfigManager().getSettings().getInt("custom-enchantments.enchants." + id + ".max-level", id.equals("bulldozer") ? 2 : 1);
         if (level(item, id) >= max) {
             player.sendMessage("§cЭто зачарование уже имеет максимальный уровень.");
             return false;
@@ -112,7 +113,7 @@ public class CustomEnchantmentManager implements Listener {
         UUID uuid = player.getUniqueId();
         if (processing.contains(uuid)) return;
 
-        int bulldozer = level(tool, "bulldozer");
+        int bulldozer = plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.bulldozer.enabled", true) ? level(tool, "bulldozer") : 0;
         if (bulldozer > 0 && tool.getType().name().endsWith("PICKAXE") && !event.getBlock().getType().isAir()) {
             event.setCancelled(true);
             processing.add(uuid);
@@ -120,8 +121,8 @@ public class CustomEnchantmentManager implements Listener {
                 Block center = event.getBlock();
                 Vector direction = player.getEyeLocation().getDirection();
                 boolean verticalPlane = Math.abs(direction.getY()) > 0.65;
-                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
-                    if (bulldozer == 1 && (Math.abs(a) + Math.abs(b) > 2)) continue;
+                int radius = bulldozer == 1 ? 1 : 2;
+                for (int a = -radius; a <= radius; a++) for (int b = -radius; b <= radius; b++) {
                     Block target = verticalPlane ? center.getRelative(a, 0, b)
                             : Math.abs(direction.getX()) > Math.abs(direction.getZ())
                             ? center.getRelative(0, a, b) : center.getRelative(a, b, 0);
@@ -133,7 +134,8 @@ public class CustomEnchantmentManager implements Listener {
             return;
         }
 
-        if (level(tool, "autosmelt") > 0 && tool.getType().name().endsWith("PICKAXE")) {
+        if (plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.autosmelt.enabled", true)
+                && level(tool, "autosmelt") > 0 && tool.getType().name().endsWith("PICKAXE")) {
             Material result = smelted(event.getBlock().getType());
             if (result != null) {
                 event.setDropItems(false);
@@ -167,7 +169,8 @@ public class CustomEnchantmentManager implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onDrops(BlockDropItemEvent event) {
         Player player = event.getPlayer();
-        if (level(player.getInventory().getItemInMainHand(), "magnet") <= 0) return;
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.magnet.enabled", true)
+                || level(player.getInventory().getItemInMainHand(), "magnet") <= 0) return;
         for (Item item : event.getItems()) {
             Vector pull = player.getLocation().add(0, 0.8, 0).toVector().subtract(item.getLocation().toVector());
             if (pull.lengthSquared() > 0.01) item.setVelocity(pull.normalize().multiply(0.45));
