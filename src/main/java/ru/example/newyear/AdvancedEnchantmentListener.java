@@ -79,9 +79,10 @@ public final class AdvancedEnchantmentListener implements Listener {
             victim.setVelocity(pull);
         }
         int stupor = enabled("stupor") ? level(weapon, "stupor") : 0;
-        if (stupor > 0 && weapon.getType() == Material.MACE) {
-            for (Entity nearby : victim.getNearbyEntities(3 + stupor, 2 + stupor, 3 + stupor)) {
-                if (nearby instanceof Player target && !target.equals(attacker))
+        if (stupor > 0 && weapon.getType() == Material.MACE && attacker.getFallDistance() > 0.1f) {
+            for (Entity nearby : attacker.getNearbyEntities(3 + stupor, 2 + stupor, 3 + stupor)) {
+                if (nearby instanceof Player target && !target.equals(attacker)
+                        && target.getLocation().getY() < attacker.getLocation().getY())
                     target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30 + stupor * 20, Math.min(2, stupor - 1)));
             }
         }
@@ -112,14 +113,15 @@ public final class AdvancedEnchantmentListener implements Listener {
         int demolition = enabled("demolition") ? level(weapon, "demolition") : 0;
         if (demolition > 0 && Math.random() < 0.12 + 0.08 * (demolition - 1))
             projectile.getWorld().createExplosion(projectile.getLocation(), 1.0f + demolition * 0.25f, false, false, player);
-        int scout = enabled("scout") ? level(weapon, "scout") : 0;
+        ItemStack thrownTrident = projectile instanceof Trident tridentItem ? tridentItem.getItemStack() : weapon;
+        int scout = enabled("scout") ? level(thrownTrident, "scout") : 0;
         if (scout > 0 && projectile instanceof Trident && event.getHitBlock() != null) {
             Vector pull = projectile.getLocation().toVector().subtract(player.getLocation().toVector()).normalize()
                     .multiply(0.8 + scout * 0.25);
             pull.setY(Math.max(0.35, pull.getY()));
             player.setVelocity(pull);
         }
-        int returning = enabled("return") ? level(weapon, "return") : 0;
+        int returning = enabled("return") ? level(thrownTrident, "return") : 0;
         if (returning > 0 && projectile instanceof Trident trident && Math.random() < 0.35 + 0.2 * (returning - 1)) {
             ItemStack returned = trident.getItemStack().clone();
             trident.remove();
