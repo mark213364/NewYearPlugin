@@ -21,6 +21,7 @@ public class MobListener implements Listener {
     public void onDeath(EntityDeathEvent e) {
         Player killer = e.getEntity().getKiller();
         if (killer == null) return;
+        plugin.getProgressManager().addStat(killer, "kills", 1);
 
         var config = plugin.getConfigManager().getSettings();
         var legacy = plugin.getConfigManager().getConfig();
