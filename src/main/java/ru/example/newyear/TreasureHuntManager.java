@@ -255,7 +255,10 @@ public class TreasureHuntManager {
         int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
 
         ItemStack item;
-        if (type.equals("gift")) {
+        if (type.equals("custom-potion")) {
+            item = plugin.getPotionManager().createPotion(settings.getString(path + ".potion-id", ""));
+            if (item == null) return null;
+        } else if (type.equals("gift")) {
             item = plugin.getGiftManager().createGift();
             item.setAmount(Math.min(amount, item.getMaxStackSize()));
         } else {
