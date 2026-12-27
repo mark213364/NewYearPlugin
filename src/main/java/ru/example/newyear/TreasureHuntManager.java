@@ -363,6 +363,7 @@ public class TreasureHuntManager {
                 }
                 openingCompleted = true;
                 openingPlayer = null;
+                expiryAtMillis = 0L;
                 scheduleOpenedChestRemoval();
                 saveEventState();
                 Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт! §fВсе игроки могут забрать добычу. §7Он исчезнет через 5 минут.");
@@ -529,12 +530,12 @@ public class TreasureHuntManager {
 
     public void shutdown() {
         stopSchedule();
+        saveEventState();
         cancelParticleTask();
         cancelExpiry();
         if (openingTask != null) { openingTask.cancel(); openingTask = null; }
         if (openedChestTask != null) { openedChestTask.cancel(); openedChestTask = null; }
         hideOpeningBossBar();
-        saveEventState();
     }
 
     public void stop() {
@@ -605,6 +606,7 @@ public class TreasureHuntManager {
                 openingTask.cancel();
                 openingTask = null;
                 openingCompleted = true;
+                expiryAtMillis = 0L;
                 scheduleOpenedChestRemoval();
                 saveEventState();
                 Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт после восстановления события!");
