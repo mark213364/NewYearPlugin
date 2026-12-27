@@ -117,14 +117,39 @@ treasure-hunt:
   max-radius: 1200
   loot-rolls-min: 4
   loot-rolls-max: 7
-  # Шанс выбрать редкость каждого броска: обычный 40%, необычный 30%, редкий 20%, эпический 8%, легендарный 2%.
-  # Сумма весов 1000. Внутри редкости item weight выбирает конкретную награду.
-  rarity-weights:
+  # Редкость присваивается сундуку целиком и определяет пул и количество наград.
+  event-rarity-weights:
     common: 400
     uncommon: 300
     rare: 200
     epic: 80
     legendary: 20
+  event-rarities:
+    common:
+      name: "Обычная"
+      color: "§7"
+      loot-rolls-min: 3
+      loot-rolls-max: 4
+    uncommon:
+      name: "Необычная"
+      color: "§a"
+      loot-rolls-min: 4
+      loot-rolls-max: 5
+    rare:
+      name: "Редкая"
+      color: "§b"
+      loot-rolls-min: 5
+      loot-rolls-max: 6
+    epic:
+      name: "Эпическая"
+      color: "§d"
+      loot-rolls-min: 6
+      loot-rolls-max: 7
+    legendary:
+      name: "Легендарная"
+      color: "§6"
+      loot-rolls-min: 7
+      loot-rolls-max: 9
 
   # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
   loot:
@@ -133,32 +158,28 @@ treasure-hunt:
       weight: 45
       amount-min: 1
       amount-max: 1
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         protection: 3
         unbreaking: 3
     iron_chestplate:
       material: IRON_CHESTPLATE
       weight: 45
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         protection: 3
         unbreaking: 3
     iron_leggings:
       material: IRON_LEGGINGS
       weight: 45
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         protection: 3
         unbreaking: 3
     iron_boots:
       material: IRON_BOOTS
       weight: 45
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         protection: 3
         unbreaking: 3
@@ -166,105 +187,89 @@ treasure-hunt:
     iron_helmet_plain:
       material: IRON_HELMET
       weight: 8
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     iron_chestplate_plain:
       material: IRON_CHESTPLATE
       weight: 8
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     iron_leggings_plain:
       material: IRON_LEGGINGS
       weight: 8
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     iron_boots_plain:
       material: IRON_BOOTS
       weight: 8
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     iron_sword:
       material: IRON_SWORD
       weight: 40
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         sharpness: 3
         unbreaking: 2
     iron_pickaxe:
       material: IRON_PICKAXE
       weight: 40
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         efficiency: 3
         unbreaking: 3
     iron_axe:
       material: IRON_AXE
       weight: 30
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         efficiency: 2
         unbreaking: 2
     iron_shovel:
       material: IRON_SHOVEL
       weight: 20
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
       enchants:
         efficiency: 3
         unbreaking: 2
     iron_sword_plain:
       material: IRON_SWORD
       weight: 6
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     iron_pickaxe_plain:
       material: IRON_PICKAXE
       weight: 6
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     iron_axe_plain:
       material: IRON_AXE
       weight: 6
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     iron_shovel_plain:
       material: IRON_SHOVEL
       weight: 6
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
 
     diamond_helmet:
       material: DIAMOND_HELMET
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         protection: 2
         unbreaking: 2
     diamond_chestplate:
       material: DIAMOND_CHESTPLATE
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         protection: 2
         unbreaking: 2
     diamond_leggings:
       material: DIAMOND_LEGGINGS
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         protection: 2
         unbreaking: 2
     diamond_boots:
       material: DIAMOND_BOOTS
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         protection: 2
         unbreaking: 2
@@ -272,216 +277,183 @@ treasure-hunt:
     diamond_helmet_plain:
       material: DIAMOND_HELMET
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     diamond_chestplate_plain:
       material: DIAMOND_CHESTPLATE
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     diamond_leggings_plain:
       material: DIAMOND_LEGGINGS
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     diamond_boots_plain:
       material: DIAMOND_BOOTS
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     diamond_sword:
       material: DIAMOND_SWORD
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         sharpness: 2
         unbreaking: 2
     diamond_pickaxe:
       material: DIAMOND_PICKAXE
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         efficiency: 2
         unbreaking: 2
     diamond_axe:
       material: DIAMOND_AXE
       weight: 6
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         efficiency: 2
         unbreaking: 2
     diamond_shovel:
       material: DIAMOND_SHOVEL
       weight: 4
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         efficiency: 2
         unbreaking: 2
     diamond_sword_plain:
       material: DIAMOND_SWORD
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     diamond_pickaxe_plain:
       material: DIAMOND_PICKAXE
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     diamond_axe_plain:
       material: DIAMOND_AXE
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     diamond_shovel_plain:
       material: DIAMOND_SHOVEL
       weight: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
 
     golden_apple:
       material: GOLDEN_APPLE
       weight: 45
       amount-min: 1
       amount-max: 3
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
     cooked_beef:
       material: COOKED_BEEF
       weight: 35
       amount-min: 8
       amount-max: 16
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     arrows:
       material: ARROW
       weight: 40
       amount-min: 16
       amount-max: 32
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     healing_potion:
       material: POTION
       potion-type: HEALING
       weight: 35
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
     strength_potion:
       material: POTION
       potion-type: STRENGTH
       weight: 15
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     frost_rage_potion:
       type: custom-potion
       potion-id: frost_rage
       weight: 12
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
     winter_guard_potion:
       type: custom-potion
       potion-id: winter_guard
       weight: 10
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
     hunter_focus_potion:
       type: custom-potion
       potion-id: hunter_focus
       weight: 14
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     ender_pearls:
       material: ENDER_PEARL
       weight: 20
       amount-min: 2
       amount-max: 4
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
 
     zombie_egg:
       material: ZOMBIE_SPAWN_EGG
       weight: 24
       amount-min: 1
       amount-max: 2
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     skeleton_egg:
       material: SKELETON_SPAWN_EGG
       weight: 24
       amount-min: 1
       amount-max: 2
-      rarity: "Обычный"
-      rarity-color: "§7"
+      pool: common
     spider_egg:
       material: SPIDER_SPAWN_EGG
       weight: 20
       amount-min: 1
       amount-max: 2
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
     creeper_egg:
       material: CREEPER_SPAWN_EGG
       weight: 10
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     wolf_egg:
       material: WOLF_SPAWN_EGG
       weight: 10
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
     horse_egg:
       material: HORSE_SPAWN_EGG
       weight: 10
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
 
     santa_gift:
       type: gift
       weight: 200
       amount-min: 1
       amount-max: 2
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
 
     experience_bottles:
       material: EXPERIENCE_BOTTLE
       weight: 25
       amount-min: 8
       amount-max: 16
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
     emeralds:
       material: EMERALD
       weight: 25
       amount-min: 4
       amount-max: 8
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
     diamonds:
       material: DIAMOND
       weight: 21
       amount-min: 1
       amount-max: 3
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
 
     zombie_spawner:
       type: spawner
       material: SPAWNER
       entity: ZOMBIE
       weight: 1
-      rarity: "Легендарный"
-      rarity-color: "§6"
+      pool: legendary
 
     # Дополнительные награды — усиленный пул редких и высших редкостей.
     enchanted_diamond_sword:
       material: DIAMOND_SWORD
       weight: 12
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         sharpness: 3
         unbreaking: 3
@@ -489,8 +461,7 @@ treasure-hunt:
     enchanted_diamond_pickaxe:
       material: DIAMOND_PICKAXE
       weight: 10
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         efficiency: 3
         unbreaking: 3
@@ -498,36 +469,31 @@ treasure-hunt:
     diamond_helmet_pro:
       material: DIAMOND_HELMET
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         protection: 3
         unbreaking: 3
     diamond_chestplate_pro:
       material: DIAMOND_CHESTPLATE
       weight: 8
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
       enchants:
         protection: 3
         unbreaking: 3
     totem_of_undying:
       material: TOTEM_OF_UNDYING
       weight: 12
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
     enchanted_golden_apple:
       material: ENCHANTED_GOLDEN_APPLE
       weight: 10
       amount-min: 1
       amount-max: 2
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
     netherite_sword:
       material: NETHERITE_SWORD
       weight: 7
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
       enchants:
         sharpness: 3
         unbreaking: 3
@@ -535,16 +501,14 @@ treasure-hunt:
     netherite_chestplate:
       material: NETHERITE_CHESTPLATE
       weight: 6
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
       enchants:
         protection: 3
         unbreaking: 3
     netherite_pickaxe:
       material: NETHERITE_PICKAXE
       weight: 6
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
       enchants:
         efficiency: 3
         unbreaking: 3
@@ -552,13 +516,11 @@ treasure-hunt:
     netherite_block:
       material: NETHERITE_BLOCK
       weight: 2
-      rarity: "Легендарный"
-      rarity-color: "§6"
+      pool: legendary
     elytra:
       material: ELYTRA
       weight: 2
-      rarity: "Легендарный"
-      rarity-color: "§6"
+      pool: legendary
       enchants:
         unbreaking: 3
         mending: 1
@@ -567,36 +529,31 @@ treasure-hunt:
       weight: 3
       amount-min: 4
       amount-max: 8
-      rarity: "Легендарный"
-      rarity-color: "§6"
+      pool: legendary
     shulker_shells:
       material: SHULKER_SHELL
       weight: 5
       amount-min: 2
       amount-max: 4
-      rarity: "Эпический"
-      rarity-color: "§d"
+      pool: epic
     obsidian:
       material: OBSIDIAN
       weight: 20
       amount-min: 8
       amount-max: 16
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
     experience_bottles_large:
       material: EXPERIENCE_BOTTLE
       weight: 15
       amount-min: 16
       amount-max: 32
-      rarity: "Необычный"
-      rarity-color: "§a"
+      pool: uncommon
     emerald_blocks:
       material: EMERALD_BLOCK
       weight: 8
       amount-min: 1
       amount-max: 2
-      rarity: "Редкий"
-      rarity-color: "§b"
+      pool: rare
 
 
 # Магические артефакты. Атрибуты указаны в единицах Minecraft.
@@ -763,47 +720,70 @@ grinch:
   custom-potion-drop-chance: 0.25
   mega-bulldozer-drop-chance: 0.03
   gods-touch-drop-chance: 0.03
-  # Босс оставляет 5-8 наград; редкости сбалансированы так, чтобы ценные вещи выпадали регулярно.
-  drop-rolls-min: 5
-  drop-rolls-max: 8
-  # Сумма весов 1000: обычный 45%, необычный 27%, редкий 17%, эпический 8.5%, легендарный 2.5%.
-  drop-rarity-weights:
-    common: 450
-    uncommon: 270
-    rare: 170
-    epic: 85
-    legendary: 25
+  # Редкость назначается самому ивенту при спавне и определяет силу босса и пул наград.
+  event-rarity-weights:
+    common: 400
+    uncommon: 300
+    rare: 180
+    epic: 70
+    legendary: 20
+  rarities:
+    common:
+      name: "Обычная"
+      color: "§7"
+      health-multiplier: 0.85
+      damage-multiplier: 0.75
+      loot-rolls-min: 2
+      loot-rolls-max: 4
+    uncommon:
+      name: "Необычная"
+      color: "§a"
+      health-multiplier: 1.15
+      damage-multiplier: 1
+      loot-rolls-min: 4
+      loot-rolls-max: 6
+    rare:
+      name: "Редкая"
+      color: "§b"
+      health-multiplier: 1.5
+      damage-multiplier: 1.25
+      loot-rolls-min: 6
+      loot-rolls-max: 8
+    epic:
+      name: "Эпическая"
+      color: "§d"
+      health-multiplier: 2
+      damage-multiplier: 1.6
+      loot-rolls-min: 8
+      loot-rolls-max: 11
+    legendary:
+      name: "Легендарная"
+      color: "§6"
+      health-multiplier: 3
+      damage-multiplier: 2.2
+      loot-rolls-min: 10
+      loot-rolls-max: 14
   drops:
     common:
       material: GOLD_INGOT
       amount-min: 12
       amount-max: 24
-      name: "Обычный"
-      color: "§7"
     uncommon:
       material: GOLDEN_APPLE
       amount-min: 2
       amount-max: 4
-      name: "Необычный"
-      color: "§a"
     rare:
       material: DIAMOND
       amount-min: 4
       amount-max: 8
-      name: "Редкий"
-      color: "§b"
     epic:
       material: NETHERITE_INGOT
       amount-min: 2
       amount-max: 4
-      name: "Эпический"
-      color: "§d"
     legendary:
       material: NETHER_STAR
       amount-min: 1
       amount-max: 2
-      name: "Легендарный"
-      color: "§6"
   rewards:
     emerald-base: 8
     emerald-percentage: 40
