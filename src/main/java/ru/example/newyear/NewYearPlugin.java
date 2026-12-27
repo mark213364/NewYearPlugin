@@ -103,6 +103,8 @@ public class NewYearPlugin extends JavaPlugin {
     }
 
     public ConfigManager getConfigManager() { return configManager; }
+    public org.bukkit.configuration.file.FileConfiguration getEnchantmentsConfig() { return configManager.getEnchantments(); }
+    public org.bukkit.configuration.file.FileConfiguration getPotionsConfig() { return configManager.getPotions(); }
     public GiftManager getGiftManager() { return giftManager; }
     public SantaBagManager getSantaBagManager() { return santaBagManager; }
     public PlayerDataManager getPlayerDataManager() { return playerDataManager; }
