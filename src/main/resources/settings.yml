@@ -893,6 +893,20 @@ progress:
     snow_100: 8
     grinch_1: 10
     grinch_5: 25
+    slayer_100: 20
+    slayer_250: 40
+    treasure_25: 25
+    snow_500: 20
+    grinch_10: 50
+    artifact_1: 3
+    artifact_5: 10
+    artifact_10: 20
+    enchant_1: 3
+    enchant_10: 12
+    enchant_25: 25
+    winter_event_1: 3
+    winter_event_5: 10
+    winter_event_10: 20
 
 
 # Особые зачарования и стакаемые зелья.
@@ -929,21 +943,3 @@ winter-events:
   effect-duration-seconds: 300
   winter-luck-emeralds: 3
   winter-luck-experience-bottles: 4
-
-# Награды за новые достижения. Значения — количество изумрудов.
-progress:
-  achievement-rewards:
-    slayer_100: 20
-    slayer_250: 40
-    treasure_25: 25
-    snow_500: 20
-    grinch_10: 50
-    artifact_1: 3
-    artifact_5: 10
-    artifact_10: 20
-    enchant_1: 3
-    enchant_10: 12
-    enchant_25: 25
-    winter_event_1: 3
-    winter_event_5: 10
-    winter_event_10: 20
