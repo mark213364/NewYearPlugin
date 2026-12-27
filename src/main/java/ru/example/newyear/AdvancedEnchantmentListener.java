@@ -9,7 +9,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockExpEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
@@ -129,19 +128,13 @@ public final class AdvancedEnchantmentListener implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
-    public void onBlockExp(BlockExpEvent event) {
-        Player player = event.getPlayer();
-        if (player == null) return;
-        int lvl = enabled("experienced") ? level(player.getInventory().getItemInMainHand(), "experienced") : 0;
-        if (lvl > 0) event.setExpToDrop(event.getExpToDrop() * (1 + lvl));
-    }
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (mining.contains(player.getUniqueId())) return;
+        int experienced = enabled("experienced") ? level(tool, "experienced") : 0;
+        if (experienced > 0) event.setExpToDrop(event.getExpToDrop() * (1 + experienced));
         int unstable = enabled("unstable") ? level(tool, "unstable") : 0;
         if (unstable > 0 && tool.getItemMeta() instanceof Damageable damageable) {
             damageable.setDamage(Math.min(tool.getType().getMaxDurability() - 1, damageable.getDamage() + unstable));
