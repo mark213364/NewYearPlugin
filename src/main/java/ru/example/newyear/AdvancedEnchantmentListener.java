@@ -25,6 +25,7 @@ import java.util.*;
 public final class AdvancedEnchantmentListener implements Listener {
     private final NewYearPlugin plugin;
     private final Set<UUID> mining = new HashSet<>();
+    private final Set<UUID> jumpBoosted = new HashSet<>();
     private final Map<Block, Material> temporaryLava = new HashMap<>();
 
     public AdvancedEnchantmentListener(NewYearPlugin plugin) { this.plugin = plugin; }
@@ -175,11 +176,14 @@ public final class AdvancedEnchantmentListener implements Listener {
         ItemStack boots = player.getInventory().getBoots();
         if (boots == null) return;
         int jumper = enabled("jumper") ? level(boots, "jumper") : 0;
-        if (jumper > 0 && event.getTo() != null && event.getFrom().getY() == event.getTo().getY()
-                && player.isOnGround() && player.getVelocity().getY() > 0.15) {
-            Vector v = player.getVelocity();
-            v.setY(Math.max(v.getY(), 0.42 + jumper * 0.08));
-            player.setVelocity(v);
+        if (jumper > 0 && event.getTo() != null) {
+            if (player.isOnGround()) jumpBoosted.remove(player.getUniqueId());
+            else if (event.getTo().getY() > event.getFrom().getY()
+                    && player.getVelocity().getY() > 0.25 && jumpBoosted.add(player.getUniqueId())) {
+                Vector v = player.getVelocity();
+                v.setY(Math.max(v.getY(), 0.42 + jumper * 0.08));
+                player.setVelocity(v);
+            }
         }
         int lava = enabled("lavawalker") ? level(boots, "lavawalker") : 0;
         if (lava > 0 && player.getLocation().getBlock().getRelative(0, -1, 0).getType() == Material.LAVA) {
