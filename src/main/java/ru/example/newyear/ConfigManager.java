@@ -60,7 +60,18 @@ public class ConfigManager {
     private FileConfiguration loadSeparateConfig(String name) {
         File file = new File(plugin.getDataFolder(), name);
         if (!file.exists()) plugin.saveResource(name, false);
-        return YamlConfiguration.loadConfiguration(file);
+        FileConfiguration loaded = YamlConfiguration.loadConfiguration(file);
+        // Keep existing server edits, but expose newly added bundled defaults on upgrades.
+        try (InputStream in = plugin.getResource(name)) {
+            if (in != null) {
+                FileConfiguration defaults = YamlConfiguration.loadConfiguration(
+                        new InputStreamReader(in, StandardCharsets.UTF_8));
+                loaded.setDefaults(defaults);
+            }
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Не удалось загрузить значения " + name + " по умолчанию: " + ex.getMessage());
+        }
+        return loaded;
     }
 
     public FileConfiguration getEnchantments() { return enchantments; }
