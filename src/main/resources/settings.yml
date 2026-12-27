@@ -1,3 +1,21 @@
+# Настройки снежного боя и арены.
+snow-fight:
+  enabled: true
+  world: "arena"
+  interval-minutes: 30
+  warn-minutes: 5
+  duration-minutes: 4
+  return-delay-seconds: 10
+  knockback:
+    horizontal: 0.6
+    vertical: 0.35
+  spawn:
+    x: 0
+    y: 64
+    z: 0
+    yaw: 0
+    pitch: 0
+
 # Постоянная зима: снегопад и постепенное замерзание открытой воды.
 winter:
   enabled: true
