@@ -384,9 +384,16 @@ public class GrinchManager implements Listener {
         for (String tier : allowedPools) {
             String tierPath = "grinch.drops." + tier;
             var tierSection = settings.getConfigurationSection(tierPath + ".items");
-            // Backward compatibility: older settings.yml versions stored drops directly under the tier.
-            String itemRoot = tierSection != null ? tierPath + ".items" : tierPath;
-            if (tierSection == null) tierSection = settings.getConfigurationSection(itemRoot);
+            // Backward compatibility: older settings.yml versions stored one material directly under the tier.
+            if (tierSection == null && settings.contains(tierPath + ".material")) {
+                Material legacyMaterial = Material.matchMaterial(settings.getString(tierPath + ".material", ""));
+                if (legacyMaterial != null && !legacyMaterial.isAir()) {
+                    entries.add(tierPath);
+                    totalWeight += Math.max(1, settings.getInt(tierPath + ".weight", 1));
+                }
+                continue;
+            }
+            String itemRoot = tierPath + ".items";
             if (tierSection == null) continue;
             for (String id : tierSection.getKeys(false)) {
                 if (id.equalsIgnoreCase("items")) continue;
@@ -400,22 +407,32 @@ public class GrinchManager implements Listener {
         }
         // If a customized/legacy config has no matching tier entries, use the nearest configured lower pools.
         if (entries.isEmpty()) {
-            for (String tier : List.of("epic", "rare", "uncommon", "common")) {
-                if (allowedPools.contains(tier)) continue;
-                String itemRoot = "grinch.drops." + tier + ".items";
+            List<String> fallbackTiers = switch (eventRarity) {
+                case "uncommon" -> List.of("common");
+                case "rare" -> List.of("uncommon", "common");
+                case "epic" -> List.of("rare", "uncommon", "common");
+                case "legendary" -> List.of("epic", "rare", "uncommon", "common");
+                default -> List.of();
+            };
+            for (String tier : fallbackTiers) {
+                String tierPath = "grinch.drops." + tier;
+                String itemRoot = tierPath + ".items";
                 var section = settings.getConfigurationSection(itemRoot);
-                if (section == null) {
-                    itemRoot = "grinch.drops." + tier;
-                    section = settings.getConfigurationSection(itemRoot);
-                }
-                if (section == null) continue;
-                for (String id : section.getKeys(false)) {
-                    String itemPath = itemRoot + "." + id;
-                    int weight = Math.max(0, settings.getInt(itemPath + ".weight", 0));
-                    Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
-                    if (weight > 0 && material != null && !material.isAir()) {
-                        entries.add(itemPath);
-                        totalWeight += weight;
+                if (section == null && settings.contains(tierPath + ".material")) {
+                    Material material = Material.matchMaterial(settings.getString(tierPath + ".material", ""));
+                    if (material != null && !material.isAir()) {
+                        entries.add(tierPath);
+                        totalWeight += Math.max(1, settings.getInt(tierPath + ".weight", 1));
+                    }
+                } else if (section != null) {
+                    for (String id : section.getKeys(false)) {
+                        String itemPath = itemRoot + "." + id;
+                        int weight = Math.max(0, settings.getInt(itemPath + ".weight", 0));
+                        Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
+                        if (weight > 0 && material != null && !material.isAir()) {
+                            entries.add(itemPath);
+                            totalWeight += weight;
+                        }
                     }
                 }
                 if (!entries.isEmpty()) break;
