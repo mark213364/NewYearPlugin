@@ -3,6 +3,7 @@ package ru.example.newyear;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -58,7 +59,7 @@ public class PotionManager {
         ConfigurationSection effects = config.getConfigurationSection(path + ".effects");
         if (effects != null) {
             for (String effectName : effects.getKeys(false)) {
-                PotionEffectType type = PotionEffectType.getByName(effectName.toUpperCase(Locale.ROOT));
+                PotionEffectType type = Registry.MOB_EFFECT.get(NamespacedKey.minecraft(effectName.toLowerCase(Locale.ROOT)));
                 if (type == null) {
                     plugin.getLogger().warning("Unknown potion effect " + effectName + " in " + path);
                     continue;
