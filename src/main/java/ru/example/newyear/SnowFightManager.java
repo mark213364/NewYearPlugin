@@ -13,6 +13,8 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import java.io.File;
+import java.io.IOException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
@@ -32,6 +34,10 @@ public class SnowFightManager {
     private BossBar bossBar;
     private long nextStartMillis = 0;
     private boolean active = false;
+    private final File eventStateFile;
+    private final YamlConfiguration eventState;
+    private long eventEndsAtMillis;
+    private long lastStateSaveAt;
 
     // Очки за попадания
     private final Map<UUID, Integer> hits = new HashMap<>();
@@ -53,11 +59,14 @@ public class SnowFightManager {
         this.returnZKey = new NamespacedKey(plugin, "snowfight_return_z");
         this.returnYawKey = new NamespacedKey(plugin, "snowfight_return_yaw");
         this.returnPitchKey = new NamespacedKey(plugin, "snowfight_return_pitch");
+        this.eventStateFile = new File(plugin.getDataFolder(), "snow-fight-state.yml");
+        this.eventState = YamlConfiguration.loadConfiguration(eventStateFile);
     }
 
     public void start() {
         stop();
-        scheduleNextEvent();
+        if (!restoreActiveEvent()) scheduleNextEvent();
+        else scheduleNextEvent();
     }
 
     public void startNow() {
@@ -99,8 +108,75 @@ public class SnowFightManager {
         boolean wasActive = active;
         active = false;
         nextStartMillis = 0L;
+        eventEndsAtMillis = 0L;
+        eventState.set("active", false);
+        try { eventState.save(eventStateFile); } catch (IOException ex) {
+            plugin.getLogger().warning("Не удалось сохранить состояние снежного боя: " + ex.getMessage());
+        }
         if (wasActive || !returnLocations.isEmpty()) returnAll();
         for (Player online : Bukkit.getOnlinePlayers()) restoreScoreboard(online);
+    }
+
+    public void shutdown() {
+        saveEventState();
+        if (startTask != null) { startTask.cancel(); startTask = null; }
+        if (warnTask != null) { warnTask.cancel(); warnTask = null; }
+        if (endTask != null) { endTask.cancel(); endTask = null; }
+        if (bossbarTask != null) { bossbarTask.cancel(); bossbarTask = null; }
+        if (returnTask != null) { returnTask.cancel(); returnTask = null; }
+        hideBossBarFromEveryone();
+        for (Player online : Bukkit.getOnlinePlayers()) restoreScoreboard(online);
+    }
+
+    private void saveEventState() {
+        eventState.set("active", active);
+        eventState.set("ends-at", eventEndsAtMillis);
+        eventState.set("hits", null);
+        for (Map.Entry<UUID, Integer> entry : hits.entrySet()) {
+            eventState.set("hits." + entry.getKey(), entry.getValue());
+        }
+        try {
+            if (!eventStateFile.getParentFile().exists()) eventStateFile.getParentFile().mkdirs();
+            eventState.save(eventStateFile);
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Не удалось сохранить состояние снежного боя: " + ex.getMessage());
+        }
+    }
+
+    private boolean restoreActiveEvent() {
+        if (!eventState.getBoolean("active", false)) return false;
+        long remaining = eventState.getLong("ends-at", 0L) - System.currentTimeMillis();
+        if (remaining <= 0L) {
+            eventState.set("active", false);
+            try { eventState.save(eventStateFile); } catch (IOException ignored) { }
+            return false;
+        }
+        active = true;
+        eventEndsAtMillis = System.currentTimeMillis() + remaining;
+        hits.clear();
+        var section = eventState.getConfigurationSection("hits");
+        if (section != null) {
+            for (String id : section.getKeys(false)) {
+                try { hits.put(UUID.fromString(id), section.getInt(id)); }
+                catch (IllegalArgumentException ignored) { }
+            }
+        }
+        int totalSeconds = Math.max(1, (int) Math.ceil(remaining / 1000.0));
+        bossBar = BossBar.bossBar(
+                Component.text("❄ Снежный бой — " + formatTime(totalSeconds)).color(NamedTextColor.AQUA),
+                1.0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+        syncBossBarVisibility();
+        updateSidebar();
+        final int[] left = {totalSeconds};
+        bossbarTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            left[0]--;
+            if (!active || bossBar == null || left[0] <= 0) return;
+            bossBar.progress(Math.max(0f, left[0] / (float) totalSeconds));
+            bossBar.name(Component.text("❄ Снежный бой — " + formatTime(left[0])).color(NamedTextColor.AQUA));
+        }, 20L, 20L);
+        endTask = Bukkit.getScheduler().runTaskLater(plugin, this::endEvent, Math.max(1L, remaining / 50L));
+        Bukkit.broadcastMessage("§b❄ Снежный бой восстановлен после перезапуска сервера!");
+        return true;
     }
 
     private void announceWarning() {
@@ -136,6 +212,8 @@ public class SnowFightManager {
         int duration = Math.min(1440, Math.max(1,
                 plugin.getConfigManager().getSettings().getInt("snow-fight.duration-minutes", 4)));
         int durationSeconds = duration * 60;
+        eventEndsAtMillis = System.currentTimeMillis() + durationSeconds * 1000L;
+        saveEventState();
 
         // BossBar таймер
         bossBar = BossBar.bossBar(
@@ -171,6 +249,11 @@ public class SnowFightManager {
 
     private void endEvent() {
         active = false;
+        eventEndsAtMillis = 0L;
+        eventState.set("active", false);
+        try { eventState.save(eventStateFile); } catch (IOException ex) {
+            plugin.getLogger().warning("Не удалось очистить состояние снежного боя: " + ex.getMessage());
+        }
         if (bossbarTask != null) {
             bossbarTask.cancel();
             bossbarTask = null;
@@ -245,6 +328,10 @@ public class SnowFightManager {
         hits.merge(shooter.getUniqueId(), 1, Integer::sum);
         plugin.getPlayerDataManager().addHit(shooter);
         plugin.getProgressManager().addStat(shooter, "snow_hits", 1);
+        if (System.currentTimeMillis() - lastStateSaveAt >= 1000L) {
+            saveEventState();
+            lastStateSaveAt = System.currentTimeMillis();
+        }
         updateSidebar();
     }
 
