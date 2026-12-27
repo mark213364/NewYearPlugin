@@ -154,6 +154,7 @@ public class CustomEnchantmentManager implements Listener {
         meta.setLore(lore);
         item.setItemMeta(meta);
         player.sendMessage("§aДобавлено зачарование: " + TextUtil.gradient(enchant.name(), 0x55E7FF, 0xA56BFF) + " §7" + roman(current.get(id)));
+        if (plugin.getProgressManager() != null) plugin.getProgressManager().addStat(player, "enchants_applied", 1);
         return true;
     }
 
