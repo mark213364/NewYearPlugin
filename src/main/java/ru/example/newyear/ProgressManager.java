@@ -35,6 +35,20 @@ public class ProgressManager {
         achievements.put("snow_100", "§bМастер снежной битвы");
         achievements.put("grinch_1", "§aСпаситель праздника");
         achievements.put("grinch_5", "§2Кошмар Гринча");
+        achievements.put("slayer_100", "§4Легендарный охотник");
+        achievements.put("slayer_250", "§cУгроза миров");
+        achievements.put("treasure_25", "§bХозяин тайников");
+        achievements.put("snow_500", "§fСнежная легенда");
+        achievements.put("grinch_10", "§2Заклятый враг Гринча");
+        achievements.put("artifact_1", "§dПервый артефакт");
+        achievements.put("artifact_5", "§5Коллекционер");
+        achievements.put("artifact_10", "§5Хранитель реликвий");
+        achievements.put("enchant_1", "§bМастер чар");
+        achievements.put("enchant_10", "§3Знаток зачарований");
+        achievements.put("enchant_25", "§3Архимаг зачарований");
+        achievements.put("winter_event_1", "§bЗимний гость");
+        achievements.put("winter_event_5", "§bПостоянный участник");
+        achievements.put("winter_event_10", "§bДуша праздника");
         thresholds.put("kills", 0);
         thresholds.put("treasures", 0);
         thresholds.put("snow_joins", 0);
@@ -76,16 +90,33 @@ public class ProgressManager {
             if (value >= 1) unlock(player, "first_blood", 2);
             if (value >= 10) unlock(player, "slayer_10", 5);
             if (value >= 50) unlock(player, "slayer_50", 12);
+            if (value >= 100) unlock(player, "slayer_100", 20);
+            if (value >= 250) unlock(player, "slayer_250", 40);
         } else if (stat.equals("treasures")) {
             if (value >= 1) unlock(player, "treasure_1", 3);
             if (value >= 10) unlock(player, "treasure_10", 10);
+            if (value >= 25) unlock(player, "treasure_25", 25);
+        } else if (stat.equals("artifact_uses")) {
+            if (value >= 1) unlock(player, "artifact_1", 3);
+            if (value >= 5) unlock(player, "artifact_5", 10);
+            if (value >= 10) unlock(player, "artifact_10", 20);
+        } else if (stat.equals("enchants_applied")) {
+            if (value >= 1) unlock(player, "enchant_1", 3);
+            if (value >= 10) unlock(player, "enchant_10", 12);
+            if (value >= 25) unlock(player, "enchant_25", 25);
+        } else if (stat.equals("winter_events")) {
+            if (value >= 1) unlock(player, "winter_event_1", 3);
+            if (value >= 5) unlock(player, "winter_event_5", 10);
+            if (value >= 10) unlock(player, "winter_event_10", 20);
         } else if (stat.equals("snow_joins") && value >= 1) {
             unlock(player, "snow_1", 2);
-        } else if (stat.equals("snow_hits") && value >= 100) {
-            unlock(player, "snow_100", 8);
+        } else if (stat.equals("snow_hits")) {
+            if (value >= 100) unlock(player, "snow_100", 8);
+            if (value >= 500) unlock(player, "snow_500", 20);
         } else if (stat.equals("grinch_kills")) {
             if (value >= 1) unlock(player, "grinch_1", 10);
             if (value >= 5) unlock(player, "grinch_5", 25);
+            if (value >= 10) unlock(player, "grinch_10", 50);
         }
         updatePrestige(player);
     }
@@ -95,16 +126,38 @@ public class ProgressManager {
             if (value >= 1) unlockOffline(uuid, "first_blood", 2);
             if (value >= 10) unlockOffline(uuid, "slayer_10", 5);
             if (value >= 50) unlockOffline(uuid, "slayer_50", 12);
+            if (value >= 100) unlockOffline(uuid, "slayer_100", 20);
+            if (value >= 250) unlockOffline(uuid, "slayer_250", 40);
         }
         if (stat.equals("treasures")) {
             if (value >= 1) unlockOffline(uuid, "treasure_1", 3);
             if (value >= 10) unlockOffline(uuid, "treasure_10", 10);
+            if (value >= 25) unlockOffline(uuid, "treasure_25", 25);
+        }
+        if (stat.equals("artifact_uses")) {
+            if (value >= 1) unlockOffline(uuid, "artifact_1", 3);
+            if (value >= 5) unlockOffline(uuid, "artifact_5", 10);
+            if (value >= 10) unlockOffline(uuid, "artifact_10", 20);
+        }
+        if (stat.equals("enchants_applied")) {
+            if (value >= 1) unlockOffline(uuid, "enchant_1", 3);
+            if (value >= 10) unlockOffline(uuid, "enchant_10", 12);
+            if (value >= 25) unlockOffline(uuid, "enchant_25", 25);
+        }
+        if (stat.equals("winter_events")) {
+            if (value >= 1) unlockOffline(uuid, "winter_event_1", 3);
+            if (value >= 5) unlockOffline(uuid, "winter_event_5", 10);
+            if (value >= 10) unlockOffline(uuid, "winter_event_10", 20);
         }
         if (stat.equals("snow_joins") && value >= 1) unlockOffline(uuid, "snow_1", 2);
-        if (stat.equals("snow_hits") && value >= 100) unlockOffline(uuid, "snow_100", 8);
+        if (stat.equals("snow_hits")) {
+            if (value >= 100) unlockOffline(uuid, "snow_100", 8);
+            if (value >= 500) unlockOffline(uuid, "snow_500", 20);
+        }
         if (stat.equals("grinch_kills")) {
             if (value >= 1) unlockOffline(uuid, "grinch_1", 10);
             if (value >= 5) unlockOffline(uuid, "grinch_5", 25);
+            if (value >= 10) unlockOffline(uuid, "grinch_10", 50);
         }
     }
 
@@ -198,6 +251,13 @@ public class ProgressManager {
         return rows.stream().limit(limit).toList();
     }
 
+
+    public void recordArtifactUse(Player player, String artifactId) {
+        String marker = "players." + player.getUniqueId() + ".used_artifacts." + artifactId;
+        if (data.getBoolean(marker)) return;
+        data.set(marker, true);
+        addStat(player, "artifact_uses", 1);
+    }
 
     public void addPendingReward(UUID uuid, String name, int emeralds, int experienceBottles,
                                  int diamonds, boolean goldenGift) {
