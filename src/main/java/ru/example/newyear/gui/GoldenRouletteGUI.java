@@ -109,10 +109,16 @@ public class GoldenRouletteGUI {
 
     private void giveReward(Player player, String rewardId) {
         String path = "golden-roulette.rewards." + rewardId;
+        String rewardType = plugin.getConfigManager().getSettings().getString(path + ".type", "").toLowerCase(java.util.Locale.ROOT);
         String potionId = plugin.getConfigManager().getSettings().getString(path + ".potion-id", "");
-        ItemStack item = potionId.isBlank()
-                ? new ItemStack(rewardMaterial(rewardId), getRewardAmount(rewardId))
-                : plugin.getPotionManager().createPotion(potionId);
+        ItemStack item;
+        if (rewardType.equals("special-item") && plugin.getConfigManager().getSettings().getString(path + ".item-id", "").equals("mega_bulldozer")) {
+            item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
+        } else {
+            item = potionId.isBlank()
+                    ? new ItemStack(rewardMaterial(rewardId), getRewardAmount(rewardId))
+                    : plugin.getPotionManager().createPotion(potionId);
+        }
         if (item == null) item = new ItemStack(Material.POTION);
         Map<Integer, ItemStack> left = player.getInventory().addItem(item);
         left.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
