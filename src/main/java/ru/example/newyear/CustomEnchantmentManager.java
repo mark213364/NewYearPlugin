@@ -469,6 +469,10 @@ public class CustomEnchantmentManager implements Listener {
                 Material cooked = smeltDrop(output.getType());
                 if (cooked != null) output.setType(cooked);
             }
+            if (magnet && isMagnetValuable(output.getType())) {
+                giveOrDrop(player, block.getLocation(), output);
+                continue;
+            }
             Item entity = block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), output);
             if (magnet) {
                 Vector pull = player.getLocation().add(0, 0.8, 0).toVector()
@@ -571,9 +575,50 @@ public class CustomEnchantmentManager implements Listener {
         if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enabled", true)
                 || !plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.magnet.enabled", true)
                 || level(player.getInventory().getItemInMainHand(), "magnet") <= 0) return;
-        for (Item item : event.getItems()) {
+        Iterator<Item> iterator = event.getItems().iterator();
+        while (iterator.hasNext()) {
+            Item item = iterator.next();
+            ItemStack stack = item.getItemStack();
+            if (isMagnetValuable(stack.getType())) {
+                Location dropLocation = item.getLocation();
+                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(stack.clone());
+                iterator.remove();
+                item.remove();
+                for (ItemStack leftover : leftovers.values()) {
+                    player.getWorld().dropItemNaturally(dropLocation, leftover);
+                }
+                continue;
+            }
             Vector pull = player.getLocation().add(0, 0.8, 0).toVector().subtract(item.getLocation().toVector());
             if (pull.lengthSquared() > 0.01) item.setVelocity(pull.normalize().multiply(0.45));
         }
+    }
+
+    private void giveOrDrop(Player player, org.bukkit.Location location, ItemStack stack) {
+        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(stack.clone());
+        for (ItemStack leftover : leftovers.values()) {
+            player.getWorld().dropItemNaturally(location, leftover);
+        }
+    }
+
+    private boolean isMagnetValuable(Material material) {
+        return switch (material) {
+            case COAL, CHARCOAL, RAW_IRON, RAW_GOLD, RAW_COPPER,
+                    IRON_INGOT, GOLD_INGOT, COPPER_INGOT,
+                    DIAMOND, EMERALD, LAPIS_LAZULI, REDSTONE,
+                    QUARTZ, AMETHYST_SHARD, NETHERITE_SCRAP, NETHERITE_INGOT,
+                    ANCIENT_DEBRIS, DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE,
+                    EMERALD_ORE, DEEPSLATE_EMERALD_ORE,
+                    LAPIS_ORE, DEEPSLATE_LAPIS_ORE,
+                    REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE,
+                    COAL_ORE, DEEPSLATE_COAL_ORE,
+                    IRON_ORE, DEEPSLATE_IRON_ORE,
+                    GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE,
+                    COPPER_ORE, DEEPSLATE_COPPER_ORE,
+                    NETHER_QUARTZ_ORE,
+                    DIAMOND_BLOCK, EMERALD_BLOCK, LAPIS_BLOCK, REDSTONE_BLOCK,
+                    COAL_BLOCK, IRON_BLOCK, GOLD_BLOCK, COPPER_BLOCK, NETHERITE_BLOCK -> true;
+            default -> false;
+        };
     }
 }
