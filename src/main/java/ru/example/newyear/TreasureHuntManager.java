@@ -23,6 +23,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.configuration.file.YamlConfiguration;
+import java.io.File;
+import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,15 +46,21 @@ public class TreasureHuntManager {
     private long openingEndsAt;
     private boolean openingCompleted;
     private Location activeChest;
+    private final File stateFile;
+    private final YamlConfiguration savedState;
+    private long expiryAtMillis;
 
     public TreasureHuntManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.treasureChestKey = new NamespacedKey(plugin, "treasure_hunt_chest");
         this.spawnerItemKey = new NamespacedKey(plugin, "treasure_spawner_type");
+        this.stateFile = new File(plugin.getDataFolder(), "treasure-hunt-state.yml");
+        this.savedState = YamlConfiguration.loadConfiguration(stateFile);
     }
 
     public void start() {
         stopSchedule();
+        restoreEventState();
         if (!plugin.getConfigManager().getSettings().getBoolean("treasure-hunt.enabled", true)) {
             return;
         }
@@ -106,6 +115,8 @@ public class TreasureHuntManager {
 
         long lifetime = Math.max(1L,
                 plugin.getConfigManager().getSettings().getLong("treasure-hunt.lifetime-minutes", 15L));
+        expiryAtMillis = System.currentTimeMillis() + lifetime * 60_000L;
+        saveEventState();
         expiryTask = Bukkit.getScheduler().runTaskLater(plugin, () -> removeChest(true),
                 lifetime * 60L * 20L);
 
@@ -328,6 +339,7 @@ public class TreasureHuntManager {
 
         openingPlayer = player.getUniqueId();
         openingEndsAt = System.currentTimeMillis() + 180_000L;
+        saveEventState();
         createOpeningBossBar();
         Bukkit.broadcastMessage("§b❄ §fИгрок §b" + player.getName()
                 + " §fначал открывать праздничный сундук! §7(3 минуты)");
@@ -352,6 +364,7 @@ public class TreasureHuntManager {
                 openingCompleted = true;
                 openingPlayer = null;
                 scheduleOpenedChestRemoval();
+                saveEventState();
                 Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт! §fВсе игроки могут забрать добычу. §7Он исчезнет через 5 минут.");
                 if (opener != null && opener.isOnline()) openTreasureInventory(opener);
             }
@@ -415,8 +428,10 @@ public class TreasureHuntManager {
         long lifetime = Math.max(1L,
                 plugin.getConfigManager().getSettings().getLong("treasure-hunt.opened-lifetime-minutes", 5L));
         long lifetimeMillis = lifetime * 60_000L;
-        openingEndsAt = System.currentTimeMillis() + lifetimeMillis;
+        if (expiryAtMillis <= System.currentTimeMillis()) expiryAtMillis = System.currentTimeMillis() + lifetimeMillis;
+        openingEndsAt = expiryAtMillis;
         updateOpeningBossBar(lifetimeMillis, lifetimeMillis, "Исчезнет через");
+        saveEventState();
         openedChestTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (activeChest == null || !isTreasureChest(activeChest.getBlock())) {
                 removeChest(false);
@@ -445,6 +460,7 @@ public class TreasureHuntManager {
         openingPlayer = null;
         openingEndsAt = 0L;
         openingCompleted = false;
+        saveEventState();
     }
 
     public boolean isTreasureChest(Block block) {
@@ -492,6 +508,11 @@ public class TreasureHuntManager {
         cancelExpiry();
         cancelParticleTask();
         hideOpeningBossBar();
+        expiryAtMillis = 0L;
+        savedState.set("active", false);
+        try { savedState.save(stateFile); } catch (IOException ex) {
+            plugin.getLogger().warning("Не удалось очистить состояние охоты: " + ex.getMessage());
+        }
         if (expired) Bukkit.broadcastMessage("§b❄ §7Время поиска праздничного сундука истекло.");
     }
 
@@ -506,10 +527,89 @@ public class TreasureHuntManager {
         removeChest(false);
     }
 
+    public void shutdown() {
+        stopSchedule();
+        cancelParticleTask();
+        cancelExpiry();
+        if (openingTask != null) { openingTask.cancel(); openingTask = null; }
+        if (openedChestTask != null) { openedChestTask.cancel(); openedChestTask = null; }
+        hideOpeningBossBar();
+        saveEventState();
+    }
+
     public void stop() {
         cancelOpening(null);
         stopSchedule();
         removeChest(false);
+    }
+
+    private void saveEventState() {
+        savedState.set("active", activeChest != null);
+        if (activeChest != null && activeChest.getWorld() != null) {
+            savedState.set("world", activeChest.getWorld().getName());
+            savedState.set("x", activeChest.getBlockX());
+            savedState.set("y", activeChest.getBlockY());
+            savedState.set("z", activeChest.getBlockZ());
+            savedState.set("expiry-at", expiryAtMillis);
+            savedState.set("opening-completed", openingCompleted);
+            savedState.set("opening-deadline", openingTask == null ? 0L : openingEndsAt);
+        }
+        try {
+            if (!stateFile.getParentFile().exists()) stateFile.getParentFile().mkdirs();
+            savedState.save(stateFile);
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Не удалось сохранить состояние охоты за подарками: " + ex.getMessage());
+        }
+    }
+
+    private void restoreEventState() {
+        if (!savedState.getBoolean("active", false)) return;
+        World world = Bukkit.getWorld(savedState.getString("world", ""));
+        if (world == null) return;
+        Location restored = new Location(world, savedState.getInt("x"), savedState.getInt("y"), savedState.getInt("z"));
+        if (!isTreasureChest(restored.getBlock())) {
+            savedState.set("active", false);
+            saveEventState();
+            return;
+        }
+        activeChest = restored;
+        expiryAtMillis = savedState.getLong("expiry-at", 0L);
+        openingCompleted = savedState.getBoolean("opening-completed", false);
+        openingEndsAt = savedState.getLong("opening-deadline", 0L);
+        startChestEffects();
+        long now = System.currentTimeMillis();
+        if (openingCompleted) {
+            if (expiryAtMillis <= now) { removeChest(true); return; }
+            scheduleOpenedChestRemoval();
+            Bukkit.broadcastMessage("§b❄ §fВосстановлен открытый праздничный сундук.");
+        } else if (openingEndsAt > now) {
+            resumeOpeningAfterRestart();
+            Bukkit.broadcastMessage("§b❄ §fВосстановлено открытие праздничного сундука.");
+        } else {
+            long remaining = Math.max(1L, expiryAtMillis - now);
+            expiryTask = Bukkit.getScheduler().runTaskLater(plugin, () -> removeChest(true), remaining / 50L);
+            Bukkit.broadcastMessage("§b❄ §fВосстановлена активная охота за подарками.");
+        }
+    }
+
+    private void resumeOpeningAfterRestart() {
+        createOpeningBossBar();
+        openingTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (activeChest == null || !isTreasureChest(activeChest.getBlock())) {
+                removeChest(false);
+                return;
+            }
+            long remaining = Math.max(0L, openingEndsAt - System.currentTimeMillis());
+            updateOpeningBossBar(remaining, 180_000L, "Откроется через");
+            if (remaining <= 0L) {
+                openingTask.cancel();
+                openingTask = null;
+                openingCompleted = true;
+                scheduleOpenedChestRemoval();
+                saveEventState();
+                Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт после восстановления события!");
+            }
+        }, 0L, 20L);
     }
 
     public void placeSpawner(Block block, ItemStack item) {
