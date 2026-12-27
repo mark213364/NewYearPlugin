@@ -40,8 +40,8 @@ public class ConfigManager {
             if (in != null) {
                 FileConfiguration defaults = YamlConfiguration.loadConfiguration(
                         new InputStreamReader(in, StandardCharsets.UTF_8));
-                settings.setDefaults(defaults);
                 mergeMissing(settings, defaults);
+                settings.setDefaults(defaults);
                 // Keep values from older releases that stored snow-fight settings in config.yml.
                 String[] legacyPaths = {
                         "snow-fight.enabled", "snow-fight.world", "snow-fight.interval-minutes",
@@ -68,8 +68,8 @@ public class ConfigManager {
             if (in != null) {
                 FileConfiguration defaults = YamlConfiguration.loadConfiguration(
                         new InputStreamReader(in, StandardCharsets.UTF_8));
-                loaded.setDefaults(defaults);
                 mergeMissing(loaded, defaults);
+                loaded.setDefaults(defaults);
             }
         } catch (Exception ex) {
             plugin.getLogger().warning("Не удалось загрузить значения " + name + " по умолчанию: " + ex.getMessage());
