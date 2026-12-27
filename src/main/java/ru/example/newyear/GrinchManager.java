@@ -94,7 +94,9 @@ public class GrinchManager implements Listener {
         eventDamageMultiplier = Math.max(0.1, raritySettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
         Zombie boss = (Zombie) location.getWorld().spawnEntity(location, EntityType.ZOMBIE);
         boss.setAdult();
-        boss.setCustomName("§2§lГРИНЧ §a✦ Похититель праздника");
+        String rarityNameForEntity = raritySettings.getString(rarityPath + ".name", "Обычная");
+        String rarityColorForEntity = raritySettings.getString(rarityPath + ".color", "§7");
+        boss.setCustomName("§2§lГРИНЧ §a✦ §8[" + rarityColorForEntity + rarityNameForEntity + "§8] §aПохититель праздника");
         boss.setCustomNameVisible(true);
         boss.setRemoveWhenFarAway(false);
         boss.setCanPickupItems(false);
@@ -446,7 +448,7 @@ public class GrinchManager implements Listener {
             int selected = ThreadLocalRandom.current().nextInt(totalWeight);
             String selectedPath = null;
             for (String itemPath : entries) {
-                selected -= Math.max(0, settings.getInt(itemPath + ".weight", 0));
+                selected -= Math.max(1, settings.getInt(itemPath + ".weight", 1));
                 if (selected < 0) {
                     selectedPath = itemPath;
                     break;
