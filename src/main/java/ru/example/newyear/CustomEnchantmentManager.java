@@ -57,6 +57,24 @@ public class CustomEnchantmentManager implements Listener {
         enchants.put("lumberjack", new Enchant("lumberjack", "Дровосек", "Срубает соединённое дерево целиком.", "I", "B4E36D",
                 Set.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE, Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE)));
         enchants.put("pinger", new Enchant("pinger", "Пингер", "Предупреждает о низкой прочности инструмента.", "I", "D6A7FF", Set.of(Material.values())));
+        enchants.put("vampirism", new Enchant("vampirism", "Вампиризм", "Восстанавливает здоровье при нанесении урона.", "I–II", "E85B78", Set.of(Material.values())));
+        enchants.put("poison", new Enchant("poison", "Яд", "Может отравить противника при ударе.", "I–III", "73C65B", Set.of(Material.values())));
+        enchants.put("detection", new Enchant("detection", "Детекция", "Подсвечивает поражённого противника.", "I–III", "F5D76E", Set.of(Material.values())));
+        enchants.put("oxidation", new Enchant("oxidation", "Окисление", "Быстрее изнашивает броню противника.", "I–III", "B87948", Set.of(Material.values())));
+        enchants.put("experienced", new Enchant("experienced", "Опытный", "Увеличивает опыт за добычу блоков.", "I–III", "56D9C2", Set.of(Material.values())));
+        enchants.put("stupor", new Enchant("stupor", "Ступор", "При ударе булавой замедляет ближайших противников.", "I–III", "9B82D8", Set.of(Material.values())));
+        enchants.put("attraction", new Enchant("attraction", "Притяжение", "Притягивает поражённую цель к владельцу.", "I–III", "66B9E8", Set.of(Material.values())));
+        enchants.put("scout", new Enchant("scout", "Скаут", "Позволяет рывком притянуться к трезубцу.", "I–III", "69D7C2", Set.of(Material.values())));
+        enchants.put("sniper", new Enchant("sniper", "Снайпер", "Увеличивает скорость стрел.", "I–III", "A7C9FF", Set.of(Material.values())));
+        enchants.put("demolition", new Enchant("demolition", "Подрывник", "Снаряды с шансом создают небольшой взрыв без урона блокам.", "I–III", "F08A48", Set.of(Material.values())));
+        enchants.put("jumper", new Enchant("jumper", "Попрыгун", "Усиливает прыжок при надетых ботинках.", "I–III", "C8E86A", Set.of(Material.values())));
+        enchants.put("lavawalker", new Enchant("lavawalker", "Лаваход", "Создаёт безопасную поверхность над лавой.", "I–II", "FF9C43", Set.of(Material.values())));
+        enchants.put("web", new Enchant("web", "Паутина", "Добывает небольшую жилу одинаковых блоков.", "I–III", "C4C4D8", Set.of(Material.values())));
+        enchants.put("unstable", new Enchant("unstable", "Нестабильный", "Инструмент быстрее теряет прочность.", "I–III", "D88DFF", Set.of(Material.values())));
+        enchants.put("heavy", new Enchant("heavy", "Тяжёлый", "После добычи ненадолго замедляет владельца.", "I–III", "9D9D9D", Set.of(Material.values())));
+        enchants.put("corkscrew", new Enchant("corkscrew", "Штопор", "При удержании булавы замедляет падение.", "I–III", "6DC6D1", Set.of(Material.values())));
+        enchants.put("power", new Enchant("power", "Мощность", "Увеличивает урон прочности брони при ударе булавой.", "I–III", "E7B84C", Set.of(Material.values())));
+        enchants.put("return", new Enchant("return", "Возвращение", "Трезубец с шансом возвращается владельцу.", "I–III", "72B8FF", Set.of(Material.values())));
     }
 
     public ItemStack createMegaBulldozer() {
@@ -142,7 +160,16 @@ public class CustomEnchantmentManager implements Listener {
     public boolean supports(String id, Material material) {
         Enchant e = enchants.get(id);
         if (e == null) return false;
-        if (id.equals("magnet") || id.equals("pinger")) return material.name().endsWith("PICKAXE") || material.name().endsWith("AXE") || material.name().endsWith("SHOVEL");
+        String name = material.name();
+        if (id.equals("magnet") || id.equals("pinger") || id.equals("experienced") || id.equals("heavy") || id.equals("unstable"))
+            return name.endsWith("PICKAXE") || name.endsWith("AXE") || name.endsWith("SHOVEL") || name.endsWith("HOE");
+        if (id.equals("vampirism") || id.equals("poison") || id.equals("detection") || id.equals("oxidation") || id.equals("attraction") || id.equals("power") || id.equals("stupor"))
+            return name.endsWith("_SWORD") || material == Material.TRIDENT || material == Material.MACE;
+        if (id.equals("sniper") || id.equals("demolition")) return material == Material.BOW || material == Material.CROSSBOW;
+        if (id.equals("scout") || id.equals("return")) return material == Material.TRIDENT;
+        if (id.equals("jumper") || id.equals("lavawalker")) return name.endsWith("_BOOTS");
+        if (id.equals("corkscrew")) return material == Material.MACE;
+        if (id.equals("web")) return name.endsWith("PICKAXE") || name.endsWith("AXE") || name.endsWith("SHOVEL");
         return e.tools().contains(material);
     }
 
