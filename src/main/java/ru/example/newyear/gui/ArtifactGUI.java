@@ -49,6 +49,12 @@ public class ArtifactGUI {
     public void openDetails(Player player, ArtifactManager.Artifact artifact, ArtifactManager.Kind kind) {
         Inventory inv = Bukkit.createInventory(null, 27, TextUtil.gradient("✦ " + artifact.name()));
         inv.setItem(13, plugin.getArtifactManager().createItem(artifact.id()));
+        boolean equipped = artifact.id().equals(plugin.getArtifactManager().getId(player.getInventory().getHelmet()))
+                || artifact.id().equals(plugin.getArtifactManager().getId(player.getInventory().getItemInOffHand()));
+        inv.setItem(4, button(equipped ? Material.LIME_DYE : Material.GRAY_DYE,
+                equipped ? "§a✦ Сейчас активен" : "§7Не экипирован",
+                equipped ? "§7Бонусы этого артефакта действуют." : "§7Наденьте сферу на голову или талисман во вторую руку.",
+                "§8Бонусы включаются автоматически."));
         inv.setItem(22, button(Material.ARROW, "§eНазад", "§7К коллекции"));
         register(inv, new View(kind, artifact.id()));
         player.openInventory(inv);
