@@ -90,8 +90,8 @@ public class GrinchManager implements Listener {
         boss.setPersistent(true);
         boss.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
         boss.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, eventRarity);
-        double maxHealth = Math.max(1.0, raritySettings.getDouble("grinch.health", 600.0)
-                * Math.max(0.1, raritySettings.getDouble(rarityPath + ".health-multiplier", 1.0)));
+        double maxHealth = Math.max(1.0, Math.min(1024.0, raritySettings.getDouble("grinch.health", 600.0)
+                * Math.max(0.1, raritySettings.getDouble(rarityPath + ".health-multiplier", 1.0))));
         boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHealth);
         boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(Math.max(1.0,
                 raritySettings.getDouble("grinch.attack-damage", 12.0) * eventDamageMultiplier));
