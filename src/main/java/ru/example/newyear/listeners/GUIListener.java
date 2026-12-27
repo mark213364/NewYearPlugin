@@ -28,7 +28,8 @@ public class GUIListener implements Listener {
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
         Inventory top = e.getView().getTopInventory();
-        if (plugin.getArtifactGUI().isInventory(top)
+        if (plugin.getEnchantmentGUI().isInventory(top)
+                || plugin.getArtifactGUI().isInventory(top)
                 || plugin.getHubGUI().isInventory(top)
                 || plugin.getGoldenRouletteGUI().isInventory(top)
                 || plugin.getExchangeGUI().isExchangeInventory(top)
@@ -51,6 +52,13 @@ public class GUIListener implements Listener {
     @EventHandler
     public void onClick(InventoryClickEvent e) {
         Inventory top = e.getView().getTopInventory();
+        if (plugin.getEnchantmentGUI().isInventory(top)) {
+            e.setCancelled(true);
+            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
+                plugin.getEnchantmentGUI().handleClick(player, top, e.getRawSlot());
+            }
+            return;
+        }
         if (plugin.getArtifactGUI().isInventory(top)) {
             e.setCancelled(true);
             if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
