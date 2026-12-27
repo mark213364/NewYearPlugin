@@ -102,14 +102,14 @@ treasure-hunt:
   max-radius: 1200
   loot-rolls-min: 4
   loot-rolls-max: 7
-  # Шанс выбрать уровень редкости: обычный 55%, необычный 25%, редкий 14%, эпический 5%, легендарный 1%.
-  # Внутри выбранного уровня item weight распределяет шанс между предметами этой редкости.
+  # Шанс выбрать редкость каждого броска: обычный 40%, необычный 30%, редкий 20%, эпический 8%, легендарный 2%.
+  # Сумма весов 1000. Внутри редкости item weight выбирает конкретную награду.
   rarity-weights:
-    common: 550
-    uncommon: 250
-    rare: 140
-    epic: 50
-    legendary: 10
+    common: 400
+    uncommon: 300
+    rare: 200
+    epic: 80
+    legendary: 20
 
   # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
   loot:
@@ -443,6 +443,128 @@ treasure-hunt:
       rarity: "Легендарный"
       rarity-color: "§6"
 
+    # Дополнительные награды — усиленный пул редких и высших редкостей.
+    enchanted_diamond_sword:
+      material: DIAMOND_SWORD
+      weight: 12
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        sharpness: 3
+        unbreaking: 3
+        fire_aspect: 2
+    enchanted_diamond_pickaxe:
+      material: DIAMOND_PICKAXE
+      weight: 10
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        efficiency: 3
+        unbreaking: 3
+        fortune: 2
+    diamond_helmet_pro:
+      material: DIAMOND_HELMET
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    diamond_chestplate_pro:
+      material: DIAMOND_CHESTPLATE
+      weight: 8
+      rarity: "Редкий"
+      rarity-color: "§b"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    totem_of_undying:
+      material: TOTEM_OF_UNDYING
+      weight: 12
+      rarity: "Эпический"
+      rarity-color: "§d"
+    enchanted_golden_apple:
+      material: ENCHANTED_GOLDEN_APPLE
+      weight: 10
+      amount-min: 1
+      amount-max: 2
+      rarity: "Эпический"
+      rarity-color: "§d"
+    netherite_sword:
+      material: NETHERITE_SWORD
+      weight: 7
+      rarity: "Эпический"
+      rarity-color: "§d"
+      enchants:
+        sharpness: 3
+        unbreaking: 3
+        fire_aspect: 2
+    netherite_chestplate:
+      material: NETHERITE_CHESTPLATE
+      weight: 6
+      rarity: "Эпический"
+      rarity-color: "§d"
+      enchants:
+        protection: 3
+        unbreaking: 3
+    netherite_pickaxe:
+      material: NETHERITE_PICKAXE
+      weight: 6
+      rarity: "Эпический"
+      rarity-color: "§d"
+      enchants:
+        efficiency: 3
+        unbreaking: 3
+        fortune: 2
+    netherite_block:
+      material: NETHERITE_BLOCK
+      weight: 2
+      rarity: "Легендарный"
+      rarity-color: "§6"
+    elytra:
+      material: ELYTRA
+      weight: 2
+      rarity: "Легендарный"
+      rarity-color: "§6"
+      enchants:
+        unbreaking: 3
+        mending: 1
+    dragon_breath:
+      material: DRAGON_BREATH
+      weight: 3
+      amount-min: 4
+      amount-max: 8
+      rarity: "Легендарный"
+      rarity-color: "§6"
+    shulker_shells:
+      material: SHULKER_SHELL
+      weight: 5
+      amount-min: 2
+      amount-max: 4
+      rarity: "Эпический"
+      rarity-color: "§d"
+    obsidian:
+      material: OBSIDIAN
+      weight: 20
+      amount-min: 8
+      amount-max: 16
+      rarity: "Необычный"
+      rarity-color: "§a"
+    experience_bottles_large:
+      material: EXPERIENCE_BOTTLE
+      weight: 15
+      amount-min: 16
+      amount-max: 32
+      rarity: "Необычный"
+      rarity-color: "§a"
+    emerald_blocks:
+      material: EMERALD_BLOCK
+      weight: 8
+      amount-min: 1
+      amount-max: 2
+      rarity: "Редкий"
+      rarity-color: "§b"
+
 
 # Магические артефакты. Атрибуты указаны в единицах Minecraft.
 # Допустимые ключи: MOVEMENT_SPEED, MAX_HEALTH, ARMOR, ARMOR_TOUGHNESS,
@@ -601,44 +723,45 @@ grinch:
   scale: 2.0
   attack-interval-ticks: 40
   golden-gift-chance: 0.10
-  drop-rolls-min: 1
-  drop-rolls-max: 3
-  # Вес редкости из общего веса 1000: обычный 60%, необычный 25%, редкий 10%, эпический 4%, легендарный 1%.
+  # Босс оставляет 5-8 наград; редкости сбалансированы так, чтобы ценные вещи выпадали регулярно.
+  drop-rolls-min: 5
+  drop-rolls-max: 8
+  # Сумма весов 1000: обычный 45%, необычный 27%, редкий 17%, эпический 8.5%, легендарный 2.5%.
   drop-rarity-weights:
-    common: 600
-    uncommon: 250
-    rare: 100
-    epic: 40
-    legendary: 10
+    common: 450
+    uncommon: 270
+    rare: 170
+    epic: 85
+    legendary: 25
   drops:
     common:
-      material: IRON_INGOT
-      amount-min: 8
-      amount-max: 16
+      material: GOLD_INGOT
+      amount-min: 12
+      amount-max: 24
       name: "Обычный"
       color: "§7"
     uncommon:
       material: GOLDEN_APPLE
-      amount-min: 1
-      amount-max: 2
+      amount-min: 2
+      amount-max: 4
       name: "Необычный"
       color: "§a"
     rare:
       material: DIAMOND
-      amount-min: 2
-      amount-max: 4
+      amount-min: 4
+      amount-max: 8
       name: "Редкий"
       color: "§b"
     epic:
       material: NETHERITE_INGOT
-      amount-min: 1
-      amount-max: 2
+      amount-min: 2
+      amount-max: 4
       name: "Эпический"
       color: "§d"
     legendary:
       material: NETHER_STAR
       amount-min: 1
-      amount-max: 1
+      amount-max: 2
       name: "Легендарный"
       color: "§6"
   rewards:
