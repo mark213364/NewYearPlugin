@@ -71,6 +71,7 @@ public class CustomEnchantmentManager implements Listener {
         Enchant enchant = enchants.get(id);
         ItemStack item = player.getInventory().getItemInMainHand();
         if (enchant == null || item.getType().isAir()) return false;
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enabled", true)) { player.sendMessage("§cОсобые зачарования отключены."); return false; }
         if (!supports(id, item.getType())) return false;
         if (id.equals("bulldozer") && item.getType().name().contains("PICKAXE") == false) return false;
         if (id.equals("autosmelt") && !item.getType().name().endsWith("PICKAXE")) return false;
@@ -115,6 +116,7 @@ public class CustomEnchantmentManager implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enabled", true)) return;
         Player player = event.getPlayer();
         ItemStack tool = player.getInventory().getItemInMainHand();
         UUID uuid = player.getUniqueId();
@@ -175,6 +177,7 @@ public class CustomEnchantmentManager implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onLumberjack(BlockBreakEvent event) {
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enabled", true)) return;
         Player player = event.getPlayer();
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.lumberjack.enabled", true)
@@ -226,7 +229,8 @@ public class CustomEnchantmentManager implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onDrops(BlockDropItemEvent event) {
         Player player = event.getPlayer();
-        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.magnet.enabled", true)
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enabled", true)
+                || !plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.magnet.enabled", true)
                 || level(player.getInventory().getItemInMainHand(), "magnet") <= 0) return;
         for (Item item : event.getItems()) {
             Vector pull = player.getLocation().add(0, 0.8, 0).toVector().subtract(item.getLocation().toVector());
