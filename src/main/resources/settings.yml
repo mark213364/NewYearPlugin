@@ -890,6 +890,13 @@ progress:
     grinch_25: 100
     artifact_13: 40
     enchant_50: 50
+    slayer_1000: 100
+    treasure_100: 100
+    snow_join_10: 10
+    snow_join_50: 35
+    snow_hits_2500: 75
+    snow_hits_5000: 150
+    grinch_50: 200
 
 # Особые зачарования и стакаемые зелья.
 custom-enchantments:
