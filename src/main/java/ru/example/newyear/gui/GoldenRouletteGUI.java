@@ -54,7 +54,7 @@ public class GoldenRouletteGUI {
         }
         final Inventory rollingInventory = inv;
         final int[] step = {0};
-        final Material[] selected = {rollReward()};
+        final String[] selected = {rollReward()};
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             step[0]++;
             selected[0] = rollReward();
