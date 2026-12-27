@@ -554,6 +554,46 @@ grinch:
   scale: 2.0
   attack-interval-ticks: 40
   golden-gift-chance: 0.10
+  drop-rolls-min: 1
+  drop-rolls-max: 3
+  # Вес редкости из общего веса 1000: обычный 60%, необычный 25%, редкий 10%, эпический 4%, легендарный 1%.
+  drop-rarity-weights:
+    common: 600
+    uncommon: 250
+    rare: 100
+    epic: 40
+    legendary: 10
+  drops:
+    common:
+      material: IRON_INGOT
+      amount-min: 8
+      amount-max: 16
+      name: "Обычный"
+      color: "§7"
+    uncommon:
+      material: GOLDEN_APPLE
+      amount-min: 1
+      amount-max: 2
+      name: "Необычный"
+      color: "§a"
+    rare:
+      material: DIAMOND
+      amount-min: 2
+      amount-max: 4
+      name: "Редкий"
+      color: "§b"
+    epic:
+      material: NETHERITE_INGOT
+      amount-min: 1
+      amount-max: 2
+      name: "Эпический"
+      color: "§d"
+    legendary:
+      material: NETHER_STAR
+      amount-min: 1
+      amount-max: 1
+      name: "Легендарный"
+      color: "§6"
   rewards:
     emerald-base: 8
     emerald-percentage: 40
