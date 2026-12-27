@@ -52,7 +52,7 @@ public class ArtifactManager {
         addSphere("wind", "Сфера ветрового странника", "Эпическая", "Слот головы",
                 "Ветер помогает своему владельцу двигаться быстрее.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWIyNGQ1NzhkYWYxZTg2MjRiNjJjZDY0Nzg2NDUyMmEyNmJmY2RjMDJiYWMxMTAyZjljMWQ5ZDgyZDdiMjVkMiJ9fX0=",
-                List.of(b("MOVEMENT_SPEED", .08), b("JUMP_STRENGTH", .05), b("ATTACK_SPEED", .03)), PotionEffectType.SPEED, 0);
+                List.of(b("MOVEMENT_SPEED", .08), b("JUMP_STRENGTH", .05), b("ATTACK_SPEED", 1.0), b("ATTACK_DAMAGE", 1.5)), PotionEffectType.SPEED, 0);
         addSphere("quartz", "Сфера кварцевой стойкости", "Редкая", "Слот головы",
                 "Кварцевая оболочка укрепляет защиту владельца.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWQ5ZDJiNWEwNjQxZjNhN2Q3YWFhYmNhYmYyOTRkNmVlMGY5ZDY2MjE2M2Y1MTYyNmFiODIzNTA5NGMyM2NlYyJ9fX0=",
@@ -76,14 +76,14 @@ public class ArtifactManager {
         addSphere("golem", "Сфера каменного голема", "Легендарная", "Слот головы",
                 "Тяжёлая сила камня делает владельца почти незыблемым.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2JlNmRkOGQ0NTY4YjVjZGY4ZjA1YzM1ODE0OTFkNDFiNDA5OWI4ZjBkNGIxZjUyYzUxNzkwOGE4MzA0YzY2MyJ9fX0=",
-                List.of(b("ARMOR", 3), b("ARMOR_TOUGHNESS", 2), b("KNOCKBACK_RESISTANCE", .10), b("MOVEMENT_SPEED", -.03)), PotionEffectType.SLOWNESS, 0);
+                List.of(b("ARMOR", 3), b("ARMOR_TOUGHNESS", 2), b("KNOCKBACK_RESISTANCE", .10), b("MOVEMENT_SPEED", -.03), b("ATTACK_DAMAGE", 2.5)), PotionEffectType.SLOWNESS, 0);
 
         addTalisman("ember_talisman", "Талисман тлеющего угля", "Редкий",
                 "Тёплый оберег защищает от пламени.", List.of(b("MAX_HEALTH", 1), b("ARMOR", 1)), PotionEffectType.FIRE_RESISTANCE);
         addTalisman("swift_talisman", "Талисман быстрого шага", "Эпический",
                 "Оберег ветра ускоряет движения.", List.of(b("MOVEMENT_SPEED", .05), b("JUMP_STRENGTH", .03)), PotionEffectType.SPEED);
         addTalisman("guardian_talisman", "Талисман хранителя", "Легендарный",
-                "Древний знак усиливает защиту.", List.of(b("ARMOR", 2), b("KNOCKBACK_RESISTANCE", .08)), PotionEffectType.RESISTANCE);
+                "Древний знак усиливает защиту.", List.of(b("ARMOR", 2), b("KNOCKBACK_RESISTANCE", .08), b("ATTACK_DAMAGE", 2.0)), PotionEffectType.RESISTANCE);
         addTalisman("fortune_talisman", "Талисман удачи", "Редкий",
                 "Небольшой оберег, наполненный удачей.", List.of(b("LUCK", 1), b("MAX_HEALTH", 1)), PotionEffectType.LUCK);
     }
@@ -177,7 +177,7 @@ public class ArtifactManager {
 
     private String format(double value, String attribute) {
         if (attribute.equals("MOVEMENT_SPEED") || attribute.equals("KNOCKBACK_RESISTANCE")
-                || attribute.equals("JUMP_STRENGTH")) return String.format(Locale.US, "%.0f%%", value * 100);
+                || attribute.equals("JUMP_STRENGTH") || attribute.equals("SNEAKING_SPEED")) return String.format(Locale.US, "%.0f%%", value * 100);
         return String.format(Locale.US, "%+.1f", value);
     }
     private String attributeLabel(String key) {
@@ -189,6 +189,10 @@ public class ArtifactManager {
             case "KNOCKBACK_RESISTANCE" -> "Сопротивление отбрасыванию";
             case "JUMP_STRENGTH" -> "Сила прыжка";
             case "ATTACK_SPEED" -> "Скорость атаки";
+            case "ATTACK_DAMAGE" -> "Урон атаки";
+            case "MINING_EFFICIENCY" -> "Эффективность копания";
+            case "BLOCK_INTERACTION_RANGE" -> "Дальность взаимодействия с блоками";
+            case "ENTITY_INTERACTION_RANGE" -> "Дальность атаки";
             case "LUCK" -> "Удача";
             default -> key;
         };
