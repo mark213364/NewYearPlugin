@@ -46,9 +46,6 @@ public class ProgressManager {
         achievements.put("enchant_1", "§bМастер чар");
         achievements.put("enchant_10", "§3Знаток зачарований");
         achievements.put("enchant_25", "§3Архимаг зачарований");
-        achievements.put("winter_event_1", "§bЗимний гость");
-        achievements.put("winter_event_5", "§bПостоянный участник");
-        achievements.put("winter_event_10", "§bДуша праздника");
         thresholds.put("kills", 0);
         thresholds.put("treasures", 0);
         thresholds.put("snow_joins", 0);
@@ -104,10 +101,6 @@ public class ProgressManager {
             if (value >= 1) unlock(player, "enchant_1", 3);
             if (value >= 10) unlock(player, "enchant_10", 12);
             if (value >= 25) unlock(player, "enchant_25", 25);
-        } else if (stat.equals("winter_events")) {
-            if (value >= 1) unlock(player, "winter_event_1", 3);
-            if (value >= 5) unlock(player, "winter_event_5", 10);
-            if (value >= 10) unlock(player, "winter_event_10", 20);
         } else if (stat.equals("snow_joins") && value >= 1) {
             unlock(player, "snow_1", 2);
         } else if (stat.equals("snow_hits")) {
@@ -143,11 +136,6 @@ public class ProgressManager {
             if (value >= 1) unlockOffline(uuid, "enchant_1", 3);
             if (value >= 10) unlockOffline(uuid, "enchant_10", 12);
             if (value >= 25) unlockOffline(uuid, "enchant_25", 25);
-        }
-        if (stat.equals("winter_events")) {
-            if (value >= 1) unlockOffline(uuid, "winter_event_1", 3);
-            if (value >= 5) unlockOffline(uuid, "winter_event_5", 10);
-            if (value >= 10) unlockOffline(uuid, "winter_event_10", 20);
         }
         if (stat.equals("snow_joins") && value >= 1) unlockOffline(uuid, "snow_1", 2);
         if (stat.equals("snow_hits")) {
