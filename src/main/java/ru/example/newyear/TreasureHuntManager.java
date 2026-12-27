@@ -46,6 +46,7 @@ public class TreasureHuntManager {
     private long openingEndsAt;
     private boolean openingCompleted;
     private Location activeChest;
+    private String eventRarity = "common";
     private final File stateFile;
     private final YamlConfiguration savedState;
     private long expiryAtMillis;
@@ -110,6 +111,7 @@ public class TreasureHuntManager {
         activeChest = block.getLocation();
 
         Inventory inventory = chest.getBlockInventory();
+        eventRarity = selectEventRarity();
         fillLoot(inventory);
         startChestEffects();
 
@@ -198,51 +200,35 @@ public class TreasureHuntManager {
     }
 
     private void fillLoot(Inventory inventory) {
-        int min = Math.max(1, plugin.getConfigManager().getSettings()
-                .getInt("treasure-hunt.loot-rolls-min", 4));
-        int max = Math.max(min, plugin.getConfigManager().getSettings()
-                .getInt("treasure-hunt.loot-rolls-max", 7));
+        var settings = plugin.getConfigManager().getSettings();
+        String rarityPath = "treasure-hunt.event-rarities." + eventRarity;
+        int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min",
+                settings.getInt("treasure-hunt.loot-rolls-min", 4)));
+        int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max",
+                settings.getInt("treasure-hunt.loot-rolls-max", 7)));
         int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
         for (int i = 0; i < rolls; i++) {
-            ItemStack item = rollLoot();
+            ItemStack item = rollLoot(eventRarity);
             if (item != null) inventory.addItem(item);
         }
     }
 
-    private ItemStack rollLoot() {
+    private ItemStack rollLoot(String eventTier) {
         var settings = plugin.getConfigManager().getSettings();
         var section = settings.getConfigurationSection("treasure-hunt.loot");
         if (section == null) return null;
 
-        String[] tierKeys = {"common", "uncommon", "rare", "epic", "legendary"};
-        String[] tierNames = {"Обычный", "Необычный", "Редкий", "Эпический", "Легендарный"};
-        int tierTotal = 0;
-        for (String tier : tierKeys) tierTotal += Math.max(0, settings.getInt("treasure-hunt.rarity-weights." + tier, 0));
-        String selectedRarity = null;
-        if (tierTotal > 0) {
-            int tierRoll = ThreadLocalRandom.current().nextInt(tierTotal);
-            for (int i = 0; i < tierKeys.length; i++) {
-                tierRoll -= Math.max(0, settings.getInt("treasure-hunt.rarity-weights." + tierKeys[i], 0));
-                if (tierRoll < 0) { selectedRarity = tierNames[i]; break; }
-            }
-        }
         int totalWeight = 0;
         for (String key : section.getKeys(false)) {
-            boolean matchesTier = selectedRarity == null
-                    || settings.getString("treasure-hunt.loot." + key + ".rarity", "Обычный").equalsIgnoreCase(selectedRarity);
-            if (matchesTier) totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
-        }
-        if (totalWeight <= 0) {
-            selectedRarity = null;
-            for (String key : section.getKeys(false)) totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
+            if (settings.getString("treasure-hunt.loot." + key + ".pool", "common").equalsIgnoreCase(eventTier)) {
+                totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
+            }
         }
         if (totalWeight <= 0) return null;
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
         String selected = null;
         for (String key : section.getKeys(false)) {
-            boolean matchesTier = selectedRarity == null
-                    || settings.getString("treasure-hunt.loot." + key + ".rarity", "Обычный").equalsIgnoreCase(selectedRarity);
-            if (!matchesTier) continue;
+            if (!settings.getString("treasure-hunt.loot." + key + ".pool", "common").equalsIgnoreCase(eventTier)) continue;
             roll -= Math.max(0, section.getInt(key + ".weight", 0));
             if (roll < 0) { selected = key; break; }
         }
@@ -297,11 +283,8 @@ public class TreasureHuntManager {
 
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            String rarity = settings.getString(path + ".rarity", "Обычный");
-            String rarityColor = settings.getString(path + ".rarity-color", "§7");
             List<String> lore = meta.hasLore() && meta.getLore() != null
                     ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-            lore.add("§8Редкость: " + rarityColor + rarity);
             meta.setLore(lore);
 
             var enchants = settings.getConfigurationSection(path + ".enchants");
@@ -320,13 +303,33 @@ public class TreasureHuntManager {
         return item;
     }
 
+    private String selectEventRarity() {
+        var settings = plugin.getConfigManager().getSettings();
+        String[] tiers = {"common", "uncommon", "rare", "epic", "legendary"};
+        int total = 0;
+        for (String tier : tiers) total += Math.max(0, settings.getInt("treasure-hunt.event-rarity-weights." + tier, 0));
+        if (total <= 0) return "common";
+        int roll = ThreadLocalRandom.current().nextInt(total);
+        for (String tier : tiers) {
+            roll -= Math.max(0, settings.getInt("treasure-hunt.event-rarity-weights." + tier, 0));
+            if (roll < 0) return tier;
+        }
+        return "common";
+    }
+
     private void broadcastSpawn(Location location) {
         int x = location.getBlockX();
         int y = location.getBlockY();
         int z = location.getBlockZ();
         Bukkit.broadcastMessage("§b§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         Bukkit.broadcastMessage("§b❄ §f§lНОВОГОДНЯЯ ОХОТА §b❄");
+        var settings = plugin.getConfigManager().getSettings();
+        String rarityPath = "treasure-hunt.event-rarities." + eventRarity;
+        String rarityName = settings.getString(rarityPath + ".name", "Обычная");
+        String rarityColor = settings.getString(rarityPath + ".color", "§7");
         Bukkit.broadcastMessage("§fВ обычном мире появился §bпраздничный сундук§f!");
+        Bukkit.broadcastMessage("§fРедкость ивента: " + rarityColor + "§l" + rarityName
+                + " §8| §fЦенность добычи: " + rarityColor + rarityName);
         Bukkit.broadcastMessage("§bКоординаты: §fX: §b" + x + " §fY: §b" + y + " §fZ: §b" + z);
         Bukkit.broadcastMessage("§7Кто первым доберётся — тот сможет забрать лучшие находки!");
         Bukkit.broadcastMessage("§b§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
@@ -576,6 +579,7 @@ public class TreasureHuntManager {
             savedState.set("x", activeChest.getBlockX());
             savedState.set("y", activeChest.getBlockY());
             savedState.set("z", activeChest.getBlockZ());
+            savedState.set("event-rarity", eventRarity);
             savedState.set("expiry-at", expiryAtMillis);
             savedState.set("opening-completed", openingCompleted);
             savedState.set("opening-deadline", openingTask == null ? 0L : openingEndsAt);
@@ -600,6 +604,7 @@ public class TreasureHuntManager {
             return;
         }
         activeChest = restored;
+        eventRarity = savedState.getString("event-rarity", "common");
         expiryAtMillis = savedState.getLong("expiry-at", 0L);
         openingCompleted = savedState.getBoolean("opening-completed", false);
         openingEndsAt = savedState.getLong("opening-deadline", 0L);
