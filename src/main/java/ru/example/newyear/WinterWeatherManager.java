@@ -107,27 +107,34 @@ public class WinterWeatherManager {
         if (!settings.getBoolean("winter.enabled", true)
                 || !settings.getBoolean("winter.snow.enabled", true)) return;
 
-        // Minecraft clients only render particles near players. Fill the full visible
-        // area around each player, rather than a tiny 3-4 block circle.
+        // Emit snowfall throughout all loaded chunks of every configured winter world.
+        // Work in batches every 5 ticks (0.25 s) to avoid a single huge server tick.
+        if (snowfallChunks.isEmpty()) {
+            for (World world : Bukkit.getWorlds()) {
+                if (!isWinterWorld(world)) continue;
+                for (Chunk chunk : world.getLoadedChunks()) {
+                    snowfallChunks.add(chunk);
+                }
+            }
+        }
+
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            World world = player.getWorld();
-            if (!isWinterWorld(world)) continue;
+        for (int i = 0; i < 16; i++) {
+            Chunk chunk = snowfallChunks.poll();
+            if (chunk == null) break;
+            if (!chunk.isLoaded()) continue;
 
-            int centerX = player.getLocation().getBlockX();
-            int centerZ = player.getLocation().getBlockZ();
-            for (int i = 0; i < 48; i++) {
-                double angle = random.nextDouble(0, Math.PI * 2);
-                double radius = Math.sqrt(random.nextDouble()) * 32.0;
-                int x = centerX + (int) (Math.cos(angle) * radius);
-                int z = centerZ + (int) (Math.sin(angle) * radius);
-                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
-
+            World world = chunk.getWorld();
+            int baseX = chunk.getX() << 4;
+            int baseZ = chunk.getZ() << 4;
+            for (int p = 0; p < 4; p++) {
+                int x = baseX + random.nextInt(16);
+                int z = baseZ + random.nextInt(16);
                 int groundY = world.getHighestBlockYAt(x, z);
                 double y = Math.min(world.getMaxHeight() - 2,
-                        groundY + 8 + random.nextDouble(0, 10));
+                        groundY + 10 + random.nextDouble(0, 12));
                 world.spawnParticle(Particle.SNOWFLAKE, x + 0.5, y, z + 0.5,
-                        3, 1.8, 3.5, 1.8, 0.015);
+                        5, 1.5, 4.0, 1.5, 0.01);
             }
         }
     }
