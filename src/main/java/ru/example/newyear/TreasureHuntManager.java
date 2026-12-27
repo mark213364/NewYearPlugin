@@ -334,10 +334,18 @@ public class TreasureHuntManager {
 
         List<String> eligible = new ArrayList<>();
         int totalWeight = 0;
+        List<String> allowedPools = switch (eventTier.toLowerCase(Locale.ROOT)) {
+            case "common" -> List.of("common");
+            case "uncommon" -> List.of("uncommon", "common");
+            case "rare" -> List.of("rare", "uncommon");
+            case "epic" -> List.of("epic", "rare");
+            case "legendary" -> List.of("legendary", "epic", "rare");
+            default -> List.of("common");
+        };
         for (String key : section.getKeys(false)) {
             String pool = lootPoolForKey(settings, key);
             int weight = Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
-            if (pool.equalsIgnoreCase(eventTier) && weight > 0) {
+            if (allowedPools.contains(pool.toLowerCase(Locale.ROOT)) && weight > 0) {
                 eligible.add(key);
                 totalWeight += weight;
             }
