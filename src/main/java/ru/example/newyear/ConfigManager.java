@@ -1,5 +1,6 @@
 package ru.example.newyear;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -40,6 +41,7 @@ public class ConfigManager {
                 FileConfiguration defaults = YamlConfiguration.loadConfiguration(
                         new InputStreamReader(in, StandardCharsets.UTF_8));
                 settings.setDefaults(defaults);
+                mergeMissing(settings, defaults);
                 // Keep values from older releases that stored snow-fight settings in config.yml.
                 String[] legacyPaths = {
                         "snow-fight.enabled", "snow-fight.world", "snow-fight.interval-minutes",
@@ -67,11 +69,30 @@ public class ConfigManager {
                 FileConfiguration defaults = YamlConfiguration.loadConfiguration(
                         new InputStreamReader(in, StandardCharsets.UTF_8));
                 loaded.setDefaults(defaults);
+                mergeMissing(loaded, defaults);
             }
         } catch (Exception ex) {
             plugin.getLogger().warning("Не удалось загрузить значения " + name + " по умолчанию: " + ex.getMessage());
         }
         return loaded;
+    }
+
+    private void mergeMissing(ConfigurationSection target, ConfigurationSection defaults) {
+        for (String key : defaults.getKeys(false)) {
+            String path = key;
+            if (defaults.isConfigurationSection(path)) {
+                if (!target.isConfigurationSection(path)) {
+                    if (!target.contains(path)) target.createSection(path);
+                }
+                ConfigurationSection targetSection = target.getConfigurationSection(path);
+                ConfigurationSection defaultSection = defaults.getConfigurationSection(path);
+                if (targetSection != null && defaultSection != null) {
+                    mergeMissing(targetSection, defaultSection);
+                }
+            } else if (!target.contains(path)) {
+                target.set(path, defaults.get(path));
+            }
+        }
     }
 
     public FileConfiguration getEnchantments() { return enchantments; }
