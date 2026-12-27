@@ -11,6 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -32,6 +33,8 @@ public class GrinchManager implements Listener {
     private final NamespacedKey rarityKey;
     private String eventRarity = "common";
     private double eventDamageMultiplier = 1.0;
+    // Scales incoming damage when the requested health exceeds Minecraft's 1024 HP attribute cap.
+    private double eventDamageTakenMultiplier = 1.0;
     private final Map<UUID, Double> damage = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
     private final Set<UUID> minionIds = new HashSet<>();
@@ -98,8 +101,10 @@ public class GrinchManager implements Listener {
         boss.setPersistent(true);
         boss.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
         boss.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, eventRarity);
-        double maxHealth = Math.max(1.0, Math.min(1024.0, raritySettings.getDouble("grinch.health", 600.0)
-                * Math.max(0.1, raritySettings.getDouble(rarityPath + ".health-multiplier", 1.0))));
+        double requestedMaxHealth = Math.max(1.0, raritySettings.getDouble("grinch.health", 600.0)
+                * Math.max(0.1, raritySettings.getDouble(rarityPath + ".health-multiplier", 1.0)));
+        double maxHealth = Math.min(1024.0, requestedMaxHealth);
+        eventDamageTakenMultiplier = maxHealth / requestedMaxHealth;
         boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHealth);
         boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(Math.max(1.0,
                 raritySettings.getDouble("grinch.attack-damage", 12.0) * eventDamageMultiplier));
@@ -114,7 +119,8 @@ public class GrinchManager implements Listener {
         saveBossState(boss);
         String rarityDisplay = raritySettings.getString(rarityPath + ".name", "Обычная");
         String rarityColor = raritySettings.getString(rarityPath + ".color", "§7");
-        bar = Bukkit.createBossBar("§2§lГРИНЧ §8[" + rarityColor + rarityDisplay + "§8] §a" + (int) maxHealth + " / " + (int) maxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
+        double displayedMaxHealth = maxHealth / eventDamageTakenMultiplier;
+        bar = Bukkit.createBossBar("§2§lГРИНЧ §8[" + rarityColor + rarityDisplay + "§8] §a" + (int) displayedMaxHealth + " / " + (int) displayedMaxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendTitle("§2§lГРИНЧ!", "§aОн пришёл испортить праздник!", 10, 70, 20);
@@ -127,7 +133,7 @@ public class GrinchManager implements Listener {
         int z = boss.getLocation().getBlockZ();
         Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ПОЯВИЛСЯ! §aОтправляйтесь на бой!");
         Bukkit.broadcastMessage("§fРедкость ивента: " + rarityColor + "§l" + rarityDisplay
-                + " §8| §fЗдоровье: §c" + (int) maxHealth + " HP §8| §fУрон: §c"
+                + " §8| §fЗдоровье: §c" + (int) displayedMaxHealth + " HP §8| §fУрон: §c"
                 + String.format(Locale.ROOT, "%.1f", raritySettings.getDouble("grinch.attack-damage", 12.0) * eventDamageMultiplier));
         Bukkit.broadcastMessage("§bКоординаты Гринча: §f" + worldName + " §eX: " + x + " Y: " + y + " Z: " + z);
         long attackInterval = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.attack-interval-ticks", 40L));
@@ -226,7 +232,7 @@ public class GrinchManager implements Listener {
             bar.setProgress(Math.max(0, Math.min(1, hp / max)));
             String rarityName = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".name", "Обычная");
             String rarityColor = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".color", "§7");
-            bar.setTitle("§2§lГРИНЧ §8[" + rarityColor + rarityName + "§8] §a" + (int) hp + " / " + (int) max + " HP");
+            bar.setTitle("§2§lГРИНЧ §8[" + rarityColor + rarityName + "§8] §a" + (int) (hp / eventDamageTakenMultiplier) + " / " + (int) (max / eventDamageTakenMultiplier) + " HP");
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p.getWorld().equals(boss.getWorld()) && p.getLocation().distanceSquared(boss.getLocation()) < 1600) {
                     if (!bar.getPlayers().contains(p)) bar.addPlayer(p);
@@ -277,6 +283,12 @@ public class GrinchManager implements Listener {
             boss.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 60, 1, false, false));
             boss.getWorld().spawnParticle(Particle.SNOWFLAKE, boss.getLocation().add(0, 1, 0), 35, 1, 1, 1, 0.06);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBossDamageReduction(EntityDamageEvent event) {
+        if (!isBoss(event.getEntity())) return;
+        event.setDamage(event.getDamage() * eventDamageTakenMultiplier);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -475,8 +487,15 @@ public class GrinchManager implements Listener {
             }
             bossId = boss.getUniqueId();
             eventRarity = boss.getPersistentDataContainer().getOrDefault(rarityKey, PersistentDataType.STRING, "common");
-            eventDamageMultiplier = Math.max(0.1, plugin.getConfigManager().getSettings()
+            var restoredSettings = plugin.getConfigManager().getSettings();
+            eventDamageMultiplier = Math.max(0.1, restoredSettings
                     .getDouble("grinch.rarities." + eventRarity + ".damage-multiplier", 1.0));
+            double requestedMaxHealth = Math.max(1.0, restoredSettings.getDouble("grinch.health", 600.0)
+                    * Math.max(0.1, restoredSettings.getDouble("grinch.rarities." + eventRarity + ".health-multiplier", 1.0)));
+            double restoredMaxHealth = Math.min(1024.0, requestedMaxHealth);
+            eventDamageTakenMultiplier = restoredMaxHealth / requestedMaxHealth;
+            boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(restoredMaxHealth);
+            boss.setHealth(Math.min(restoredMaxHealth, boss.getHealth()));
             damage.clear();
             names.clear();
             var damageSection = state.getConfigurationSection("damage");
@@ -492,7 +511,8 @@ public class GrinchManager implements Listener {
             double max = boss.getAttribute(Attribute.MAX_HEALTH).getValue();
             String rarityName = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".name", "Обычная");
             String rarityColor = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".color", "§7");
-            bar = Bukkit.createBossBar("§2§lГРИНЧ §8[" + rarityColor + rarityName + "§8] §a" + (int) boss.getHealth() + " / " + (int) max + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
+            double displayedMaxHealth = max / eventDamageTakenMultiplier;
+            bar = Bukkit.createBossBar("§2§lГРИНЧ §8[" + rarityColor + rarityName + "§8] §a" + (int) (boss.getHealth() / eventDamageTakenMultiplier) + " / " + (int) displayedMaxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
             bar.setVisible(true);
             for (Player player : Bukkit.getOnlinePlayers()) bar.addPlayer(player);
             long interval = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.attack-interval-ticks", 40L));
@@ -536,6 +556,7 @@ public class GrinchManager implements Listener {
         tick = 0;
         eventRarity = "common";
         eventDamageMultiplier = 1.0;
+        eventDamageTakenMultiplier = 1.0;
         state.set("boss", null);
         state.set("damage", null);
         state.set("names", null);
