@@ -32,12 +32,14 @@ public class NewYearPlugin extends JavaPlugin {
     private CustomEnchantmentManager customEnchantmentManager;
     private EnchantmentGUI enchantmentGUI;
     private PotionStackManager potionStackManager;
+    private PotionManager potionManager;
 
     @Override
     public void onEnable() {
         TextUtil.init(this);
         configManager = new ConfigManager(this);
         playerDataManager = new PlayerDataManager(this);
+        potionManager = new PotionManager(this);
         giftManager = new GiftManager(this);
         santaBagManager = new SantaBagManager(this);
         rouletteManager = new RouletteManager(this);
@@ -105,6 +107,7 @@ public class NewYearPlugin extends JavaPlugin {
     public ConfigManager getConfigManager() { return configManager; }
     public org.bukkit.configuration.file.FileConfiguration getEnchantmentsConfig() { return configManager.getEnchantments(); }
     public org.bukkit.configuration.file.FileConfiguration getPotionsConfig() { return configManager.getPotions(); }
+    public PotionManager getPotionManager() { return potionManager; }
     public GiftManager getGiftManager() { return giftManager; }
     public SantaBagManager getSantaBagManager() { return santaBagManager; }
     public PlayerDataManager getPlayerDataManager() { return playerDataManager; }
