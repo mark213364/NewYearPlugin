@@ -332,18 +332,45 @@ public class TreasureHuntManager {
         var section = settings.getConfigurationSection("treasure-hunt.loot");
         if (section == null) return null;
 
+        List<String> eligible = new ArrayList<>();
         int totalWeight = 0;
         for (String key : section.getKeys(false)) {
-            if (settings.getString("treasure-hunt.loot." + key + ".pool", "common").equalsIgnoreCase(eventTier)) {
-                totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
+            String pool = settings.getString("treasure-hunt.loot." + key + ".pool", "common");
+            int weight = Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
+            if (pool.equalsIgnoreCase(eventTier) && weight > 0) {
+                eligible.add(key);
+                totalWeight += weight;
             }
         }
-        if (totalWeight <= 0) return null;
+        // If a server has an older customized settings.yml with an incomplete
+        // high-tier pool, fill from the nearest lower tier rather than creating empty chests.
+        if (eligible.isEmpty()) {
+            String fallbackTier = switch (eventTier) {
+                case "legendary" -> "epic";
+                case "epic" -> "rare";
+                case "rare" -> "uncommon";
+                case "uncommon" -> "common";
+                default -> "common";
+            };
+            for (String key : section.getKeys(false)) {
+                String pool = settings.getString("treasure-hunt.loot." + key + ".pool", "common");
+                int weight = Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
+                if (pool.equalsIgnoreCase(fallbackTier) && weight > 0) {
+                    eligible.add(key);
+                    totalWeight += weight;
+                }
+            }
+            if (eligible.isEmpty()) {
+                plugin.getLogger().severe("Treasure Hunt: no loot entries found for tier " + eventTier
+                        + " or fallback " + fallbackTier + ". Check settings.yml treasure-hunt.loot.");
+                return null;
+            }
+            plugin.getLogger().warning("Treasure Hunt: tier " + eventTier + " has no configured loot; using " + fallbackTier + " pool.");
+        }
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
         String selected = null;
-        for (String key : section.getKeys(false)) {
-            if (!settings.getString("treasure-hunt.loot." + key + ".pool", "common").equalsIgnoreCase(eventTier)) continue;
-            roll -= Math.max(0, section.getInt(key + ".weight", 0));
+        for (String key : eligible) {
+            roll -= Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
             if (roll < 0) { selected = key; break; }
         }
         if (selected == null) return null;
@@ -431,6 +458,26 @@ public class TreasureHuntManager {
         return "common";
     }
 
+    private String rarityDisplayName(String rarity) {
+        return switch (rarity) {
+            case "uncommon" -> "Необычная";
+            case "rare" -> "Редкая";
+            case "epic" -> "Эпическая";
+            case "legendary" -> "Легендарная";
+            default -> "Обычная";
+        };
+    }
+
+    private String rarityDisplayColor(String rarity) {
+        return switch (rarity) {
+            case "uncommon" -> "§a";
+            case "rare" -> "§b";
+            case "epic" -> "§d";
+            case "legendary" -> "§6";
+            default -> "§7";
+        };
+    }
+
     private void broadcastSpawn(Location location) {
         int x = location.getBlockX();
         int y = location.getBlockY();
@@ -439,8 +486,8 @@ public class TreasureHuntManager {
         Bukkit.broadcastMessage("§b❄ §f§lНОВОГОДНЯЯ ОХОТА §b❄");
         var settings = plugin.getConfigManager().getSettings();
         String rarityPath = "treasure-hunt.event-rarities." + eventRarity;
-        String rarityName = settings.getString(rarityPath + ".name", "Обычная");
-        String rarityColor = settings.getString(rarityPath + ".color", "§7");
+        String rarityName = settings.getString(rarityPath + ".name", rarityDisplayName(eventRarity));
+        String rarityColor = settings.getString(rarityPath + ".color", rarityDisplayColor(eventRarity));
         Bukkit.broadcastMessage("§fВ обычном мире появилась группа из §b" + activeChests.size() + " сундуков§f!");
         Bukkit.broadcastMessage("§fРедкость ивента: " + rarityColor + "§l" + rarityName
                 + " §8| §fВремя открытия: §e" + (openingDurationMillis / 60_000L) + " мин.");
@@ -521,9 +568,8 @@ public class TreasureHuntManager {
                 scheduleOpenedChestRemoval();
                 saveEventState();
                 Bukkit.broadcastMessage("§b❄ §aВсе праздничные сундуки открыты! §fЗабирайте добычу из любого сундука. §7Они исчезнут через 5 минут.");
-                if (opener != null && opener.isOnline() && openingChest != null) {
-                    openTreasureInventory(opener, openingChest.getBlock());
-                }
+                // Не открываем инвентарь автоматически: после разблокировки игроки
+                // сами нажимают на любой сундук группы, чтобы открыть его.
             }
         }, 0L, 20L);
         return true;
