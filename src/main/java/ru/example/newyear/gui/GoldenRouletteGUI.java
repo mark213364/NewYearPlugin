@@ -58,9 +58,10 @@ public class GoldenRouletteGUI {
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             step[0]++;
             selected[0] = rollReward();
-            ItemStack icon = new ItemStack(selected[0]);
+            Material iconMaterial = rewardMaterial(selected[0]);
+            ItemStack icon = new ItemStack(iconMaterial);
             ItemMeta meta = icon.getItemMeta();
-            meta.setDisplayName("§e" + selected[0].name());
+            meta.setDisplayName("§e" + selected[0]);
             icon.setItemMeta(meta);
             rollingInventory.setItem(13, icon);
             if (step[0] >= Math.max(1, plugin.getConfigManager().getSettings().getInt("golden-roulette.spin-steps", 22))) {
@@ -68,7 +69,7 @@ public class GoldenRouletteGUI {
                 spinInventories.remove(player.getUniqueId());
                 if (current != null) current.cancel();
                 giveReward(player, selected[0]);
-                player.sendTitle("§6ЗОЛОТАЯ РУЛЕТКА", "§eВаша награда: " + selected[0].name(), 5, 50, 15);
+                player.sendTitle("§6ЗОЛОТАЯ РУЛЕТКА", "§eВаша награда: " + selected[0], 5, 50, 15);
                 player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
             }
         }, 0L, Math.max(1L, plugin.getConfigManager().getSettings().getLong("golden-roulette.spin-delay-ticks", 3L)));
@@ -76,40 +77,43 @@ public class GoldenRouletteGUI {
         spinInventories.put(player.getUniqueId(), rollingInventory);
     }
 
-    private Material rollReward() {
+    private String rollReward() {
         var settings = plugin.getConfigManager().getSettings();
         var section = settings.getConfigurationSection("golden-roulette.rewards");
-        if (section == null) return Material.DIAMOND;
+        if (section == null) return "diamond";
         int total = 0;
         for (String key : section.getKeys(false)) total += Math.max(0, section.getInt(key + ".weight", 0));
-        if (total <= 0) return Material.DIAMOND;
+        if (total <= 0) return "diamond";
         int roll = ThreadLocalRandom.current().nextInt(total);
         for (String key : section.getKeys(false)) {
             roll -= Math.max(0, section.getInt(key + ".weight", 0));
-            if (roll < 0) {
-                Material material = Material.matchMaterial(settings.getString("golden-roulette.rewards." + key + ".material", ""));
-                return material == null ? Material.DIAMOND : material;
-            }
+            if (roll < 0) return key;
         }
-        return Material.DIAMOND;
+        return "diamond";
     }
 
-    private int getRewardAmount(Material material) {
+    private Material rewardMaterial(String key) {
+        String path = "golden-roulette.rewards." + key;
+        Material material = Material.matchMaterial(plugin.getConfigManager().getSettings().getString(path + ".material", "POTION"));
+        return material == null ? Material.POTION : material;
+    }
+
+    private int getRewardAmount(String rewardId) {
         var settings = plugin.getConfigManager().getSettings();
         var section = settings.getConfigurationSection("golden-roulette.rewards");
         if (section != null) {
-            for (String key : section.getKeys(false)) {
-                if (Material.matchMaterial(settings.getString("golden-roulette.rewards." + key + ".material", "")) == material) {
-                    return Math.max(1, settings.getInt("golden-roulette.rewards." + key + ".amount", 1));
-                }
-            }
+            return Math.max(1, settings.getInt("golden-roulette.rewards." + rewardId + ".amount", 1));
         }
         return 1;
     }
 
-    private void giveReward(Player player, Material reward) {
-        int amount = getRewardAmount(reward);
-        ItemStack item = new ItemStack(reward, amount);
+    private void giveReward(Player player, String rewardId) {
+        String path = "golden-roulette.rewards." + rewardId;
+        String potionId = plugin.getConfigManager().getSettings().getString(path + ".potion-id", "");
+        ItemStack item = potionId.isBlank()
+                ? new ItemStack(rewardMaterial(rewardId), getRewardAmount(rewardId))
+                : plugin.getPotionManager().createPotion(potionId);
+        if (item == null) item = new ItemStack(Material.POTION);
         Map<Integer, ItemStack> left = player.getInventory().addItem(item);
         left.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
     }
