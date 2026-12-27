@@ -261,6 +261,7 @@ public class TreasureHuntManager {
         } else if (type.equals("special-item")) {
             String specialId = settings.getString(path + ".item-id", "");
             if (specialId.equals("mega_bulldozer")) item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
+            else if (specialId.equals("gods_touch")) item = plugin.getCustomEnchantmentManager().createGodsTouch();
             else return null;
         } else if (type.equals("gift")) {
             item = plugin.getGiftManager().createGift();
