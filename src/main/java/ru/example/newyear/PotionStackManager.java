@@ -57,7 +57,7 @@ public class PotionStackManager {
 
     private void setStackLimit(ItemStack item, int limit) {
         ItemMeta meta = item.getItemMeta();
-        if (meta == null || meta.getMaxStackSize() == limit) return;
+        if (meta == null || java.util.Objects.equals(meta.getMaxStackSize(), limit)) return;
         meta.setMaxStackSize(limit);
         item.setItemMeta(meta);
     }
