@@ -29,6 +29,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public class GrinchManager implements Listener {
     private final NewYearPlugin plugin;
     private final NamespacedKey key;
+    private final NamespacedKey rarityKey;
+    private String eventRarity = "common";
+    private double eventDamageMultiplier = 1.0;
     private final Map<UUID, Double> damage = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
     private final Set<UUID> minionIds = new HashSet<>();
@@ -44,6 +47,7 @@ public class GrinchManager implements Listener {
     public GrinchManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "grinch_boss");
+        this.rarityKey = new NamespacedKey(plugin, "grinch_rarity");
         this.stateFile = new File(plugin.getDataFolder(), "grinch-state.yml");
         this.state = YamlConfiguration.loadConfiguration(stateFile);
     }
@@ -73,6 +77,10 @@ public class GrinchManager implements Listener {
         }
         damage.clear();
         names.clear();
+        eventRarity = selectEventRarity();
+        var raritySettings = plugin.getConfigManager().getSettings();
+        String rarityPath = "grinch.rarities." + eventRarity;
+        eventDamageMultiplier = Math.max(0.1, raritySettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
         Zombie boss = (Zombie) location.getWorld().spawnEntity(location, EntityType.ZOMBIE);
         boss.setAdult();
         boss.setCustomName("§2§lГРИНЧ §a✦ Похититель праздника");
@@ -81,9 +89,12 @@ public class GrinchManager implements Listener {
         boss.setCanPickupItems(false);
         boss.setPersistent(true);
         boss.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
-        double maxHealth = Math.max(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.health", 600.0));
+        boss.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, eventRarity);
+        double maxHealth = Math.max(1.0, raritySettings.getDouble("grinch.health", 600.0)
+                * Math.max(0.1, raritySettings.getDouble(rarityPath + ".health-multiplier", 1.0)));
         boss.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHealth);
-        boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(Math.max(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.attack-damage", 12.0)));
+        boss.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(Math.max(1.0,
+                raritySettings.getDouble("grinch.attack-damage", 12.0) * eventDamageMultiplier));
         boss.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.34);
         // Attribute.SCALE enlarges both the rendered entity and its collision box.
         boss.getAttribute(Attribute.SCALE).setBaseValue(Math.max(0.5, plugin.getConfigManager().getSettings().getDouble("grinch.scale", 2.0)));
@@ -93,7 +104,9 @@ public class GrinchManager implements Listener {
 
         bossId = boss.getUniqueId();
         saveBossState(boss);
-        bar = Bukkit.createBossBar("§2§lГРИНЧ §a" + (int) maxHealth + " / " + (int) maxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
+        String rarityDisplay = raritySettings.getString(rarityPath + ".name", "Обычная");
+        String rarityColor = raritySettings.getString(rarityPath + ".color", "§7");
+        bar = Bukkit.createBossBar("§2§lГРИНЧ §8[" + rarityColor + rarityDisplay + "§8] §a" + (int) maxHealth + " / " + (int) maxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendTitle("§2§lГРИНЧ!", "§aОн пришёл испортить праздник!", 10, 70, 20);
@@ -105,6 +118,9 @@ public class GrinchManager implements Listener {
         int y = boss.getLocation().getBlockY();
         int z = boss.getLocation().getBlockZ();
         Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ПОЯВИЛСЯ! §aОтправляйтесь на бой!");
+        Bukkit.broadcastMessage("§fРедкость ивента: " + rarityColor + "§l" + rarityDisplay
+                + " §8| §fЗдоровье: §c" + (int) maxHealth + " HP §8| §fУрон: §c"
+                + String.format(Locale.ROOT, "%.1f", raritySettings.getDouble("grinch.attack-damage", 12.0) * eventDamageMultiplier));
         Bukkit.broadcastMessage("§bКоординаты Гринча: §f" + worldName + " §eX: " + x + " Y: " + y + " Z: " + z);
         long attackInterval = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.attack-interval-ticks", 40L));
         attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, attackInterval, attackInterval);
@@ -153,7 +169,7 @@ public class GrinchManager implements Listener {
             guard.setCanPickupItems(false);
             guard.getAttribute(Attribute.MAX_HEALTH).setBaseValue(32.0);
             guard.setHealth(32.0);
-            guard.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(7.0);
+            guard.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(7.0 * eventDamageMultiplier);
             guard.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.29);
             guard.getEquipment().setHelmet(new ItemStack(Material.IRON_HELMET));
             guard.getEquipment().setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
@@ -200,7 +216,9 @@ public class GrinchManager implements Listener {
         double hp = Math.max(0, boss.getHealth());
         if (bar != null) {
             bar.setProgress(Math.max(0, Math.min(1, hp / max)));
-            bar.setTitle("§2§lГРИНЧ §a" + (int) hp + " / " + (int) max + " HP");
+            String rarityName = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".name", "Обычная");
+            String rarityColor = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".color", "§7");
+            bar.setTitle("§2§lГРИНЧ §8[" + rarityColor + rarityName + "§8] §a" + (int) hp + " / " + (int) max + " HP");
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p.getWorld().equals(boss.getWorld()) && p.getLocation().distanceSquared(boss.getLocation()) < 1600) {
                     if (!bar.getPlayers().contains(p)) bar.addPlayer(p);
@@ -235,7 +253,7 @@ public class GrinchManager implements Listener {
             boss.getWorld().spawnParticle(Particle.SNOWFLAKE, center, 100, 3, 0.5, 3, 0.08);
             for (Player player : nearby) {
                 if (player.getLocation().distanceSquared(center) <= 64) {
-                    player.damage(6.0, boss);
+                    player.damage(6.0 * eventDamageMultiplier, boss);
                     Vector knockback = player.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.4);
                     knockback.setY(0.55);
                     player.setVelocity(knockback);
@@ -325,22 +343,12 @@ public class GrinchManager implements Listener {
 
     private void dropGrinchLoot(Location location) {
         var settings = plugin.getConfigManager().getSettings();
-        int min = Math.max(1, settings.getInt("grinch.drop-rolls-min", 1));
-        int max = Math.max(min, settings.getInt("grinch.drop-rolls-max", 3));
+        String rarityPath = "grinch.rarities." + eventRarity;
+        int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min", settings.getInt("grinch.drop-rolls-min", 1)));
+        int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max", settings.getInt("grinch.drop-rolls-max", 3)));
         int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
-        String[] tiers = {"common", "uncommon", "rare", "epic", "legendary"};
-        int total = 0;
-        for (String tier : tiers) total += Math.max(0, settings.getInt("grinch.drop-rarity-weights." + tier, 0));
-        if (total <= 0) return;
+        String path = "grinch.drops." + eventRarity;
         for (int i = 0; i < rolls; i++) {
-            int roll = ThreadLocalRandom.current().nextInt(total);
-            String selectedTier = null;
-            for (String tier : tiers) {
-                roll -= Math.max(0, settings.getInt("grinch.drop-rarity-weights." + tier, 0));
-                if (roll < 0) { selectedTier = tier; break; }
-            }
-            if (selectedTier == null) continue;
-            String path = "grinch.drops." + selectedTier;
             Material material = Material.matchMaterial(settings.getString(path + ".material", "IRON_INGOT"));
             if (material == null || material.isAir()) continue;
             int amountMin = Math.max(1, settings.getInt(path + ".amount-min", 1));
@@ -349,21 +357,7 @@ public class GrinchManager implements Listener {
             ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
             var meta = item.getItemMeta();
             if (meta != null) {
-                String rarity = settings.getString(path + ".name", switch (selectedTier) {
-                    case "common" -> "Обычный";
-                    case "uncommon" -> "Необычный";
-                    case "rare" -> "Редкий";
-                    case "epic" -> "Эпический";
-                    default -> "Легендарный";
-                });
-                String color = settings.getString(path + ".color", switch (selectedTier) {
-                    case "common" -> "§7";
-                    case "uncommon" -> "§a";
-                    case "rare" -> "§b";
-                    case "epic" -> "§d";
-                    default -> "§6";
-                });
-                meta.setLore(List.of("§8Редкость: " + color + rarity, "§7Добыча с Гринча"));
+                meta.setLore(List.of("§7Добыча с Гринча"));
                 item.setItemMeta(meta);
             }
             location.getWorld().dropItemNaturally(location, item);
@@ -386,6 +380,20 @@ public class GrinchManager implements Listener {
             ItemStack potion = plugin.getPotionManager().createPotion(potionId);
             if (potion != null) location.getWorld().dropItemNaturally(location, potion);
         }
+    }
+
+    private String selectEventRarity() {
+        var settings = plugin.getConfigManager().getSettings();
+        String[] tiers = {"common", "uncommon", "rare", "epic", "legendary"};
+        int total = 0;
+        for (String tier : tiers) total += Math.max(0, settings.getInt("grinch.event-rarity-weights." + tier, 0));
+        if (total <= 0) return "common";
+        int roll = ThreadLocalRandom.current().nextInt(total);
+        for (String tier : tiers) {
+            roll -= Math.max(0, settings.getInt("grinch.event-rarity-weights." + tier, 0));
+            if (roll < 0) return tier;
+        }
+        return "common";
     }
 
     private void give(Player player, ItemStack item) {
@@ -440,6 +448,9 @@ public class GrinchManager implements Listener {
                 return;
             }
             bossId = boss.getUniqueId();
+            eventRarity = boss.getPersistentDataContainer().getOrDefault(rarityKey, PersistentDataType.STRING, "common");
+            eventDamageMultiplier = Math.max(0.1, plugin.getConfigManager().getSettings()
+                    .getDouble("grinch.rarities." + eventRarity + ".damage-multiplier", 1.0));
             damage.clear();
             names.clear();
             var damageSection = state.getConfigurationSection("damage");
@@ -453,12 +464,14 @@ public class GrinchManager implements Listener {
                 }
             }
             double max = boss.getAttribute(Attribute.MAX_HEALTH).getValue();
-            bar = Bukkit.createBossBar("§2§lГРИНЧ §a" + (int) boss.getHealth() + " / " + (int) max + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
+            String rarityName = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".name", "Обычная");
+            String rarityColor = plugin.getConfigManager().getSettings().getString("grinch.rarities." + eventRarity + ".color", "§7");
+            bar = Bukkit.createBossBar("§2§lГРИНЧ §8[" + rarityColor + rarityName + "§8] §a" + (int) boss.getHealth() + " / " + (int) max + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
             bar.setVisible(true);
             for (Player player : Bukkit.getOnlinePlayers()) bar.addPlayer(player);
             long interval = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.attack-interval-ticks", 40L));
             attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, interval, interval);
-            Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ВЕРНУЛСЯ! §aПродолжается незавершённая битва.");
+            Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ВЕРНУЛСЯ! §aПродолжается незавершённая битва. §fРедкость: " + rarityColor + rarityName);
         } catch (IllegalArgumentException ex) {
             plugin.getLogger().warning("Сохранённое состояние Гринча повреждено и будет сброшено.");
             state.set("boss", null);
@@ -495,6 +508,8 @@ public class GrinchManager implements Listener {
         damage.clear();
         names.clear();
         tick = 0;
+        eventRarity = "common";
+        eventDamageMultiplier = 1.0;
         state.set("boss", null);
         state.set("damage", null);
         state.set("names", null);
