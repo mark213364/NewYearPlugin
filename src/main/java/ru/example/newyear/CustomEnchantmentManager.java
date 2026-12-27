@@ -71,8 +71,6 @@ public class CustomEnchantmentManager implements Listener {
         enchants.put("jumper", new Enchant("jumper", "Попрыгун", "Усиливает прыжок при ношении зачарованных ботинок.", "I–III", "C8E86A", Set.of(Material.values())));
         enchants.put("lavawalker", new Enchant("lavawalker", "Лаваход", "Временно создаёт безопасную обсидиановую поверхность над лавой.", "I–II", "FF9C43", Set.of(Material.values())));
         enchants.put("web", new Enchant("web", "Паутина", "Копает соединённые блоки того же типа одной жилой.", "I–III", "C4C4D8", Set.of(Material.values())));
-        enchants.put("unstable", new Enchant("unstable", "Нестабильный", "Увеличивает расход прочности инструмента при добыче.", "I–III", "D88DFF", Set.of(Material.values())));
-        enchants.put("heavy", new Enchant("heavy", "Тяжёлый", "После добычи блока ненадолго замедляет владельца.", "I–III", "9D9D9D", Set.of(Material.values())));
         enchants.put("corkscrew", new Enchant("corkscrew", "Штопор", "При удержании булавы во время падения замедляет снижение.", "I–III", "6DC6D1", Set.of(Material.values())));
         enchants.put("power", new Enchant("power", "Мощность", "Увеличивает износ брони противника при ударе булавой.", "I–III", "E7B84C", Set.of(Material.values())));
         enchants.put("return", new Enchant("return", "Возвращение", "С шансом возвращает брошенный трезубец владельцу.", "I–III", "72B8FF", Set.of(Material.values())));
@@ -163,7 +161,7 @@ public class CustomEnchantmentManager implements Listener {
         Enchant e = enchants.get(id);
         if (e == null) return false;
         String name = material.name();
-        if (id.equals("magnet") || id.equals("pinger") || id.equals("experienced") || id.equals("heavy") || id.equals("unstable"))
+        if (id.equals("magnet") || id.equals("pinger") || id.equals("experienced"))
             return name.endsWith("PICKAXE") || name.endsWith("AXE") || name.endsWith("SHOVEL") || name.endsWith("HOE");
         if (id.equals("vampirism") || id.equals("poison") || id.equals("detection") || id.equals("oxidation") || id.equals("attraction") || id.equals("power") || id.equals("stupor"))
             return name.endsWith("_SWORD") || material == Material.TRIDENT || material == Material.MACE;
