@@ -14,6 +14,8 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.block.Chest;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Directional;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -46,6 +48,9 @@ public class TreasureHuntManager {
     private long openingEndsAt;
     private boolean openingCompleted;
     private Location activeChest;
+    private final List<Location> activeChests = new ArrayList<>();
+    private Location openingChest;
+    private long openingDurationMillis = 180_000L;
     private String eventRarity = "common";
     private final File stateFile;
     private final YamlConfiguration savedState;
@@ -88,31 +93,54 @@ public class TreasureHuntManager {
     }
 
     public void spawnEvent() {
+        spawnEvent(null);
+    }
+
+    public void spawnEvent(String forcedRarity) {
         if (isActive()) {
-            Bukkit.broadcastMessage("§b❄ §fОхота за подарками: §7предыдущий сундук ещё не найден!");
+            Bukkit.broadcastMessage("§b❄ §fОхота за подарками: §7предыдущая группа сундуков ещё не найдена!");
             return;
         }
-        Location location = findSpawnLocation();
-        if (location == null) {
-            plugin.getLogger().warning("Treasure Hunt: could not find a safe overworld location.");
+        eventRarity = normalizeRarity(forcedRarity);
+        if (eventRarity == null) {
+            Bukkit.broadcastMessage("§cНеизвестная редкость охоты. Используйте common, uncommon, rare, epic или legendary.");
+            return;
+        }
+        int chestCount = switch (eventRarity) {
+            case "common", "uncommon" -> 1;
+            case "rare" -> 2;
+            case "epic" -> 3;
+            default -> 4;
+        };
+        List<Location> locations = findGroupSpawnLocations(chestCount);
+        if (locations.isEmpty()) {
+            plugin.getLogger().warning("Treasure Hunt: could not find a safe flat location for the chest group.");
             return;
         }
 
-        Block block = location.getBlock();
-        block.setType(Material.CHEST, false);
-        BlockState state = block.getState();
-        if (!(state instanceof Chest chest)) {
-            block.setType(Material.AIR, false);
-            return;
+        activeChests.clear();
+        for (Location location : locations) {
+            Block block = location.getBlock();
+            block.setType(Material.CHEST, false);
+            if (block.getBlockData() instanceof Directional directional) {
+                BlockFace face = directionFromCenter(location, locations);
+                directional.setFacing(face);
+                block.setBlockData(directional, false);
+            }
+            BlockState blockState = block.getState();
+            if (!(blockState instanceof Chest chest)) {
+                for (Location placed : activeChests) placed.getBlock().setType(Material.AIR, false);
+                activeChests.clear();
+                return;
+            }
+            chest.getPersistentDataContainer().set(treasureChestKey, PersistentDataType.BYTE, (byte) 1);
+            chest.update(true, false);
+            activeChests.add(block.getLocation());
+            fillLoot(chest.getBlockInventory());
         }
-
-        chest.getPersistentDataContainer().set(treasureChestKey, PersistentDataType.BYTE, (byte) 1);
-        chest.update(true, false);
-        activeChest = block.getLocation();
-
-        Inventory inventory = chest.getBlockInventory();
-        eventRarity = selectEventRarity();
-        fillLoot(inventory);
+        activeChest = activeChests.get(0).clone();
+        openingCompleted = false;
+        openingDurationMillis = openingDurationForRarity();
         startChestEffects();
 
         long lifetime = Math.max(1L,
@@ -123,6 +151,70 @@ public class TreasureHuntManager {
                 lifetime * 60L * 20L);
 
         broadcastSpawn(activeChest);
+    }
+
+    private String normalizeRarity(String requested) {
+        if (requested == null || requested.isBlank() || requested.equalsIgnoreCase("random")) return selectEventRarity();
+        return switch (requested.toLowerCase(Locale.ROOT)) {
+            case "common", "обычный", "обычная" -> "common";
+            case "uncommon", "необычный", "необычная" -> "uncommon";
+            case "rare", "редкий", "редкая" -> "rare";
+            case "epic", "эпический", "эпическая" -> "epic";
+            case "legendary", "легендарный", "легендарная" -> "legendary";
+            default -> null;
+        };
+    }
+
+    private long openingDurationForRarity() {
+        int minutes = Math.max(1, plugin.getConfigManager().getSettings()
+                .getInt("treasure-hunt.event-rarities." + eventRarity + ".opening-minutes",
+                        eventRarity.equals("common") || eventRarity.equals("uncommon") ? 2
+                                : eventRarity.equals("rare") ? 3 : eventRarity.equals("epic") ? 4 : 5));
+        return minutes * 60_000L;
+    }
+
+    private List<Location> findGroupSpawnLocations(int count) {
+        BlockFace[] faces = count == 1
+                ? new BlockFace[]{BlockFace.NORTH}
+                : count == 2 ? new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH}
+                : count == 3 ? new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH}
+                : new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
+        int[][] offsets = {{0,-1},{1,0},{0,1},{-1,0}};
+        for (int attempt = 0; attempt < 100; attempt++) {
+            Location center = findSpawnLocation();
+            if (center == null) return List.of();
+            List<Location> result = new ArrayList<>();
+            boolean valid = true;
+            for (BlockFace face : faces) {
+                int[] offset = switch (face) {
+                    case NORTH -> offsets[0];
+                    case EAST -> offsets[1];
+                    case SOUTH -> offsets[2];
+                    case WEST -> offsets[3];
+                    default -> offsets[0];
+                };
+                Location chestLoc = center.clone().add(offset[0], 0, offset[1]);
+                Block ground = chestLoc.clone().add(0, -1, 0).getBlock();
+                Block target = chestLoc.getBlock();
+                Block above = chestLoc.clone().add(0, 1, 0).getBlock();
+                if (!ground.getType().isSolid() || ground.isLiquid() || !target.isEmpty() || !above.isEmpty()
+                        || !target.getWorld().getWorldBorder().isInside(chestLoc)) {
+                    valid = false;
+                    break;
+                }
+                result.add(chestLoc);
+            }
+            if (valid) return result;
+        }
+        return List.of();
+    }
+
+    private BlockFace directionFromCenter(Location location, List<Location> group) {
+        // The group uses the four cardinal arms; each chest faces away from the empty center.
+        if (location.getBlockX() < group.stream().mapToInt(Location::getBlockX).average().orElse(location.getBlockX())) return BlockFace.WEST;
+        if (location.getBlockX() > group.stream().mapToInt(Location::getBlockX).average().orElse(location.getBlockX())) return BlockFace.EAST;
+        if (location.getBlockZ() < group.stream().mapToInt(Location::getBlockZ).average().orElse(location.getBlockZ())) return BlockFace.NORTH;
+        return BlockFace.SOUTH;
     }
 
     private Location findSpawnLocation() {
@@ -186,9 +278,11 @@ public class TreasureHuntManager {
             if (world == null || !world.isChunkLoaded(activeChest.getBlockX() >> 4, activeChest.getBlockZ() >> 4)) {
                 return;
             }
-            Location effectLocation = activeChest.clone().add(0.5, 1.15, 0.5);
-            world.spawnParticle(Particle.SNOWFLAKE, effectLocation, 18, 0.45, 0.35, 0.45, 0.01);
-            world.spawnParticle(Particle.END_ROD, effectLocation, 3, 0.25, 0.25, 0.25, 0.005);
+            for (Location chestLocation : activeChests.isEmpty() ? List.of(activeChest) : activeChests) {
+                Location effectLocation = chestLocation.clone().add(0.5, 1.15, 0.5);
+                world.spawnParticle(Particle.SNOWFLAKE, effectLocation, 12, 0.35, 0.3, 0.35, 0.01);
+                world.spawnParticle(Particle.END_ROD, effectLocation, 2, 0.2, 0.2, 0.2, 0.005);
+            }
         }, 0L, 10L);
     }
 
@@ -327,11 +421,15 @@ public class TreasureHuntManager {
         String rarityPath = "treasure-hunt.event-rarities." + eventRarity;
         String rarityName = settings.getString(rarityPath + ".name", "Обычная");
         String rarityColor = settings.getString(rarityPath + ".color", "§7");
-        Bukkit.broadcastMessage("§fВ обычном мире появился §bпраздничный сундук§f!");
+        Bukkit.broadcastMessage("§fВ обычном мире появилась группа из §b" + activeChests.size() + " сундуков§f!");
         Bukkit.broadcastMessage("§fРедкость ивента: " + rarityColor + "§l" + rarityName
-                + " §8| §fЦенность добычи: " + rarityColor + rarityName);
-        Bukkit.broadcastMessage("§bКоординаты: §fX: §b" + x + " §fY: §b" + y + " §fZ: §b" + z);
-        Bukkit.broadcastMessage("§7Кто первым доберётся — тот сможет забрать лучшие находки!");
+                + " §8| §fВремя открытия: §e" + (openingDurationMillis / 60_000L) + " мин.");
+        for (int i = 0; i < activeChests.size(); i++) {
+            Location chest = activeChests.get(i);
+            Bukkit.broadcastMessage("§bСундук " + (i + 1) + ": §fX: §b" + chest.getBlockX()
+                    + " §fY: §b" + chest.getBlockY() + " §fZ: §b" + chest.getBlockZ());
+        }
+        Bukkit.broadcastMessage("§7Нажмите на любой сундук, чтобы запустить общее открытие всей группы!");
         Bukkit.broadcastMessage("§b§m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         for (var player : Bukkit.getOnlinePlayers()) {
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.3f);
@@ -348,9 +446,13 @@ public class TreasureHuntManager {
      * world changes and disconnects do not interrupt the countdown.
      */
     public boolean startOpening(Player player) {
-        if (!isActive() || activeChest == null) return false;
+        return startOpening(player, activeChest == null ? null : activeChest.getBlock());
+    }
+
+    public boolean startOpening(Player player, Block clickedChest) {
+        if (!isActive() || activeChest == null || clickedChest == null || !isTreasureChest(clickedChest)) return false;
         if (openingCompleted) {
-            openTreasureInventory(player);
+            openTreasureInventory(player, clickedChest);
             return true;
         }
         if (openingTask != null) {
@@ -366,12 +468,16 @@ public class TreasureHuntManager {
         }
 
         openingPlayer = player.getUniqueId();
-        openingEndsAt = System.currentTimeMillis() + 180_000L;
+        openingChest = clickedChest.getLocation();
+        openingDurationMillis = openingDurationForRarity();
+        openingEndsAt = System.currentTimeMillis() + openingDurationMillis;
         saveEventState();
         createOpeningBossBar();
+        long minutes = openingDurationMillis / 60_000L;
         Bukkit.broadcastMessage("§b❄ §fИгрок §b" + player.getName()
-                + " §fначал открывать праздничный сундук! §7(3 минуты)");
-        player.sendMessage("§b❄ §fОткрытие началось! Через §e3 минуты §fсундук станет доступен всем.");
+                + " §fначал открывать всю группу праздничных сундуков! §7(" + minutes + " мин.)");
+        player.sendMessage("§b❄ §fОткрытие всей группы началось! Через §e" + minutes
+                + " мин. §fвсе сундуки станут доступны.");
         openingTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (activeChest == null || !isTreasureChest(activeChest.getBlock())) {
                 removeChest(false);
@@ -383,7 +489,7 @@ public class TreasureHuntManager {
             if (opener != null && opener.isOnline()) {
                 opener.sendActionBar(Component.text("❄ Открытие сундука: " + remaining + " сек."));
             }
-            updateOpeningBossBar(remainingMillis, 180_000L, "Откроется через");
+            updateOpeningBossBar(remainingMillis, openingDurationMillis, "Откроется через");
             if (remaining <= 0L) {
                 if (openingTask != null) {
                     openingTask.cancel();
@@ -394,19 +500,21 @@ public class TreasureHuntManager {
                 expiryAtMillis = 0L;
                 scheduleOpenedChestRemoval();
                 saveEventState();
-                Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт! §fВсе игроки могут забрать добычу. §7Он исчезнет через 5 минут.");
-                if (opener != null && opener.isOnline()) openTreasureInventory(opener);
+                Bukkit.broadcastMessage("§b❄ §aВсе праздничные сундуки открыты! §fЗабирайте добычу из любого сундука. §7Они исчезнут через 5 минут.");
+                if (opener != null && opener.isOnline() && openingChest != null) {
+                    openTreasureInventory(opener, openingChest.getBlock());
+                }
             }
         }, 0L, 20L);
         return true;
     }
 
-    private void openTreasureInventory(Player player) {
-        if (activeChest == null || !isTreasureChest(activeChest.getBlock())) return;
-        BlockState state = activeChest.getBlock().getState();
+    private void openTreasureInventory(Player player, Block selectedBlock) {
+        if (selectedBlock == null || !isTreasureChest(selectedBlock)) return;
+        BlockState state = selectedBlock.getState();
         if (state instanceof Chest chest) {
             player.openInventory(chest.getBlockInventory());
-            player.sendMessage("§b❄ §aСундук открыт! Забирайте добычу.");
+            player.sendMessage("§b❄ §aСундук открыт! Забирайте добычу из этой части группы.");
         }
     }
 
@@ -417,8 +525,11 @@ public class TreasureHuntManager {
 
     private void createOpeningBossBar() {
         hideOpeningBossBar();
-        openingBossBar = Bukkit.createBossBar("§b❄ Сундук откроется через 03:00", BarColor.BLUE, BarStyle.SOLID);
-        updateOpeningBossBar(180_000L, 180_000L, "Откроется через");
+        long duration = Math.max(60_000L, openingDurationMillis);
+        long seconds = duration / 1000L;
+        openingBossBar = Bukkit.createBossBar(String.format(Locale.ROOT,
+                "§b❄ Сундуки откроются через %02d:%02d", seconds / 60L, seconds % 60L), BarColor.BLUE, BarStyle.SOLID);
+        updateOpeningBossBar(duration, duration, "Откроются через");
     }
 
     private void updateOpeningBossBar(long remainingMillis, long totalMillis, String label) {
@@ -506,19 +617,20 @@ public class TreasureHuntManager {
 
     public void checkEmptyNextTick() {
         if (activeChest == null) return;
-        Location current = activeChest.clone();
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (activeChest == null || !activeChest.equals(current)) return;
-            Block block = current.getBlock();
-            if (!isTreasureChest(block)) {
-                activeChest = null;
-                cancelExpiry();
-                cancelParticleTask();
-                return;
+            if (activeChest == null) return;
+            boolean allEmpty = true;
+            for (Location location : new ArrayList<>(activeChests)) {
+                Block block = location.getBlock();
+                if (!isTreasureChest(block)) continue;
+                if (block.getState() instanceof Chest chest && !chest.getBlockInventory().isEmpty()) {
+                    allEmpty = false;
+                    break;
+                }
             }
-            if (block.getState() instanceof Chest chest && chest.getBlockInventory().isEmpty() && !openingCompleted) {
+            if (allEmpty && !openingCompleted) {
                 removeChest(false);
-                Bukkit.broadcastMessage("§b❄ §fПраздничный сундук полностью разобран! До следующей охоты — 30 минут.");
+                Bukkit.broadcastMessage("§b❄ §fВсе праздничные сундуки разобраны! До следующей охоты — 30 минут.");
             }
         });
     }
@@ -529,11 +641,17 @@ public class TreasureHuntManager {
             openedChestTask.cancel();
             openedChestTask = null;
         }
-        if (activeChest != null) {
-            Block block = activeChest.getBlock();
+        for (Location location : new ArrayList<>(activeChests)) {
+            Block block = location.getBlock();
             if (isTreasureChest(block)) block.setType(Material.AIR, false);
-            activeChest = null;
         }
+        activeChests.clear();
+        if (activeChest != null && activeChests.isEmpty()) {
+            Block legacyBlock = activeChest.getBlock();
+            if (isTreasureChest(legacyBlock)) legacyBlock.setType(Material.AIR, false);
+        }
+        activeChest = null;
+        openingChest = null;
         cancelExpiry();
         cancelParticleTask();
         hideOpeningBossBar();
@@ -579,6 +697,11 @@ public class TreasureHuntManager {
             savedState.set("x", activeChest.getBlockX());
             savedState.set("y", activeChest.getBlockY());
             savedState.set("z", activeChest.getBlockZ());
+            List<String> chestCoords = new ArrayList<>();
+            for (Location location : activeChests) {
+                chestCoords.add(location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ());
+            }
+            savedState.set("chests", chestCoords);
             savedState.set("event-rarity", eventRarity);
             savedState.set("expiry-at", expiryAtMillis);
             savedState.set("opening-completed", openingCompleted);
@@ -603,8 +726,29 @@ public class TreasureHuntManager {
             saveEventState();
             return;
         }
-        activeChest = restored;
+        activeChests.clear();
+        List<String> savedChests = savedState.getStringList("chests");
+        if (savedChests.isEmpty()) {
+            activeChests.add(restored);
+        } else {
+            for (String encoded : savedChests) {
+                try {
+                    String[] parts = encoded.split(",");
+                    Location location = new Location(world, Integer.parseInt(parts[0]),
+                            Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+                    world.getChunkAt(location.getBlockX() >> 4, location.getBlockZ() >> 4).load();
+                    if (isTreasureChest(location.getBlock())) activeChests.add(location);
+                } catch (RuntimeException ignored) { }
+            }
+        }
+        if (activeChests.isEmpty()) {
+            savedState.set("active", false);
+            saveEventState();
+            return;
+        }
+        activeChest = activeChests.get(0).clone();
         eventRarity = savedState.getString("event-rarity", "common");
+        openingDurationMillis = openingDurationForRarity();
         expiryAtMillis = savedState.getLong("expiry-at", 0L);
         openingCompleted = savedState.getBoolean("opening-completed", false);
         openingEndsAt = savedState.getLong("opening-deadline", 0L);
@@ -632,7 +776,7 @@ public class TreasureHuntManager {
                 return;
             }
             long remaining = Math.max(0L, openingEndsAt - System.currentTimeMillis());
-            updateOpeningBossBar(remaining, 180_000L, "Откроется через");
+            updateOpeningBossBar(remaining, openingDurationMillis, "Откроются через");
             if (remaining <= 0L) {
                 openingTask.cancel();
                 openingTask = null;
@@ -640,7 +784,7 @@ public class TreasureHuntManager {
                 expiryAtMillis = 0L;
                 scheduleOpenedChestRemoval();
                 saveEventState();
-                Bukkit.broadcastMessage("§b❄ §aПраздничный сундук открыт после восстановления события!");
+                Bukkit.broadcastMessage("§b❄ §aВся группа праздничных сундуков открыта после восстановления события!");
             }
         }, 0L, 20L);
     }
