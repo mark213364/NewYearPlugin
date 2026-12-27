@@ -828,36 +828,36 @@ grinch:
       color: "§7"
       health-multiplier: 1.5
       damage-multiplier: 0.7
-      loot-rolls-min: 4
-      loot-rolls-max: 6
+      loot-rolls-min: 3
+      loot-rolls-max: 4
     uncommon:
       name: "Необычная"
       color: "§a"
       health-multiplier: 1.8
       damage-multiplier: 0.9
-      loot-rolls-min: 6
-      loot-rolls-max: 8
+      loot-rolls-min: 3
+      loot-rolls-max: 4
     rare:
       name: "Редкая"
       color: "§b"
       health-multiplier: 2.2
       damage-multiplier: 1.1
-      loot-rolls-min: 8
-      loot-rolls-max: 10
+      loot-rolls-min: 3
+      loot-rolls-max: 4
     epic:
       name: "Эпическая"
       color: "§d"
       health-multiplier: 2.7
       damage-multiplier: 1.4
-      loot-rolls-min: 10
-      loot-rolls-max: 13
+      loot-rolls-min: 2
+      loot-rolls-max: 3
     legendary:
       name: "Легендарная"
       color: "§6"
       health-multiplier: 3.4
       damage-multiplier: 1.8
-      loot-rolls-min: 3
-      loot-rolls-max: 5
+      loot-rolls-min: 2
+      loot-rolls-max: 3
   # Награды за убийство: несколько небольших выпадений, состав зависит от редкости.
   # Вес внутри пула влияет на шанс конкретного предмета.
   drops:
@@ -927,6 +927,11 @@ grinch:
           amount-max: 8
     rare:
       items:
+        enchanted_golden_apples:
+          material: ENCHANTED_GOLDEN_APPLE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
         diamonds:
           material: DIAMOND
           weight: 24
