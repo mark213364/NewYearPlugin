@@ -22,21 +22,25 @@ public class MobListener implements Listener {
         Player killer = e.getEntity().getKiller();
         if (killer == null) return;
 
-        var config = plugin.getConfigManager().getConfig();
-        if (!config.getStringList("hostile-mobs").contains(e.getEntity().getType().name())) return;
+        var config = plugin.getConfigManager().getSettings();
+        var legacy = plugin.getConfigManager().getConfig();
+        var hostileMobs = config.getStringList("mob-drops.hostile-mobs");
+        if (hostileMobs.isEmpty()) hostileMobs = legacy.getStringList("hostile-mobs");
+        if (!hostileMobs.contains(e.getEntity().getType().name())) return;
 
-        double chance = Math.max(0.0, Math.min(1.0, config.getDouble("drop-chance", 0.25)));
+        double chance = Math.max(0.0, Math.min(1.0,
+                config.getDouble("mob-drops.chance", legacy.getDouble("drop-chance", 0.25))));
         if (ThreadLocalRandom.current().nextDouble() >= chance) return;
 
-        long cooldownSeconds = Math.max(0L, config.getLong("drop-cooldown", 0L));
+        long cooldownSeconds = Math.max(0L, config.getLong("mob-drops.cooldown-seconds", legacy.getLong("drop-cooldown", 0L)));
         long now = System.currentTimeMillis();
         UUID uuid = killer.getUniqueId();
         Long previous = lastDrop.get(uuid);
         if (cooldownSeconds > 0 && previous != null
                 && now - previous < cooldownSeconds * 1000L) return;
 
-        int min = Math.min(64, Math.max(0, config.getInt("drop-amount.min", 1)));
-        int max = Math.min(64, Math.max(min, config.getInt("drop-amount.max", min)));
+        int min = Math.min(64, Math.max(0, config.getInt("mob-drops.amount.min", legacy.getInt("drop-amount.min", 1))));
+        int max = Math.min(64, Math.max(min, config.getInt("mob-drops.amount.max", legacy.getInt("drop-amount.max", min))));
         if (max == 0) return;
         int amount = ThreadLocalRandom.current().nextInt(min, max + 1);
         for (int i = 0; i < amount; i++) e.getDrops().add(plugin.getGiftManager().createGift());
