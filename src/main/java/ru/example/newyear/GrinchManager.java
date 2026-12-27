@@ -71,13 +71,21 @@ public class GrinchManager implements Listener {
     }
 
     public void spawn(Location location) {
+        spawn(location, null);
+    }
+
+    public void spawn(Location location, String forcedRarity) {
         if (bossId != null && Bukkit.getEntity(bossId) != null) {
             Bukkit.broadcastMessage("§cГринч уже находится в мире!");
             return;
         }
         damage.clear();
         names.clear();
-        eventRarity = selectEventRarity();
+        eventRarity = normalizeRarity(forcedRarity);
+        if (eventRarity == null) {
+            Bukkit.broadcastMessage("§cНеизвестная редкость Гринча. Используйте common, uncommon, rare, epic или legendary.");
+            return;
+        }
         var raritySettings = plugin.getConfigManager().getSettings();
         String rarityPath = "grinch.rarities." + eventRarity;
         eventDamageMultiplier = Math.max(0.1, raritySettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
@@ -380,6 +388,21 @@ public class GrinchManager implements Listener {
             ItemStack potion = plugin.getPotionManager().createPotion(potionId);
             if (potion != null) location.getWorld().dropItemNaturally(location, potion);
         }
+    }
+
+    private String normalizeRarity(String requested) {
+        if (requested == null || requested.isBlank() || requested.equalsIgnoreCase("random")) {
+            return selectEventRarity();
+        }
+        String value = requested.toLowerCase(Locale.ROOT);
+        return switch (value) {
+            case "common", "обычный", "обычная" -> "common";
+            case "uncommon", "необычный", "необычная" -> "uncommon";
+            case "rare", "редкий", "редкая" -> "rare";
+            case "epic", "эпический", "эпическая" -> "epic";
+            case "legendary", "легендарный", "легендарная" -> "legendary";
+            default -> null;
+        };
     }
 
     private String selectEventRarity() {
