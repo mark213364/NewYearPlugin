@@ -85,7 +85,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (snowFightManager != null) snowFightManager.stop();
         if (treasureHuntManager != null) treasureHuntManager.stop();
         if (artifactManager != null) artifactManager.stop();
-        if (grinchManager != null) grinchManager.stop();
+        if (grinchManager != null) grinchManager.shutdown();
         if (winterWeatherManager != null) winterWeatherManager.stop();
         if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
         if (progressManager != null) progressManager.save();
