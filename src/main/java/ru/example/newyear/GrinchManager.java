@@ -301,11 +301,59 @@ public class GrinchManager implements Listener {
                 plugin.getProgressManager().addPendingReward(uuid, playerName, emeralds, bottles, diamonds, goldenGift);
             }
         }
+        dropGrinchLoot(event.getEntity().getLocation());
         Bukkit.broadcastMessage("§2Гринч повержен! §aСпасибо всем участникам битвы!");
         if (goldenWinner != null) {
             Bukkit.broadcastMessage("§6✦ §eГринч оставил один золотой подарок! Его получил лучший боец."); 
         }
         stopBoss();
+    }
+
+    private void dropGrinchLoot(Location location) {
+        var settings = plugin.getConfigManager().getSettings();
+        int min = Math.max(1, settings.getInt("grinch.drop-rolls-min", 1));
+        int max = Math.max(min, settings.getInt("grinch.drop-rolls-max", 3));
+        int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
+        String[] tiers = {"common", "uncommon", "rare", "epic", "legendary"};
+        int total = 0;
+        for (String tier : tiers) total += Math.max(0, settings.getInt("grinch.drop-rarity-weights." + tier, 0));
+        if (total <= 0) return;
+        for (int i = 0; i < rolls; i++) {
+            int roll = ThreadLocalRandom.current().nextInt(total);
+            String selectedTier = null;
+            for (String tier : tiers) {
+                roll -= Math.max(0, settings.getInt("grinch.drop-rarity-weights." + tier, 0));
+                if (roll < 0) { selectedTier = tier; break; }
+            }
+            if (selectedTier == null) continue;
+            String path = "grinch.drops." + selectedTier;
+            Material material = Material.matchMaterial(settings.getString(path + ".material", "IRON_INGOT"));
+            if (material == null || material.isAir()) continue;
+            int amountMin = Math.max(1, settings.getInt(path + ".amount-min", 1));
+            int amountMax = Math.max(amountMin, settings.getInt(path + ".amount-max", amountMin));
+            int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
+            ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+            var meta = item.getItemMeta();
+            if (meta != null) {
+                String rarity = settings.getString(path + ".name", switch (selectedTier) {
+                    case "common" -> "Обычный";
+                    case "uncommon" -> "Необычный";
+                    case "rare" -> "Редкий";
+                    case "epic" -> "Эпический";
+                    default -> "Легендарный";
+                });
+                String color = settings.getString(path + ".color", switch (selectedTier) {
+                    case "common" -> "§7";
+                    case "uncommon" -> "§a";
+                    case "rare" -> "§b";
+                    case "epic" -> "§d";
+                    default -> "§6";
+                });
+                meta.setLore(List.of("§8Редкость: " + color + rarity, "§7Добыча с Гринча"));
+                item.setItemMeta(meta);
+            }
+            location.getWorld().dropItemNaturally(location, item);
+        }
     }
 
     private void give(Player player, ItemStack item) {
