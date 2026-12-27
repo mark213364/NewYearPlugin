@@ -61,7 +61,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.getTreasureHuntManager().start();
                 plugin.getGrinchManager().start();
                 plugin.getWinterWeatherManager().start();
-                plugin.getWinterEventsManager().start();
                 sender.sendMessage("§a[NewYearPlugin] Конфиги проверены и перезагружены! Отсутствующие параметры добавлены без перезаписи ваших настроек.");
             }
             case "hunt" -> {
@@ -100,7 +99,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                         sender.sendMessage("§eГринч: §f" + (plugin.getGrinchManager().isActive() ? "активен" : "не активен"));
                         sender.sendMessage("§eОхота: §f" + (plugin.getTreasureHuntManager().isActive() ? "активна" : "не активна"));
                         sender.sendMessage("§eСнежный бой: §f" + (plugin.getSnowFightManager().isActive() ? "активен" : "не активен"));
-                        sender.sendMessage("§eЗимние события: §f" + (plugin.getConfigManager().getSettings().getBoolean("winter-events.enabled", true) ? "включены" : "отключены"));
                     }
                     case "start", "stop" -> {
                         if (args.length < 3) {
