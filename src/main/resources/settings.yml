@@ -947,11 +947,6 @@ grinch:
           weight: 18
           amount-min: 4
           amount-max: 7
-        echo_shards:
-          material: ECHO_SHARD
-          weight: 7
-          amount-min: 1
-          amount-max: 2
         totems:
           material: TOTEM_OF_UNDYING
           weight: 4
