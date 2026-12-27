@@ -2,6 +2,7 @@ package ru.example.newyear;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.meta.Damageable;
 import net.kyori.adventure.text.Component;
