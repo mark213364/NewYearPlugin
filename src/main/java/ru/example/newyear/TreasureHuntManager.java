@@ -210,11 +210,23 @@ public class TreasureHuntManager {
     }
 
     private BlockFace directionFromCenter(Location location, List<Location> group) {
-        // The group uses the four cardinal arms; each chest faces away from the empty center.
-        if (location.getBlockX() < group.stream().mapToInt(Location::getBlockX).average().orElse(location.getBlockX())) return BlockFace.WEST;
-        if (location.getBlockX() > group.stream().mapToInt(Location::getBlockX).average().orElse(location.getBlockX())) return BlockFace.EAST;
-        if (location.getBlockZ() < group.stream().mapToInt(Location::getBlockZ).average().orElse(location.getBlockZ())) return BlockFace.NORTH;
-        return BlockFace.SOUTH;
+        // Порядок позиций: север, восток, юг, запад; центр креста остаётся пустым.
+        int index = group.indexOf(location);
+        return switch (group.size()) {
+            case 1 -> BlockFace.NORTH;
+            case 2 -> index == 0 ? BlockFace.NORTH : BlockFace.SOUTH;
+            case 3 -> switch (index) {
+                case 0 -> BlockFace.NORTH;
+                case 1 -> BlockFace.EAST;
+                default -> BlockFace.SOUTH;
+            };
+            default -> switch (index) {
+                case 0 -> BlockFace.NORTH;
+                case 1 -> BlockFace.EAST;
+                case 2 -> BlockFace.SOUTH;
+                default -> BlockFace.WEST;
+            };
+        };
     }
 
     private Location findSpawnLocation() {
