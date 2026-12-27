@@ -52,6 +52,13 @@ public class ProgressManager {
         achievements.put("grinch_25", "§2Погибель Гринча");
         achievements.put("artifact_13", "§dПолная коллекция");
         achievements.put("enchant_50", "§5Закалённый зачарователь");
+        achievements.put("slayer_1000", "§4Тысяча побед");
+        achievements.put("treasure_100", "§bЛегенда кладоискателей");
+        achievements.put("snow_join_10", "§fПостоянный участник");
+        achievements.put("snow_join_50", "§bДуша снежной арены");
+        achievements.put("snow_hits_2500", "§fСнежный мастер");
+        achievements.put("snow_hits_5000", "§bПовелитель метели");
+        achievements.put("grinch_50", "§2Конец зелёной угрозы");
         thresholds.put("kills", 0);
         thresholds.put("treasures", 0);
         thresholds.put("snow_joins", 0);
@@ -96,11 +103,13 @@ public class ProgressManager {
             if (value >= 100) unlock(player, "slayer_100", 20);
             if (value >= 250) unlock(player, "slayer_250", 40);
             if (value >= 500) unlock(player, "slayer_500", 60);
+            if (value >= 1000) unlock(player, "slayer_1000", 100);
         } else if (stat.equals("treasures")) {
             if (value >= 1) unlock(player, "treasure_1", 3);
             if (value >= 10) unlock(player, "treasure_10", 10);
             if (value >= 25) unlock(player, "treasure_25", 25);
             if (value >= 50) unlock(player, "treasure_50", 50);
+            if (value >= 100) unlock(player, "treasure_100", 100);
         } else if (stat.equals("artifact_uses")) {
             if (value >= 1) unlock(player, "artifact_1", 3);
             if (value >= 5) unlock(player, "artifact_5", 10);
@@ -111,17 +120,22 @@ public class ProgressManager {
             if (value >= 10) unlock(player, "enchant_10", 12);
             if (value >= 25) unlock(player, "enchant_25", 25);
             if (value >= 50) unlock(player, "enchant_50", 50);
-        } else if (stat.equals("snow_joins") && value >= 1) {
-            unlock(player, "snow_1", 2);
+        } else if (stat.equals("snow_joins")) {
+            if (value >= 1) unlock(player, "snow_1", 2);
+            if (value >= 10) unlock(player, "snow_join_10", 10);
+            if (value >= 50) unlock(player, "snow_join_50", 35);
         } else if (stat.equals("snow_hits")) {
             if (value >= 100) unlock(player, "snow_100", 8);
             if (value >= 500) unlock(player, "snow_500", 20);
             if (value >= 1000) unlock(player, "snow_1000", 40);
+            if (value >= 2500) unlock(player, "snow_hits_2500", 75);
+            if (value >= 5000) unlock(player, "snow_hits_5000", 150);
         } else if (stat.equals("grinch_kills")) {
             if (value >= 1) unlock(player, "grinch_1", 10);
             if (value >= 5) unlock(player, "grinch_5", 25);
             if (value >= 10) unlock(player, "grinch_10", 50);
             if (value >= 25) unlock(player, "grinch_25", 100);
+            if (value >= 50) unlock(player, "grinch_50", 200);
         }
         updatePrestige(player);
     }
@@ -134,12 +148,14 @@ public class ProgressManager {
             if (value >= 100) unlockOffline(uuid, "slayer_100", 20);
             if (value >= 250) unlockOffline(uuid, "slayer_250", 40);
             if (value >= 500) unlockOffline(uuid, "slayer_500", 60);
+            if (value >= 1000) unlockOffline(uuid, "slayer_1000", 100);
         }
         if (stat.equals("treasures")) {
             if (value >= 1) unlockOffline(uuid, "treasure_1", 3);
             if (value >= 10) unlockOffline(uuid, "treasure_10", 10);
             if (value >= 25) unlockOffline(uuid, "treasure_25", 25);
             if (value >= 50) unlockOffline(uuid, "treasure_50", 50);
+            if (value >= 100) unlockOffline(uuid, "treasure_100", 100);
         }
         if (stat.equals("artifact_uses")) {
             if (value >= 1) unlockOffline(uuid, "artifact_1", 3);
@@ -153,18 +169,26 @@ public class ProgressManager {
             if (value >= 25) unlockOffline(uuid, "enchant_25", 25);
             if (value >= 50) unlockOffline(uuid, "enchant_50", 50);
         }
-        if (stat.equals("snow_joins") && value >= 1) unlockOffline(uuid, "snow_1", 2);
+        if (stat.equals("snow_joins")) {
+            if (value >= 1) unlockOffline(uuid, "snow_1", 2);
+            if (value >= 10) unlockOffline(uuid, "snow_join_10", 10);
+            if (value >= 50) unlockOffline(uuid, "snow_join_50", 35);
+        }
         if (stat.equals("snow_hits")) {
             if (value >= 100) unlockOffline(uuid, "snow_100", 8);
             if (value >= 500) unlockOffline(uuid, "snow_500", 20);
             if (value >= 1000) unlockOffline(uuid, "snow_1000", 40);
+            if (value >= 2500) unlockOffline(uuid, "snow_hits_2500", 75);
+            if (value >= 5000) unlockOffline(uuid, "snow_hits_5000", 150);
         }
         if (stat.equals("grinch_kills")) {
             if (value >= 1) unlockOffline(uuid, "grinch_1", 10);
             if (value >= 5) unlockOffline(uuid, "grinch_5", 25);
             if (value >= 10) unlockOffline(uuid, "grinch_10", 50);
             if (value >= 25) unlockOffline(uuid, "grinch_25", 100);
+            if (value >= 50) unlockOffline(uuid, "grinch_50", 200);
         }
+        updateOfflinePrestige(uuid);
     }
 
     private void unlockOffline(UUID uuid, String id, int emeralds) {
@@ -187,15 +211,39 @@ public class ProgressManager {
         save();
     }
 
+    private int calculatePrestige(UUID uuid) {
+        int kills = getStat(uuid, "kills");
+        int boss = getStat(uuid, "grinch_kills");
+        int treasures = getStat(uuid, "treasures");
+        int snowHits = getStat(uuid, "snow_hits");
+        int artifacts = getStat(uuid, "artifact_uses");
+        int enchants = getStat(uuid, "enchants_applied");
+        if (boss >= 25 && kills >= 1000 && treasures >= 100 && snowHits >= 2500) return 6;
+        if (boss >= 10 && snowHits >= 1000 && artifacts >= 13 && enchants >= 50) return 5;
+        if (boss >= 10 && kills >= 500 && treasures >= 50) return 4;
+        if (boss >= 5) return 3;
+        if (boss >= 1) return 2;
+        if (kills >= 50) return 1;
+        return 0;
+    }
+
     private void updatePrestige(Player player) {
-        int kills = getStat(player.getUniqueId(), "kills");
-        int boss = getStat(player.getUniqueId(), "grinch_kills");
-        int prestige = boss >= 5 ? 3 : boss >= 1 ? 2 : kills >= 50 ? 1 : 0;
-        String path = "players." + player.getUniqueId() + ".prestige";
+        UUID uuid = player.getUniqueId();
+        int prestige = calculatePrestige(uuid);
+        String path = "players." + uuid + ".prestige";
         if (prestige > data.getInt(path, 0)) {
             data.set(path, prestige);
-            player.sendMessage("§6✦ §eВаш престиж повышен до " + prestige + "!");
+            player.sendMessage("§6✦ §eВаш престиж повышен до " + prestige + " — " + getTitle(uuid) + "!");
             applyTitle(player);
+            save();
+        }
+    }
+
+    private void updateOfflinePrestige(UUID uuid) {
+        String path = "players." + uuid + ".prestige";
+        int prestige = calculatePrestige(uuid);
+        if (prestige > data.getInt(path, 0)) {
+            data.set(path, prestige);
             save();
         }
     }
@@ -204,6 +252,9 @@ public class ProgressManager {
         updatePrestige(player);
         int prestige = data.getInt("players." + player.getUniqueId() + ".prestige", 0);
         String title = switch (prestige) {
+            case 6 -> "§4[§cАбсолют праздника§4] ";
+            case 5 -> "§b[§3Ледяной властелин§b] ";
+            case 4 -> "§6[§eПовелитель зимы§6] ";
             case 3 -> "§6[§eЛегенда зимы§6] ";
             case 2 -> "§2[§aГроза Гринча§2] ";
             case 1 -> "§b[§3Ветеран§b] ";
@@ -231,6 +282,9 @@ public class ProgressManager {
 
     public String getTitle(UUID uuid) {
         return switch (getPrestige(uuid)) {
+            case 6 -> "Абсолют праздника";
+            case 5 -> "Ледяной властелин";
+            case 4 -> "Повелитель зимы";
             case 3 -> "Легенда зимы";
             case 2 -> "Гроза Гринча";
             case 1 -> "Ветеран";
