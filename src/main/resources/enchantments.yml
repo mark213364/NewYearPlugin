@@ -1,0 +1,32 @@
+# Отдельные настройки только новых зачарований.
+# chance — вероятность в долях: 0.10 = 10%, 0.20 = 20%.
+# Максимально допустимый шанс для одного зачарования — 0.20 (20%).
+enabled: true
+
+table-drops:
+  enabled: true
+
+enchants:
+  bulldozer:
+    enabled: true
+    chance: 0.08
+    max-level: 2
+  magnet:
+    enabled: true
+    chance: 0.16
+    max-level: 1
+  autosmelt:
+    enabled: true
+    chance: 0.12
+    max-level: 1
+  lumberjack:
+    enabled: true
+    chance: 0.14
+    max-level: 1
+  pinger:
+    enabled: true
+    chance: 0.18
+    max-level: 1
+
+# mega_bulldozer и gods_touch намеренно отсутствуют:
+# они не выпадают со стола и не отображаются в обычной книге зачарований.
