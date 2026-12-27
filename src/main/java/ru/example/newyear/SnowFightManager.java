@@ -64,9 +64,10 @@ public class SnowFightManager {
     }
 
     public void start() {
-        stop();
-        if (!restoreActiveEvent()) scheduleNextEvent();
-        else scheduleNextEvent();
+        if (startTask != null) { startTask.cancel(); startTask = null; }
+        if (warnTask != null) { warnTask.cancel(); warnTask = null; }
+        if (!active) restoreActiveEvent();
+        scheduleNextEvent();
     }
 
     public void startNow() {
