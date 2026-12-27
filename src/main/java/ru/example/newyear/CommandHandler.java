@@ -70,7 +70,9 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     if (location == null) {
                         sender.sendMessage("§b❄ §fСейчас праздничный сундук не найден.");
                     } else {
-                        sender.sendMessage("§b❄ §fСундук активен: §b"
+                        sender.sendMessage("§b❄ §fАктивна группа из §e"
+                                + plugin.getTreasureHuntManager().getActiveChestCount() + " §fсундуков.");
+                        sender.sendMessage("§7Первый сундук: §b"
                                 + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ());
                     }
                     return true;
