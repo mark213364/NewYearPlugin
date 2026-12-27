@@ -884,6 +884,12 @@ progress:
     enchant_1: 3
     enchant_10: 12
     enchant_25: 25
+    slayer_500: 60
+    treasure_50: 50
+    snow_1000: 40
+    grinch_25: 100
+    artifact_13: 40
+    enchant_50: 50
 
 # Особые зачарования и стакаемые зелья.
 custom-enchantments:
