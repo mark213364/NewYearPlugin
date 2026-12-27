@@ -39,6 +39,7 @@ public class GrinchManager implements Listener {
     private int tick;
     private final File stateFile;
     private final YamlConfiguration state;
+    private long lastStateSaveAt;
 
     public GrinchManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -259,7 +260,10 @@ public class GrinchManager implements Listener {
         if (player == null) return;
         damage.merge(player.getUniqueId(), event.getFinalDamage(), Double::sum);
         names.put(player.getUniqueId(), player.getName());
-        saveBossState(event.getEntity() instanceof Zombie zombie ? zombie : null);
+        if (System.currentTimeMillis() - lastStateSaveAt >= 1000L) {
+            saveBossState(event.getEntity() instanceof Zombie zombie ? zombie : null);
+            lastStateSaveAt = System.currentTimeMillis();
+        }
     }
 
     private Player getPlayer(Entity damager) {
