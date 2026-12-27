@@ -153,6 +153,7 @@ public class CustomEnchantmentManager implements Listener {
                 || !plugin.getEnchantmentsConfig().getBoolean("table-drops.enabled", true)) return;
         ItemStack item = event.getItem();
         if (item == null || item.getType().isAir()) return;
+        if (specialTool(item).equals("mega_bulldozer")) event.getEnchantsToAdd().remove(Enchantment.MENDING);
 
         List<String> obtained = new ArrayList<>();
         for (Enchant enchant : enchants.values()) {
@@ -282,6 +283,10 @@ public class CustomEnchantmentManager implements Listener {
         ItemStack first = anvil.getItem(0);
         ItemStack second = anvil.getItem(1);
         if (first == null || first.getType().isAir() || second == null || second.getType().isAir()) return;
+        if (specialTool(first).equals("mega_bulldozer") && readEnchantments(second).containsKey(Enchantment.MENDING)) {
+            event.setResult(null);
+            return;
+        }
 
         Map<Enchantment, Integer> combined = readEnchantments(first);
         Map<Enchantment, Integer> incoming = readEnchantments(second);
