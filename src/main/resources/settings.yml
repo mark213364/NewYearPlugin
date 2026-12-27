@@ -725,42 +725,42 @@ grinch:
     common: 400
     uncommon: 300
     rare: 180
-    epic: 70
-    legendary: 20
+    epic: 90
+    legendary: 30
   rarities:
     common:
       name: "Обычная"
       color: "§7"
-      health-multiplier: 0.85
-      damage-multiplier: 0.75
+      health-multiplier: 0.75
+      damage-multiplier: 0.7
       loot-rolls-min: 2
       loot-rolls-max: 4
     uncommon:
       name: "Необычная"
       color: "§a"
-      health-multiplier: 1.15
-      damage-multiplier: 1
+      health-multiplier: 0.9
+      damage-multiplier: 0.9
       loot-rolls-min: 4
       loot-rolls-max: 6
     rare:
       name: "Редкая"
       color: "§b"
-      health-multiplier: 1.5
-      damage-multiplier: 1.25
+      health-multiplier: 1.1
+      damage-multiplier: 1.1
       loot-rolls-min: 6
       loot-rolls-max: 8
     epic:
       name: "Эпическая"
       color: "§d"
-      health-multiplier: 2
-      damage-multiplier: 1.6
+      health-multiplier: 1.35
+      damage-multiplier: 1.4
       loot-rolls-min: 8
       loot-rolls-max: 11
     legendary:
       name: "Легендарная"
       color: "§6"
-      health-multiplier: 3
-      damage-multiplier: 2.2
+      health-multiplier: 1.7
+      damage-multiplier: 1.8
       loot-rolls-min: 10
       loot-rolls-max: 14
   drops:
