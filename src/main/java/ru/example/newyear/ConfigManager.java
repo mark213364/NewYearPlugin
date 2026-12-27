@@ -36,6 +36,17 @@ public class ConfigManager {
                 FileConfiguration defaults = YamlConfiguration.loadConfiguration(
                         new InputStreamReader(in, StandardCharsets.UTF_8));
                 settings.setDefaults(defaults);
+                // Keep values from older releases that stored snow-fight settings in config.yml.
+                String[] legacyPaths = {
+                        "snow-fight.enabled", "snow-fight.world", "snow-fight.interval-minutes",
+                        "snow-fight.warn-minutes", "snow-fight.duration-minutes",
+                        "snow-fight.return-delay-seconds", "snow-fight.knockback.horizontal",
+                        "snow-fight.knockback.vertical", "snow-fight.spawn.x", "snow-fight.spawn.y",
+                        "snow-fight.spawn.z", "snow-fight.spawn.yaw", "snow-fight.spawn.pitch"
+                };
+                for (String path : legacyPaths) {
+                    if (!settings.isSet(path) && config.isSet(path)) settings.set(path, config.get(path));
+                }
             }
         } catch (Exception ex) {
             plugin.getLogger().warning("Не удалось загрузить значения settings.yml по умолчанию: " + ex.getMessage());
