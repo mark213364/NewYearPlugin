@@ -29,7 +29,7 @@ public class TreasureHuntListener implements Listener {
                 || !plugin.getTreasureHuntManager().isTreasureChest(event.getClickedBlock())) return;
         event.setCancelled(true);
         if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
-        plugin.getTreasureHuntManager().startOpening(event.getPlayer());
+        plugin.getTreasureHuntManager().startOpening(event.getPlayer(), event.getClickedBlock());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
