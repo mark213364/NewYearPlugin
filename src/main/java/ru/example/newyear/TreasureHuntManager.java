@@ -335,7 +335,7 @@ public class TreasureHuntManager {
         List<String> eligible = new ArrayList<>();
         int totalWeight = 0;
         for (String key : section.getKeys(false)) {
-            String pool = settings.getString("treasure-hunt.loot." + key + ".pool", "common");
+            String pool = lootPoolForKey(settings, key);
             int weight = Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
             if (pool.equalsIgnoreCase(eventTier) && weight > 0) {
                 eligible.add(key);
@@ -345,27 +345,43 @@ public class TreasureHuntManager {
         // If a server has an older customized settings.yml with an incomplete
         // high-tier pool, fill from the nearest lower tier rather than creating empty chests.
         if (eligible.isEmpty()) {
-            String fallbackTier = switch (eventTier) {
-                case "legendary" -> "epic";
-                case "epic" -> "rare";
-                case "rare" -> "uncommon";
-                case "uncommon" -> "common";
-                default -> "common";
+            List<String> fallbackTiers = switch (eventTier) {
+                case "legendary" -> List.of("epic", "rare", "uncommon", "common");
+                case "epic" -> List.of("rare", "uncommon", "common");
+                case "rare" -> List.of("uncommon", "common");
+                case "uncommon" -> List.of("common");
+                default -> List.of();
             };
-            for (String key : section.getKeys(false)) {
-                String pool = settings.getString("treasure-hunt.loot." + key + ".pool", "common");
-                int weight = Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
-                if (pool.equalsIgnoreCase(fallbackTier) && weight > 0) {
-                    eligible.add(key);
-                    totalWeight += weight;
+            String fallbackTier = "none";
+            for (String candidateTier : fallbackTiers) {
+                for (String key : section.getKeys(false)) {
+                    String pool = lootPoolForKey(settings, key);
+                    int weight = Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
+                    if (pool.equalsIgnoreCase(candidateTier) && weight > 0) {
+                        eligible.add(key);
+                        totalWeight += weight;
+                    }
+                }
+                if (!eligible.isEmpty()) {
+                    fallbackTier = candidateTier;
+                    break;
                 }
             }
             if (eligible.isEmpty()) {
-                plugin.getLogger().severe("Treasure Hunt: no loot entries found for tier " + eventTier
-                        + " or fallback " + fallbackTier + ". Check settings.yml treasure-hunt.loot.");
+                for (String key : section.getKeys(false)) {
+                    int weight = Math.max(0, settings.getInt("treasure-hunt.loot." + key + ".weight", 0));
+                    if (weight > 0) {
+                        eligible.add(key);
+                        totalWeight += weight;
+                    }
+                }
+                fallbackTier = "all configured";
+            }
+            if (eligible.isEmpty()) {
+                plugin.getLogger().severe("Treasure Hunt: no positive-weight loot entries found in settings.yml.");
                 return null;
             }
-            plugin.getLogger().warning("Treasure Hunt: tier " + eventTier + " has no configured loot; using " + fallbackTier + " pool.");
+            plugin.getLogger().warning("Treasure Hunt: tier " + eventTier + " has no matching loot; using " + fallbackTier + " pool.");
         }
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
         String selected = null;
@@ -442,6 +458,20 @@ public class TreasureHuntManager {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    private String lootPoolForKey(org.bukkit.configuration.file.FileConfiguration settings, String key) {
+        String path = "treasure-hunt.loot." + key;
+        String pool = settings.getString(path + ".pool");
+        if (pool == null || pool.isBlank()) pool = settings.getString(path + ".rarity", "common");
+        return switch (pool.toLowerCase(Locale.ROOT)) {
+            case "обычный", "обычная", "common" -> "common";
+            case "необычный", "необычная", "uncommon" -> "uncommon";
+            case "редкий", "редкая", "rare" -> "rare";
+            case "эпический", "эпическая", "epic" -> "epic";
+            case "легендарный", "легендарная", "legendary" -> "legendary";
+            default -> "common";
+        };
     }
 
     private String selectEventRarity() {
