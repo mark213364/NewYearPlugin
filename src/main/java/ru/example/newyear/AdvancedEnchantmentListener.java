@@ -2,6 +2,8 @@ package ru.example.newyear;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
@@ -27,8 +29,12 @@ public final class AdvancedEnchantmentListener implements Listener {
     private final Set<UUID> mining = new HashSet<>();
     private final Set<UUID> jumpBoosted = new HashSet<>();
     private final Map<Block, Material> temporaryLava = new HashMap<>();
+    private final NamespacedKey demolitionKey;
 
-    public AdvancedEnchantmentListener(NewYearPlugin plugin) { this.plugin = plugin; }
+    public AdvancedEnchantmentListener(NewYearPlugin plugin) {
+        this.plugin = plugin;
+        this.demolitionKey = new NamespacedKey(plugin, "projectile_demolition");
+    }
 
     private int level(ItemStack item, String id) {
         return plugin.getCustomEnchantmentManager().level(item, id);
@@ -39,31 +45,35 @@ public final class AdvancedEnchantmentListener implements Listener {
     }
     private int scaled(int lvl, int base, int step) { return base + Math.max(0, lvl - 1) * step; }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCombat(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof LivingEntity victim)) return;
-        Player attacker = null;
-        ItemStack weapon = null;
-        if (event.getDamager() instanceof Player p) {
-            attacker = p;
-            weapon = p.getInventory().getItemInMainHand();
-        } else if (event.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player p) {
-            attacker = p;
-            weapon = projectile instanceof AbstractArrow ? p.getInventory().getItemInMainHand() : p.getInventory().getItemInMainHand();
-        }
-        if (attacker == null || attacker.equals(victim) || weapon == null) return;
-        int vamp = enabled("vampirism") ? level(weapon, "vampirism") : 0;
+        Player attacker;
+        ItemStack weapon;
+        if (event.getDamager() instanceof Player player) {
+            attacker = player;
+            weapon = player.getInventory().getItemInMainHand();
+        } else if (event.getDamager() instanceof Trident trident
+                && trident.getShooter() instanceof Player player) {
+            attacker = player;
+            weapon = trident.getItemStack();
+        } else return;
+        if (attacker.equals(victim) || weapon == null || weapon.getType().isAir()) return;
+
+        var enchants = plugin.getCustomEnchantmentManager();
+        int vamp = enabled("vampirism") && enchants.supports("vampirism", weapon.getType()) ? level(weapon, "vampirism") : 0;
         if (vamp > 0 && Math.random() < 0.25 + 0.15 * (vamp - 1)) {
             double heal = Math.min(4.0, 1.0 + vamp);
-            attacker.setHealth(Math.min(attacker.getHealth() + heal, Objects.requireNonNull(attacker.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH)).getValue()));
+            var maxHealth = attacker.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+            if (maxHealth != null) attacker.setHealth(Math.min(attacker.getHealth() + heal, maxHealth.getValue()));
         }
-        int poison = enabled("poison") ? level(weapon, "poison") : 0;
+        int poison = enabled("poison") && enchants.supports("poison", weapon.getType()) ? level(weapon, "poison") : 0;
         if (poison > 0 && Math.random() < 0.18 + 0.08 * (poison - 1))
             victim.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 40 + poison * 20, Math.min(2, poison - 1)));
-        int detection = enabled("detection") ? level(weapon, "detection") : 0;
+        int detection = enabled("detection") && enchants.supports("detection", weapon.getType()) ? level(weapon, "detection") : 0;
         if (detection > 0 && Math.random() < 0.25 + 0.15 * (detection - 1))
             victim.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 60 + detection * 40, 0));
-        int oxidation = enabled("oxidation") ? level(weapon, "oxidation") : 0;
+        int oxidation = enabled("oxidation") && enchants.supports("oxidation", weapon.getType()) ? level(weapon, "oxidation") : 0;
         if (oxidation > 0 && victim instanceof Player target) {
             int extra = 1 + oxidation;
             for (ItemStack armor : target.getInventory().getArmorContents()) {
@@ -72,23 +82,23 @@ public final class AdvancedEnchantmentListener implements Listener {
                 armor.setItemMeta((org.bukkit.inventory.meta.ItemMeta) damageable);
             }
         }
-        int attraction = enabled("attraction") ? level(weapon, "attraction") : 0;
+        int attraction = enabled("attraction") && enchants.supports("attraction", weapon.getType()) ? level(weapon, "attraction") : 0;
         if (attraction > 0) {
             Vector pull = attacker.getLocation().toVector().subtract(victim.getLocation().toVector()).normalize()
                     .multiply(0.35 + attraction * 0.12);
             pull.setY(Math.min(0.35, pull.getY() + 0.12));
             victim.setVelocity(pull);
         }
-        int stupor = enabled("stupor") ? level(weapon, "stupor") : 0;
-        if (stupor > 0 && weapon.getType() == Material.MACE && attacker.getFallDistance() > 0.1f) {
+        int stupor = enabled("stupor") && weapon.getType() == Material.MACE ? level(weapon, "stupor") : 0;
+        if (stupor > 0 && attacker.getFallDistance() > 0.1f) {
             for (Entity nearby : attacker.getNearbyEntities(3 + stupor, 2 + stupor, 3 + stupor)) {
                 if (nearby instanceof Player target && !target.equals(attacker)
                         && target.getLocation().getY() < attacker.getLocation().getY())
                     target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30 + stupor * 20, Math.min(2, stupor - 1)));
             }
         }
-        int power = enabled("power") ? level(weapon, "power") : 0;
-        if (power > 0 && weapon.getType() == Material.MACE && victim instanceof Player target) {
+        int power = enabled("power") && weapon.getType() == Material.MACE ? level(weapon, "power") : 0;
+        if (power > 0 && victim instanceof Player target) {
             for (ItemStack armor : target.getInventory().getArmorContents()) {
                 if (armor == null || armor.getType().isAir() || !(armor.getItemMeta() instanceof Damageable damageable)) continue;
                 damageable.setDamage(Math.min(armor.getType().getMaxDurability() - 1, damageable.getDamage() + 2 + power * 2));
@@ -101,9 +111,12 @@ public final class AdvancedEnchantmentListener implements Listener {
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
         if (!(event.getEntity().getShooter() instanceof Player player)) return;
         ItemStack weapon = player.getInventory().getItemInMainHand();
-        int sniper = enabled("sniper") ? level(weapon, "sniper") : 0;
+        var enchants = plugin.getCustomEnchantmentManager();
+        int sniper = enabled("sniper") && enchants.supports("sniper", weapon.getType()) ? level(weapon, "sniper") : 0;
         if (sniper > 0 && (event.getEntity() instanceof Arrow || event.getEntity() instanceof SpectralArrow))
             event.getEntity().setVelocity(event.getEntity().getVelocity().multiply(1.0 + 0.12 * sniper));
+        int demolition = enabled("demolition") && enchants.supports("demolition", weapon.getType()) ? level(weapon, "demolition") : 0;
+        if (demolition > 0) event.getEntity().getPersistentDataContainer().set(demolitionKey, PersistentDataType.INTEGER, demolition);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -111,7 +124,7 @@ public final class AdvancedEnchantmentListener implements Listener {
         Projectile projectile = event.getEntity();
         if (!(projectile.getShooter() instanceof Player player)) return;
         ItemStack weapon = player.getInventory().getItemInMainHand();
-        int demolition = enabled("demolition") ? level(weapon, "demolition") : 0;
+        int demolition = enabled("demolition") ? projectile.getPersistentDataContainer().getOrDefault(demolitionKey, PersistentDataType.INTEGER, 0) : 0;
         if (demolition > 0 && Math.random() < 0.12 + 0.08 * (demolition - 1))
             projectile.getWorld().createExplosion(projectile.getLocation(), 1.0f + demolition * 0.25f, false, false, player);
         ItemStack thrownTrident = projectile instanceof Trident tridentItem ? tridentItem.getItemStack() : weapon;
