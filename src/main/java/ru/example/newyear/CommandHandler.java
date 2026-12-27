@@ -83,6 +83,46 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     default -> sender.sendMessage("§eИспользование: /" + label + " hunt [status|start|stop|spawn]");
                 }
             }
+            case "admin" -> {
+                if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
+                if (args.length < 2) {
+                    sender.sendMessage("§e/ny admin status|start|stop|reload");
+                    return true;
+                }
+                switch (args[1].toLowerCase()) {
+                    case "status" -> {
+                        sender.sendMessage("§6--- Состояние новогодних событий ---");
+                        sender.sendMessage("§eГринч: §f" + (plugin.getGrinchManager().isActive() ? "активен" : "не активен"));
+                        sender.sendMessage("§eОхота: §f" + (plugin.getTreasureHuntManager().isActive() ? "активна" : "не активна"));
+                        sender.sendMessage("§eСнежный бой: §f" + (plugin.getSnowFightManager().isActive() ? "активен" : "не активен"));
+                    }
+                    case "start", "stop" -> {
+                        if (args.length < 3) {
+                            sender.sendMessage("§e/ny admin " + args[1] + " grinch|hunt|snow");
+                            return true;
+                        }
+                        boolean start = args[1].equalsIgnoreCase("start");
+                        switch (args[2].toLowerCase()) {
+                            case "grinch" -> { if (start) plugin.getGrinchManager().spawnAtConfiguredLocation(); else plugin.getGrinchManager().stopBoss(); }
+                            case "hunt" -> { if (start) plugin.getTreasureHuntManager().spawnEvent(); else plugin.getTreasureHuntManager().stopEvent(); }
+                            case "snow" -> { if (start) plugin.getSnowFightManager().startNow(); else plugin.getSnowFightManager().stop(); }
+                            default -> sender.sendMessage("§cНеизвестное событие.");
+                        }
+                    }
+                    case "reload" -> {
+                        for (Player online : Bukkit.getOnlinePlayers()) online.closeInventory();
+                        plugin.getConfigManager().reload();
+                        plugin.getRouletteManager().loadRewards();
+                        plugin.reloadGuiManagers();
+                        plugin.getSnowFightManager().start();
+                        plugin.getTreasureHuntManager().start();
+                        plugin.getGrinchManager().start();
+                        plugin.getWinterWeatherManager().start();
+                        sender.sendMessage("§aКонфигурации перезагружены. Пользовательские settings.yml не перезаписаны.");
+                    }
+                    default -> sender.sendMessage("§e/ny admin status|start|stop|reload");
+                }
+            }
             case "snow" -> {
                 if (args.length < 2) {
                     sender.sendMessage("§eИспользование: /" + label + " snow join");
@@ -163,6 +203,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/ny hunt [status] §7— состояние охоты за подарками");
         sender.sendMessage("§e/ny stats [игрок] §7— статистика");
         sender.sendMessage("§e/ny top [snow|grinch|treasures|kills] §7— глобальные рекорды");
+        sender.sendMessage("§e/ny admin status|start|stop|reload §7— управление событиями (админ)");
         if (sender.hasPermission("newyear.admin")) {
             sender.sendMessage("§e/ny reload §7— перезагрузить конфиги");
             sender.sendMessage("§e/ny grinch spawn|stop §7— управление боссом");
@@ -226,6 +267,14 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             }
             if (args[0].equalsIgnoreCase("stats")) {
                 for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
+                return filter(out, args[1]);
+            }
+            if (args[0].equalsIgnoreCase("top")) {
+                out.addAll(List.of("snow", "grinch", "treasures", "kills"));
+                return filter(out, args[1]);
+            }
+            if (args[0].equalsIgnoreCase("admin") && sender.hasPermission("newyear.admin")) {
+                out.addAll(List.of("status", "start", "stop", "reload"));
                 return filter(out, args[1]);
             }
         }
