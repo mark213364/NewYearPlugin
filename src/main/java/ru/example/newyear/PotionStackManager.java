@@ -17,6 +17,7 @@ public class PotionStackManager {
     public void start() {
         stop();
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (!plugin.getConfigManager().getSettings().getBoolean("potion-stacking.enabled", true)) return;
             for (Player player : Bukkit.getOnlinePlayers()) normalize(player.getInventory());
         }, 1L, 40L);
     }
@@ -36,15 +37,15 @@ public class PotionStackManager {
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
             if (!isPotion(item)) continue;
-            setStackLimit(item);
+            setStackLimit(item, Math.max(1, Math.min(99, plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size", 64))));
         }
         for (int i = 0; i < contents.length; i++) {
             ItemStack target = contents[i];
             if (!isPotion(target)) continue;
             for (int j = i + 1; j < contents.length; j++) {
                 ItemStack source = contents[j];
-                if (!isPotion(source) || !target.isSimilar(source) || target.getAmount() >= 64) continue;
-                int moved = Math.min(64 - target.getAmount(), source.getAmount());
+                if (!isPotion(source) || !target.isSimilar(source) || target.getAmount() >= Math.max(1, Math.min(99, plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size", 64)))) continue;
+                int moved = Math.min(Math.max(1, Math.min(99, plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size", 64))) - target.getAmount(), source.getAmount());
                 target.setAmount(target.getAmount() + moved);
                 int left = source.getAmount() - moved;
                 if (left <= 0) contents[j] = null;
@@ -54,10 +55,10 @@ public class PotionStackManager {
         inventory.setStorageContents(contents);
     }
 
-    private void setStackLimit(ItemStack item) {
+    private void setStackLimit(ItemStack item, int limit) {
         ItemMeta meta = item.getItemMeta();
-        if (meta == null || meta.getMaxStackSize() == 64) return;
-        meta.setMaxStackSize(64);
+        if (meta == null || meta.getMaxStackSize() == limit) return;
+        meta.setMaxStackSize(limit);
         item.setItemMeta(meta);
     }
 }
