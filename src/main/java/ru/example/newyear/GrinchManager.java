@@ -373,6 +373,11 @@ public class GrinchManager implements Listener {
             ItemStack mega = plugin.getCustomEnchantmentManager().createMegaBulldozer();
             location.getWorld().dropItemNaturally(location, mega);
         }
+        double godsTouchChance = Math.max(0.0, Math.min(1.0, settings.getDouble("grinch.gods-touch-drop-chance", 0.03)));
+        if (ThreadLocalRandom.current().nextDouble() < godsTouchChance) {
+            ItemStack godsTouch = plugin.getCustomEnchantmentManager().createGodsTouch();
+            location.getWorld().dropItemNaturally(location, godsTouch);
+        }
         double potionChance = Math.max(0.0, Math.min(1.0,
                 settings.getDouble("grinch.custom-potion-drop-chance", 0.25)));
         List<String> potionIds = plugin.getPotionManager().getEnabledIds();
