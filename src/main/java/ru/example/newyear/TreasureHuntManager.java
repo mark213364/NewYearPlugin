@@ -214,20 +214,37 @@ public class TreasureHuntManager {
         var section = settings.getConfigurationSection("treasure-hunt.loot");
         if (section == null) return null;
 
+        String[] tierKeys = {"common", "uncommon", "rare", "epic", "legendary"};
+        String[] tierNames = {"Обычный", "Необычный", "Редкий", "Эпический", "Легендарный"};
+        int tierTotal = 0;
+        for (String tier : tierKeys) tierTotal += Math.max(0, settings.getInt("treasure-hunt.rarity-weights." + tier, 0));
+        String selectedRarity = null;
+        if (tierTotal > 0) {
+            int tierRoll = ThreadLocalRandom.current().nextInt(tierTotal);
+            for (int i = 0; i < tierKeys.length; i++) {
+                tierRoll -= Math.max(0, settings.getInt("treasure-hunt.rarity-weights." + tierKeys[i], 0));
+                if (tierRoll < 0) { selectedRarity = tierNames[i]; break; }
+            }
+        }
         int totalWeight = 0;
         for (String key : section.getKeys(false)) {
-            totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
+            boolean matchesTier = selectedRarity == null
+                    || settings.getString("treasure-hunt.loot." + key + ".rarity", "Обычный").equalsIgnoreCase(selectedRarity);
+            if (matchesTier) totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
+        }
+        if (totalWeight <= 0) {
+            selectedRarity = null;
+            for (String key : section.getKeys(false)) totalWeight += Math.max(0, section.getInt(key + ".weight", 0));
         }
         if (totalWeight <= 0) return null;
-
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
         String selected = null;
         for (String key : section.getKeys(false)) {
+            boolean matchesTier = selectedRarity == null
+                    || settings.getString("treasure-hunt.loot." + key + ".rarity", "Обычный").equalsIgnoreCase(selectedRarity);
+            if (!matchesTier) continue;
             roll -= Math.max(0, section.getInt(key + ".weight", 0));
-            if (roll < 0) {
-                selected = key;
-                break;
-            }
+            if (roll < 0) { selected = key; break; }
         }
         if (selected == null) return null;
 
@@ -564,10 +581,11 @@ public class TreasureHuntManager {
     }
 
     private void restoreEventState() {
-        if (!savedState.getBoolean("active", false)) return;
+        if (activeChest != null || !savedState.getBoolean("active", false)) return;
         World world = Bukkit.getWorld(savedState.getString("world", ""));
         if (world == null) return;
         Location restored = new Location(world, savedState.getInt("x"), savedState.getInt("y"), savedState.getInt("z"));
+        world.getChunkAt(restored.getBlockX() >> 4, restored.getBlockZ() >> 4).load();
         if (!isTreasureChest(restored.getBlock())) {
             savedState.set("active", false);
             saveEventState();
