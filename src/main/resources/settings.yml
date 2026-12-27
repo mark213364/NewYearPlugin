@@ -761,6 +761,7 @@ grinch:
   attack-interval-ticks: 40
   golden-gift-chance: 0.10
   custom-potion-drop-chance: 0.25
+  mega-bulldozer-drop-chance: 0.03
   # Босс оставляет 5-8 наград; редкости сбалансированы так, чтобы ценные вещи выпадали регулярно.
   drop-rolls-min: 5
   drop-rolls-max: 8
@@ -864,6 +865,12 @@ golden-roulette:
       material: POTION
       potion-id: hunter_focus
       weight: 5
+      amount: 1
+    mega_bulldozer:
+      material: NETHERITE_PICKAXE
+      type: special-item
+      item-id: mega_bulldozer
+      weight: 2
       amount: 1
 
 
