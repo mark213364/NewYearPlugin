@@ -170,7 +170,7 @@ public class CustomEnchantmentManager implements Listener {
         if (id.equals("scout") || id.equals("return")) return material == Material.TRIDENT;
         if (id.equals("jumper") || id.equals("lavawalker")) return name.endsWith("_BOOTS");
         if (id.equals("corkscrew")) return material == Material.MACE;
-        if (id.equals("web")) return name.endsWith("PICKAXE") || name.endsWith("AXE") || name.endsWith("SHOVEL");
+        if (id.equals("web")) return name.endsWith("PICKAXE");
         return e.tools().contains(material);
     }
 
