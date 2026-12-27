@@ -880,14 +880,15 @@ grinch:
       amount-min: 1
       amount-max: 1
   rewards:
-    emerald-base: 12
-    emerald-percentage: 50
-    emerald-min: 4
-    emerald-max: 48
-    experience-base: 4
-    experience-percentage: 18
-    experience-max: 24
-    first-place-diamonds: 5
+    # Небольшая гарантированная награда за участие + бонус за долю нанесённого урона.
+    emerald-base: 1
+    emerald-percentage: 8
+    emerald-min: 1
+    emerald-max: 9
+    experience-base: 1
+    experience-percentage: 3
+    experience-max: 4
+    first-place-diamonds: 2
 
 # Золотая рулетка. Вес награды определяет её относительную вероятность.
 golden-roulette:
