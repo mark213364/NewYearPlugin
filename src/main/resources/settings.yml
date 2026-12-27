@@ -1021,11 +1021,6 @@ grinch:
           weight: 3
           amount-min: 1
           amount-max: 1
-        netherite_blocks:
-          material: NETHERITE_BLOCK
-          weight: 3
-          amount-min: 1
-          amount-max: 1
         spawner:
           material: SPAWNER
           weight: 2
