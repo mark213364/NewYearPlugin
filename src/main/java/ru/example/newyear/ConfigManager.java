@@ -8,6 +8,11 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ConfigManager {
     private final NewYearPlugin plugin;
@@ -21,78 +26,130 @@ public class ConfigManager {
         reload();
     }
 
+    /**
+     * Adds only missing keys from the bundled defaults. Existing YAML text,
+     * comments, ordering and values are retained; additions are inserted at
+     * the end of their existing parent section (or at EOF for a new section).
+     */
     public void reload() {
-        plugin.saveDefaultConfig();
+        syncYamlFile("config.yml");
         plugin.reloadConfig();
         config = plugin.getConfig();
 
-        File settingsFile = new File(plugin.getDataFolder(), "settings.yml");
-        if (!settingsFile.exists()) {
-            plugin.saveResource("settings.yml", false);
-        }
+        syncYamlFile("settings.yml");
+        syncYamlFile("enchantments.yml");
+        syncYamlFile("potions.yml");
 
-        // Read the server's file as-is. Bundled values are fallback values only:
-        // never copy defaults into or save over an existing user-edited settings.yml.
-        settings = YamlConfiguration.loadConfiguration(settingsFile);
-        enchantments = loadSeparateConfig("enchantments.yml");
-        potions = loadSeparateConfig("potions.yml");
-        try (InputStream in = plugin.getResource("settings.yml")) {
-            if (in != null) {
-                FileConfiguration defaults = YamlConfiguration.loadConfiguration(
-                        new InputStreamReader(in, StandardCharsets.UTF_8));
-                mergeMissing(settings, defaults);
-                settings.setDefaults(defaults);
-                // Keep values from older releases that stored snow-fight settings in config.yml.
-                String[] legacyPaths = {
-                        "snow-fight.enabled", "snow-fight.world", "snow-fight.interval-minutes",
-                        "snow-fight.warn-minutes", "snow-fight.duration-minutes",
-                        "snow-fight.return-delay-seconds", "snow-fight.knockback.horizontal",
-                        "snow-fight.knockback.vertical", "snow-fight.spawn.x", "snow-fight.spawn.y",
-                        "snow-fight.spawn.z", "snow-fight.spawn.yaw", "snow-fight.spawn.pitch"
-                };
-                for (String path : legacyPaths) {
-                    if (!settings.isSet(path) && config.isSet(path)) settings.set(path, config.get(path));
-                }
-            }
-        } catch (Exception ex) {
-            plugin.getLogger().warning("Не удалось загрузить значения settings.yml по умолчанию: " + ex.getMessage());
+        settings = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "settings.yml"));
+        enchantments = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "enchantments.yml"));
+        potions = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "potions.yml"));
+
+        // Legacy snow-fight settings from older config.yml versions remain supported.
+        String[] legacyPaths = {
+                "snow-fight.enabled", "snow-fight.world", "snow-fight.interval-minutes",
+                "snow-fight.warn-minutes", "snow-fight.duration-minutes",
+                "snow-fight.return-delay-seconds", "snow-fight.knockback.horizontal",
+                "snow-fight.knockback.vertical", "snow-fight.spawn.x", "snow-fight.spawn.y",
+                "snow-fight.spawn.z", "snow-fight.spawn.yaw", "snow-fight.spawn.pitch"
+        };
+        for (String path : legacyPaths) {
+            if (!settings.isSet(path) && config.isSet(path)) settings.set(path, config.get(path));
         }
     }
 
-    private FileConfiguration loadSeparateConfig(String name) {
+    private void syncYamlFile(String name) {
         File file = new File(plugin.getDataFolder(), name);
-        if (!file.exists()) plugin.saveResource(name, false);
-        FileConfiguration loaded = YamlConfiguration.loadConfiguration(file);
-        // Keep existing server edits, but expose newly added bundled defaults on upgrades.
+        if (!file.exists()) {
+            plugin.saveResource(name, false);
+            return;
+        }
+
         try (InputStream in = plugin.getResource(name)) {
-            if (in != null) {
-                FileConfiguration defaults = YamlConfiguration.loadConfiguration(
-                        new InputStreamReader(in, StandardCharsets.UTF_8));
-                mergeMissing(loaded, defaults);
-                loaded.setDefaults(defaults);
+            if (in == null) return;
+            FileConfiguration defaults = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(in, StandardCharsets.UTF_8));
+            FileConfiguration current = YamlConfiguration.loadConfiguration(file);
+            List<String> lines = new ArrayList<>(Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
+            boolean changed = appendMissing(lines, current, defaults, "", 0);
+            if (changed) {
+                Files.writeString(file.toPath(), String.join(System.lineSeparator(), lines)
+                        + System.lineSeparator(), StandardCharsets.UTF_8);
+                plugin.getLogger().info("В " + name + " добавлены отсутствующие параметры. Существующие настройки сохранены.");
             }
         } catch (Exception ex) {
-            plugin.getLogger().warning("Не удалось загрузить значения " + name + " по умолчанию: " + ex.getMessage());
+            plugin.getLogger().severe("Не удалось проверить/обновить " + name + ": " + ex.getMessage());
         }
-        return loaded;
     }
 
-    private void mergeMissing(ConfigurationSection target, ConfigurationSection defaults) {
+    private boolean appendMissing(List<String> lines, ConfigurationSection current,
+                                  ConfigurationSection defaults, String parentPath, int indent) {
+        boolean changed = false;
         for (String key : defaults.getKeys(false)) {
-            String path = key;
-            if (defaults.isConfigurationSection(path)) {
-                if (!target.isConfigurationSection(path)) {
-                    if (!target.contains(path)) target.createSection(path);
+            String path = parentPath.isEmpty() ? key : parentPath + "." + key;
+            if (defaults.isConfigurationSection(key)) {
+                ConfigurationSection currentChild = current.getConfigurationSection(key);
+                ConfigurationSection defaultChild = defaults.getConfigurationSection(key);
+                if (currentChild == null) {
+                    insertSnippet(lines, parentPath, indent, key, toMap(defaultChild));
+                    current.set(key, toMap(defaultChild));
+                    changed = true;
+                } else {
+                    changed |= appendMissing(lines, currentChild, defaultChild, path, indent + 2);
                 }
-                ConfigurationSection targetSection = target.getConfigurationSection(path);
-                ConfigurationSection defaultSection = defaults.getConfigurationSection(path);
-                if (targetSection != null && defaultSection != null) {
-                    mergeMissing(targetSection, defaultSection);
-                }
-            } else if (!target.contains(path)) {
-                target.set(path, defaults.get(path));
+            } else if (!current.contains(key)) {
+                insertSnippet(lines, parentPath, indent, key, defaults.get(key));
+                current.set(key, defaults.get(key));
+                changed = true;
             }
         }
+        return changed;
+    }
+
+    private Map<String, Object> toMap(ConfigurationSection section) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        for (String key : section.getKeys(false)) {
+            if (section.isConfigurationSection(key)) {
+                values.put(key, toMap(section.getConfigurationSection(key)));
+            } else {
+                values.put(key, section.get(key));
+            }
+        }
+        return values;
+    }
+
+    private void insertSnippet(List<String> lines, String parentPath, int indent, String key, Object value) {
+        YamlConfiguration fragment = new YamlConfiguration();
+        fragment.set(key, value);
+        String prefix = " ".repeat(Math.max(0, indent));
+        List<String> snippet = fragment.saveToString().lines()
+                .filter(line -> !line.isBlank())
+                .map(line -> prefix + line)
+                .toList();
+        int insertion = findSectionEnd(lines, parentPath);
+        lines.addAll(insertion, snippet);
+    }
+
+    private int findSectionEnd(List<String> lines, String parentPath) {
+        if (parentPath == null || parentPath.isEmpty()) return lines.size();
+        String[] parts = parentPath.split("\\.");
+        int parentIndent = (parts.length - 1) * 2;
+        String target = parts[parts.length - 1] + ":";
+        int header = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            String trimmed = lines.get(i).trim();
+            int lineIndent = lines.get(i).length() - lines.get(i).stripLeading().length();
+            if (lineIndent == parentIndent && (trimmed.equals(target) || trimmed.startsWith(target + " "))) {
+                header = i;
+            }
+        }
+        if (header < 0) return lines.size();
+        for (int i = header + 1; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (line.isBlank() || line.stripLeading().startsWith("#")) continue;
+            int lineIndent = line.length() - line.stripLeading().length();
+            if (lineIndent <= parentIndent) return i;
+        }
+        return lines.size();
     }
 
     public FileConfiguration getEnchantments() { return enchantments; }
