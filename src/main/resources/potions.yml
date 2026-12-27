@@ -1,6 +1,66 @@
-# Настройки объединения одинаковых зелий в инвентаре.
+# Объединение одинаковых зелий в инвентаре.
 enabled: true
-
-# Максимальный размер стака. Для стандартного режима — 64.
-# Разные эффекты, длительность и типы зелий в один стак не объединяются.
 max-stack-size: 64
+
+# Собственные зелья NewYear. Длительность в секундах, amplifier начинается с 0.
+# material: POTION, SPLASH_POTION или LINGERING_POTION.
+custom-potions:
+  frost_rage:
+    enabled: true
+    name: "§b§lЭликсир ледяной ярости"
+    material: SPLASH_POTION
+    color: "35C9E8"
+    particles: true
+    lore:
+      - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§7Дарует скорость и силу в бою."
+      - "§bСкорость II §7— 90 сек."
+      - "§cСила II §7— 60 сек."
+      - "§8━━━━━━━━━━━━━━━━━━━━"
+    effects:
+      SPEED:
+        duration-seconds: 90
+        amplifier: 1
+      STRENGTH:
+        duration-seconds: 60
+        amplifier: 1
+
+  winter_guard:
+    enabled: true
+    name: "§f§lНастой зимнего стража"
+    material: POTION
+    color: "A6E7FF"
+    particles: true
+    lore:
+      - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§7Защита от урона и огня."
+      - "§bСопротивление II §7— 75 сек."
+      - "§6Огнестойкость §7— 180 сек."
+      - "§8━━━━━━━━━━━━━━━━━━━━"
+    effects:
+      RESISTANCE:
+        duration-seconds: 75
+        amplifier: 1
+      FIRE_RESISTANCE:
+        duration-seconds: 180
+        amplifier: 0
+
+  hunter_focus:
+    enabled: true
+    name: "§a§lЗелье охотничьего фокуса"
+    material: POTION
+    color: "65D66E"
+    particles: true
+    lore:
+      - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§7Помогает быстрее добывать ресурсы."
+      - "§eСпешка II §7— 120 сек."
+      - "§bНочное зрение §7— 180 сек."
+      - "§8━━━━━━━━━━━━━━━━━━━━"
+    effects:
+      HASTE:
+        duration-seconds: 120
+        amplifier: 1
+      NIGHT_VISION:
+        duration-seconds: 180
+        amplifier: 0
