@@ -28,53 +28,13 @@ public class SantaBagListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        Player p = e.getPlayer();
-        if ((!plugin.getPlayerDataManager().hasReceivedBag(p)
-                || plugin.getSantaBagManager().countBags(p) == 0)
-                && plugin.getSantaBagManager().give(p)) {
-            plugin.getPlayerDataManager().markReceivedBag(p);
-        }
-        plugin.getSantaBagManager().ensureSingle(p);
-    }
-
-    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
-    public void retryBagAfterInventorySpace(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player player)) return;
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (!player.isOnline() || plugin.getSantaBagManager().countBags(player) > 0
-                    || plugin.getSantaBagManager().isBag(player.getItemOnCursor())
-                    || plugin.getSantaBagManager().isBag(player.getInventory().getItemInOffHand())
-                    || player.getInventory().firstEmpty() < 0) return;
-            if (plugin.getSantaBagManager().give(player)) {
-                plugin.getPlayerDataManager().markReceivedBag(player);
-            }
-        });
-    }
-
-    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
-    public void retryBagAfterInventoryDrag(InventoryDragEvent e) {
-        if (!(e.getWhoClicked() instanceof Player player)) return;
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (!player.isOnline() || plugin.getSantaBagManager().countBags(player) > 0
-                    || plugin.getSantaBagManager().isBag(player.getItemOnCursor())
-                    || plugin.getSantaBagManager().isBag(player.getInventory().getItemInOffHand())
-                    || player.getInventory().firstEmpty() < 0) return;
-            if (plugin.getSantaBagManager().give(player)) {
-                plugin.getPlayerDataManager().markReceivedBag(player);
-            }
-        });
-    }
-
-    @EventHandler
-    public void onRespawn(PlayerRespawnEvent e) {
         Player player = e.getPlayer();
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (!player.isOnline()) return;
-            plugin.getSantaBagManager().ensureSingle(player);
-            if (plugin.getSantaBagManager().countBags(player) == 0) {
-                plugin.getSantaBagManager().give(player);
-            }
-        });
+        plugin.getSantaBagManager().ensureSingle(player);
+        // Мешок возвращается только при входе на сервер и только если его нет.
+        if (plugin.getSantaBagManager().countBags(player) == 0
+                && plugin.getSantaBagManager().give(player)) {
+            plugin.getPlayerDataManager().markReceivedBag(player);
+        }
     }
 
     @EventHandler
