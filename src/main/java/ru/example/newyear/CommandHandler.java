@@ -61,7 +61,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.getTreasureHuntManager().start();
                 plugin.getGrinchManager().start();
                 plugin.getWinterWeatherManager().start();
-                sender.sendMessage("§a[NewYearPlugin] Конфиги перезагружены!");
+                sender.sendMessage("§a[NewYearPlugin] Конфиги проверены и перезагружены! Отсутствующие параметры добавлены без перезаписи ваших настроек.");
             }
             case "hunt" -> {
                 if (args.length < 2 || args[1].equalsIgnoreCase("status")) {
@@ -122,7 +122,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                         plugin.getTreasureHuntManager().start();
                         plugin.getGrinchManager().start();
                         plugin.getWinterWeatherManager().start();
-                        sender.sendMessage("§aКонфигурации перезагружены. Пользовательские settings.yml не перезаписаны.");
+                        sender.sendMessage("§aКонфиги проверены и перезагружены! Новые параметры добавлены, существующие настройки сохранены.");
                     }
                     default -> sender.sendMessage("§e/ny admin status|start|stop|reload");
                 }
