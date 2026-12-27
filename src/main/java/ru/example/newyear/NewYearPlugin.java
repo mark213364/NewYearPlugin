@@ -33,6 +33,7 @@ public class NewYearPlugin extends JavaPlugin {
     private EnchantmentGUI enchantmentGUI;
     private PotionStackManager potionStackManager;
     private PotionManager potionManager;
+    private WinterEventsManager winterEventsManager;
 
     @Override
     public void onEnable() {
@@ -58,6 +59,7 @@ public class NewYearPlugin extends JavaPlugin {
         customEnchantmentManager = new CustomEnchantmentManager(this);
         enchantmentGUI = new EnchantmentGUI(this);
         potionStackManager = new PotionStackManager(this);
+        winterEventsManager = new WinterEventsManager(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
@@ -78,6 +80,7 @@ public class NewYearPlugin extends JavaPlugin {
         grinchManager.start();
         winterWeatherManager.start();
         potionStackManager.start();
+        winterEventsManager.start();
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new NewYearPlaceholderExpansion(this).register();
@@ -101,6 +104,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (grinchManager != null) grinchManager.shutdown();
         if (winterWeatherManager != null) winterWeatherManager.stop();
         if (potionStackManager != null) potionStackManager.stop();
+        if (winterEventsManager != null) winterEventsManager.stop();
         if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
         if (progressManager != null) progressManager.save();
     }
@@ -127,4 +131,5 @@ public class NewYearPlugin extends JavaPlugin {
     public WinterWeatherManager getWinterWeatherManager() { return winterWeatherManager; }
     public CustomEnchantmentManager getCustomEnchantmentManager() { return customEnchantmentManager; }
     public EnchantmentGUI getEnchantmentGUI() { return enchantmentGUI; }
+    public WinterEventsManager getWinterEventsManager() { return winterEventsManager; }
 }
