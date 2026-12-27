@@ -82,7 +82,7 @@ public class CustomEnchantmentManager implements Listener {
         if (id.equals("autosmelt") && !item.getType().name().endsWith("PICKAXE")) return false;
         if (id.equals("lumberjack") && !item.getType().name().endsWith("AXE")) return false;
         if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants." + id + ".enabled", true)) { player.sendMessage("§cЭто зачарование отключено в настройках."); return false; }
-        int max = plugin.getConfigManager().getSettings().getInt("custom-enchantments.enchants." + id + ".max-level", id.equals("bulldozer") ? 2 : 1);
+        int max = Math.max(1, plugin.getEnchantmentsConfig().getInt("enchants." + id + ".max-level", id.equals("bulldozer") ? 2 : 1));
         if (level(item, id) >= max) {
             player.sendMessage("§cЭто зачарование уже имеет максимальный уровень.");
             return false;
@@ -136,9 +136,9 @@ public class CustomEnchantmentManager implements Listener {
             chance = Math.max(0.0, Math.min(0.20, chance));
             if (chance <= 0.0 || Math.random() >= chance) continue;
 
-            int maxLevel = Math.max(1, plugin.getEnchantmentsConfig().getInt(
-                    "enchants." + id + ".max-level", id.equals("bulldozer") ? 2 : 1));
-            int rolledLevel = maxLevel > 1 && Math.random() < 0.20 ? 2 : 1;
+            int tableMaxLevel = Math.max(1, Math.min(2, plugin.getEnchantmentsConfig().getInt(
+                    "enchants." + id + ".table-max-level", 1)));
+            int rolledLevel = tableMaxLevel > 1 && Math.random() < 0.20 ? 2 : 1;
             addRolledEnchant(item, id, rolledLevel);
             obtained.add(enchant.name() + " " + roman(rolledLevel));
         }
@@ -289,7 +289,15 @@ public class CustomEnchantmentManager implements Listener {
         anvil.setMaximumRepairCost(1000);
     }
 
-    private String roman(int level) { return level == 2 ? "II" : "I"; }
+    private String roman(int level) {
+        if (level <= 0) return "0";
+        String[] numerals = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"};
+        if (level < numerals.length) return numerals[level];
+        StringBuilder value = new StringBuilder();
+        while (level >= 10) { value.append("X"); level -= 10; }
+        if (level > 0) value.append(numerals[level]);
+        return value.toString();
+    }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
