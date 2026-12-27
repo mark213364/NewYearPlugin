@@ -321,6 +321,11 @@ public class GrinchManager implements Listener {
         minionIds.clear();
     }
 
+    public boolean isActive() {
+        Entity active = bossId == null ? null : Bukkit.getEntity(bossId);
+        return active != null && !active.isDead();
+    }
+
     public void stopBoss() {
         removeMinions();
         Entity active = bossId == null ? null : Bukkit.getEntity(bossId);
