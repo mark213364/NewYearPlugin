@@ -263,6 +263,7 @@ public class CustomEnchantmentManager implements Listener {
         ItemStack result = event.getResult() != null ? event.getResult().clone() : first.clone();
         for (Map.Entry<Enchantment, Integer> entry : incoming.entrySet()) {
             Enchantment enchantment = entry.getKey();
+            if (result.getType() != Material.ENCHANTED_BOOK && !enchantment.canEnchantItem(result)) continue;
             int left = combined.getOrDefault(enchantment, 0);
             int right = entry.getValue();
             int level = left == right && left > 0 ? left + 1 : Math.max(left, right);
@@ -276,6 +277,7 @@ public class CustomEnchantmentManager implements Listener {
         Map<String, Integer> custom = readCustomEnchantments(first);
         Map<String, Integer> incomingCustom = readCustomEnchantments(second);
         incomingCustom.forEach((id, right) -> {
+            if (!supports(id, result.getType())) return;
             int left = custom.getOrDefault(id, 0);
             int level = left == right && left > 0 ? left + 1 : Math.max(left, right);
             int maximum = Math.max(1, plugin.getEnchantmentsConfig().getInt(
