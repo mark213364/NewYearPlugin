@@ -207,7 +207,8 @@ public class CustomEnchantmentManager implements Listener {
     }
 
     private void checkPingers() {
-        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.pinger.enabled", true)) return;
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enabled", true)
+                || !plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.pinger.enabled", true)) return;
         long now = System.currentTimeMillis();
         for (Player player : Bukkit.getOnlinePlayers()) {
             ItemStack item = player.getInventory().getItemInMainHand();
