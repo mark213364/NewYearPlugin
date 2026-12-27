@@ -919,3 +919,31 @@ custom-enchantments:
 potion-stacking:
   enabled: true
   max-stack-size: 64
+
+
+# Автоматические случайные зимние события.
+winter-events:
+  enabled: true
+  first-delay-minutes: 10
+  interval-minutes: 45
+  effect-duration-seconds: 300
+  winter-luck-emeralds: 3
+  winter-luck-experience-bottles: 4
+
+# Награды за новые достижения. Значения — количество изумрудов.
+progress:
+  achievement-rewards:
+    slayer_100: 20
+    slayer_250: 40
+    treasure_25: 25
+    snow_500: 20
+    grinch_10: 50
+    artifact_1: 3
+    artifact_5: 10
+    artifact_10: 20
+    enchant_1: 3
+    enchant_10: 12
+    enchant_25: 25
+    winter_event_1: 3
+    winter_event_5: 10
+    winter_event_10: 20
