@@ -1,0 +1,204 @@
+package ru.example.newyear;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.*;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExpEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
+
+import java.util.*;
+
+public final class AdvancedEnchantmentListener implements Listener {
+    private final NewYearPlugin plugin;
+    private final Set<UUID> mining = new HashSet<>();
+    private final Map<Block, Material> temporaryLava = new HashMap<>();
+
+    public AdvancedEnchantmentListener(NewYearPlugin plugin) { this.plugin = plugin; }
+
+    private int level(ItemStack item, String id) {
+        return plugin.getCustomEnchantmentManager().level(item, id);
+    }
+    private boolean enabled(String id) {
+        return plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enabled", true)
+                && plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants." + id + ".enabled", true);
+    }
+    private int scaled(int lvl, int base, int step) { return base + Math.max(0, lvl - 1) * step; }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCombat(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof LivingEntity victim)) return;
+        Player attacker = null;
+        ItemStack weapon = null;
+        if (event.getDamager() instanceof Player p) {
+            attacker = p;
+            weapon = p.getInventory().getItemInMainHand();
+        } else if (event.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player p) {
+            attacker = p;
+            weapon = projectile instanceof AbstractArrow ? p.getInventory().getItemInMainHand() : p.getInventory().getItemInMainHand();
+        }
+        if (attacker == null || attacker.equals(victim) || weapon == null) return;
+        int vamp = enabled("vampirism") ? level(weapon, "vampirism") : 0;
+        if (vamp > 0 && Math.random() < 0.25 + 0.15 * (vamp - 1)) {
+            double heal = Math.min(4.0, 1.0 + vamp);
+            attacker.setHealth(Math.min(attacker.getHealth() + heal, Objects.requireNonNull(attacker.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH)).getValue()));
+        }
+        int poison = enabled("poison") ? level(weapon, "poison") : 0;
+        if (poison > 0 && Math.random() < 0.18 + 0.08 * (poison - 1))
+            victim.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 40 + poison * 20, Math.min(2, poison - 1)));
+        int detection = enabled("detection") ? level(weapon, "detection") : 0;
+        if (detection > 0 && Math.random() < 0.25 + 0.15 * (detection - 1))
+            victim.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 60 + detection * 40, 0));
+        int oxidation = enabled("oxidation") ? level(weapon, "oxidation") : 0;
+        if (oxidation > 0 && victim instanceof Player target) {
+            int extra = 1 + oxidation;
+            for (ItemStack armor : target.getInventory().getArmorContents()) {
+                if (armor == null || armor.getType().isAir() || !(armor.getItemMeta() instanceof Damageable damageable)) continue;
+                damageable.setDamage(Math.min(armor.getType().getMaxDurability() - 1, damageable.getDamage() + extra));
+                armor.setItemMeta((org.bukkit.inventory.meta.ItemMeta) damageable);
+            }
+        }
+        int attraction = enabled("attraction") ? level(weapon, "attraction") : 0;
+        if (attraction > 0) {
+            Vector pull = attacker.getLocation().toVector().subtract(victim.getLocation().toVector()).normalize()
+                    .multiply(0.35 + attraction * 0.12);
+            pull.setY(Math.min(0.35, pull.getY() + 0.12));
+            victim.setVelocity(pull);
+        }
+        int stupor = enabled("stupor") ? level(weapon, "stupor") : 0;
+        if (stupor > 0 && weapon.getType() == Material.MACE) {
+            for (Entity nearby : victim.getNearbyEntities(3 + stupor, 2 + stupor, 3 + stupor)) {
+                if (nearby instanceof Player target && !target.equals(attacker))
+                    target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30 + stupor * 20, Math.min(2, stupor - 1)));
+            }
+        }
+        int power = enabled("power") ? level(weapon, "power") : 0;
+        if (power > 0 && weapon.getType() == Material.MACE && victim instanceof Player target) {
+            for (ItemStack armor : target.getInventory().getArmorContents()) {
+                if (armor == null || armor.getType().isAir() || !(armor.getItemMeta() instanceof Damageable damageable)) continue;
+                damageable.setDamage(Math.min(armor.getType().getMaxDurability() - 1, damageable.getDamage() + 2 + power * 2));
+                armor.setItemMeta((org.bukkit.inventory.meta.ItemMeta) damageable);
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onProjectileLaunch(ProjectileLaunchEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player player)) return;
+        ItemStack weapon = player.getInventory().getItemInMainHand();
+        int sniper = enabled("sniper") ? level(weapon, "sniper") : 0;
+        if (sniper > 0 && (event.getEntity() instanceof Arrow || event.getEntity() instanceof SpectralArrow))
+            event.getEntity().setVelocity(event.getEntity().getVelocity().multiply(1.0 + 0.12 * sniper));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onProjectileHit(ProjectileHitEvent event) {
+        Projectile projectile = event.getEntity();
+        if (!(projectile.getShooter() instanceof Player player)) return;
+        ItemStack weapon = player.getInventory().getItemInMainHand();
+        int demolition = enabled("demolition") ? level(weapon, "demolition") : 0;
+        if (demolition > 0 && Math.random() < 0.12 + 0.08 * (demolition - 1))
+            projectile.getWorld().createExplosion(projectile.getLocation(), 1.0f + demolition * 0.25f, false, false, player);
+        int scout = enabled("scout") ? level(weapon, "scout") : 0;
+        if (scout > 0 && projectile instanceof Trident && event.getHitBlock() != null) {
+            Vector pull = projectile.getLocation().toVector().subtract(player.getLocation().toVector()).normalize()
+                    .multiply(0.8 + scout * 0.25);
+            pull.setY(Math.max(0.35, pull.getY()));
+            player.setVelocity(pull);
+        }
+        int returning = enabled("return") ? level(weapon, "return") : 0;
+        if (returning > 0 && projectile instanceof Trident trident && Math.random() < 0.35 + 0.2 * (returning - 1)) {
+            ItemStack returned = trident.getItemStack().clone();
+            trident.remove();
+            Map<Integer, ItemStack> overflow = player.getInventory().addItem(returned);
+            overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockExp(BlockExpEvent event) {
+        Player player = event.getPlayer();
+        if (player == null) return;
+        int lvl = enabled("experienced") ? level(player.getInventory().getItemInMainHand(), "experienced") : 0;
+        if (lvl > 0) event.setExpToDrop(event.getExpToDrop() * (1 + lvl));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBlockBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (mining.contains(player.getUniqueId())) return;
+        int unstable = enabled("unstable") ? level(tool, "unstable") : 0;
+        if (unstable > 0 && tool.getItemMeta() instanceof Damageable damageable) {
+            damageable.setDamage(Math.min(tool.getType().getMaxDurability() - 1, damageable.getDamage() + unstable));
+            tool.setItemMeta((org.bukkit.inventory.meta.ItemMeta) damageable);
+        }
+        int heavy = enabled("heavy") ? level(tool, "heavy") : 0;
+        if (heavy > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 15 + heavy * 10, 0));
+        int web = enabled("web") ? level(tool, "web") : 0;
+        if (web <= 0 || !tool.getType().name().endsWith("PICKAXE")) return;
+        Block origin = event.getBlock();
+        Material type = origin.getType();
+        if (type.isAir() || type.getHardness() < 0) return;
+        event.setCancelled(true);
+        mining.add(player.getUniqueId());
+        try {
+            Queue<Block> queue = new ArrayDeque<>();
+            Set<Block> seen = new HashSet<>();
+            queue.add(origin);
+            int cap = Math.min(40, 8 + web * 10);
+            while (!queue.isEmpty() && seen.size() < cap) {
+                Block block = queue.poll();
+                if (!seen.add(block) || block.getType() != type) continue;
+                for (org.bukkit.block.BlockFace face : org.bukkit.block.BlockFace.values()) {
+                    if (face == org.bukkit.block.BlockFace.SELF || face.getModX() + face.getModY() + face.getModZ() == 0) continue;
+                    Block next = block.getRelative(face);
+                    if (!seen.contains(next) && next.getType() == type) queue.add(next);
+                }
+                block.breakNaturally(tool);
+            }
+        } finally { mining.remove(player.getUniqueId()); }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        ItemStack boots = player.getInventory().getBoots();
+        if (boots == null) return;
+        int jumper = enabled("jumper") ? level(boots, "jumper") : 0;
+        if (jumper > 0 && event.getTo() != null && event.getFrom().getY() == event.getTo().getY()
+                && player.isOnGround() && player.getVelocity().getY() > 0.15) {
+            Vector v = player.getVelocity();
+            v.setY(Math.max(v.getY(), 0.42 + jumper * 0.08));
+            player.setVelocity(v);
+        }
+        int lava = enabled("lavawalker") ? level(boots, "lavawalker") : 0;
+        if (lava > 0 && player.getLocation().getBlock().getRelative(0, -1, 0).getType() == Material.LAVA) {
+            Block block = player.getLocation().getBlock().getRelative(0, -1, 0);
+            temporaryLava.putIfAbsent(block, Material.LAVA);
+            block.setType(Material.OBSIDIAN, false);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (block.getType() == Material.OBSIDIAN && !block.getWorld().getPlayers().stream()
+                        .anyMatch(p -> p.getLocation().getBlock().equals(block))) block.setType(Material.LAVA, false);
+                temporaryLava.remove(block);
+            }, 100L + lava * 40L);
+        }
+        int corkscrew = enabled("corkscrew") ? level(player.getInventory().getItemInMainHand(), "corkscrew") : 0;
+        if (corkscrew > 0 && player.getInventory().getItemInMainHand().getType() == Material.MACE && player.getVelocity().getY() < 0)
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 30, 0, true, false, false));
+    }
+}
