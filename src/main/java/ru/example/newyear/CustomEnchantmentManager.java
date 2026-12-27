@@ -15,7 +15,11 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.AnvilInventory;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
@@ -98,7 +102,7 @@ public class CustomEnchantmentManager implements Listener {
         lore.removeIf(line -> line.startsWith("§8✦ "));
         for (Map.Entry<String, Integer> entry : current.entrySet()) {
             Enchant e = enchants.get(entry.getKey());
-            if (e != null) lore.add(TextUtil.gradient("✦ " + e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
+            if (e != null) lore.add("§8✦ " + TextUtil.gradient(e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
         }
         meta.setLore(lore);
         item.setItemMeta(meta);
@@ -160,10 +164,129 @@ public class CustomEnchantmentManager implements Listener {
         lore.removeIf(line -> line.startsWith("§8✦ "));
         for (Map.Entry<String, Integer> entry : current.entrySet()) {
             Enchant e = enchants.get(entry.getKey());
-            if (e != null) lore.add(TextUtil.gradient("✦ " + e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
+            if (e != null) lore.add("§8✦ " + TextUtil.gradient(e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
         }
         meta.setLore(lore);
         item.setItemMeta(meta);
+    }
+
+
+    private Map<Enchantment, Integer> readEnchantments(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return new LinkedHashMap<>();
+        ItemMeta meta = item.getItemMeta();
+        if (meta instanceof EnchantmentStorageMeta book) return new LinkedHashMap<>(book.getStoredEnchants());
+        return new LinkedHashMap<>(item.getEnchantments());
+    }
+
+    private void writeEnchantments(ItemStack item, Map<Enchantment, Integer> values) {
+        if (item == null || item.getType().isAir()) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta instanceof EnchantmentStorageMeta book) {
+            for (Enchantment enchantment : new ArrayList<>(book.getStoredEnchants().keySet())) {
+                book.removeStoredEnchant(enchantment);
+            }
+            values.forEach((enchantment, level) -> book.addStoredEnchant(enchantment, level, true));
+            item.setItemMeta(book);
+            return;
+        }
+        for (Enchantment enchantment : new ArrayList<>(item.getEnchantments().keySet())) {
+            item.removeEnchantment(enchantment);
+        }
+        values.forEach((enchantment, level) -> item.addUnsafeEnchantment(enchantment, level));
+    }
+
+    private int configuredVanillaMaximum(Enchantment enchantment) {
+        String path = "vanilla-enchants." + enchantment.getKey().getKey() + ".max-level";
+        return Math.max(1, plugin.getEnchantmentsConfig().getInt(path, enchantment.getMaxLevel()));
+    }
+
+    private Map<String, Integer> readCustomEnchantments(ItemStack item) {
+        Map<String, Integer> result = new LinkedHashMap<>();
+        if (item == null || !item.hasItemMeta()) return result;
+        String raw = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        if (raw == null || raw.isBlank()) return result;
+        for (String part : raw.split(",")) {
+            String[] pair = part.split(":", 2);
+            if (pair.length == 2) {
+                try { result.put(pair[0], Integer.parseInt(pair[1])); }
+                catch (NumberFormatException ignored) { }
+            }
+        }
+        return result;
+    }
+
+    private void writeCustomEnchantments(ItemStack item, Map<String, Integer> values) {
+        if (item == null || !item.hasItemMeta()) return;
+        ItemMeta meta = item.getItemMeta();
+        StringJoiner joined = new StringJoiner(",");
+        values.forEach((id, level) -> joined.add(id + ":" + level));
+        if (values.isEmpty()) meta.getPersistentDataContainer().remove(key);
+        else meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, joined.toString());
+
+        List<String> lore = meta.hasLore() && meta.getLore() != null
+                ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+        lore.removeIf(line -> line.startsWith("§8✦ "));
+        if (isEquipmentForCustomLore(item.getType())) {
+            values.forEach((id, level) -> {
+                Enchant enchant = enchants.get(id);
+                if (enchant != null) lore.add("§8✦ " + TextUtil.gradient(
+                        enchant.name() + " " + roman(level), 0x55E7FF, 0xA56BFF));
+            });
+        }
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+    }
+
+    private boolean isEquipmentForCustomLore(Material material) {
+        String name = material.name();
+        return name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE")
+                || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS")
+                || name.endsWith("_SWORD") || name.endsWith("_AXE")
+                || name.endsWith("_PICKAXE") || name.endsWith("_SHOVEL")
+                || name.endsWith("_HOE") || name.equals("BOW") || name.equals("CROSSBOW")
+                || name.equals("TRIDENT") || name.equals("MACE");
+    }
+
+    @EventHandler
+    public void onPrepareAnvil(PrepareAnvilEvent event) {
+        AnvilInventory anvil = event.getInventory();
+        ItemStack first = anvil.getItem(0);
+        ItemStack second = anvil.getItem(1);
+        if (first == null || first.getType().isAir() || second == null || second.getType().isAir()) return;
+
+        Map<Enchantment, Integer> combined = readEnchantments(first);
+        Map<Enchantment, Integer> incoming = readEnchantments(second);
+        boolean hasCustom = !readCustomEnchantments(first).isEmpty()
+                || !readCustomEnchantments(second).isEmpty();
+        if (combined.isEmpty() && incoming.isEmpty() && !hasCustom) return;
+
+        ItemStack result = event.getResult() != null ? event.getResult().clone() : first.clone();
+        for (Map.Entry<Enchantment, Integer> entry : incoming.entrySet()) {
+            Enchantment enchantment = entry.getKey();
+            int left = combined.getOrDefault(enchantment, 0);
+            int right = entry.getValue();
+            int level = left == right && left > 0 ? left + 1 : Math.max(left, right);
+            combined.put(enchantment, Math.min(configuredVanillaMaximum(enchantment), level));
+        }
+        for (Map.Entry<Enchantment, Integer> entry : combined.entrySet()) {
+            entry.setValue(Math.min(configuredVanillaMaximum(entry.getKey()), entry.getValue()));
+        }
+        writeEnchantments(result, combined);
+
+        Map<String, Integer> custom = readCustomEnchantments(first);
+        Map<String, Integer> incomingCustom = readCustomEnchantments(second);
+        incomingCustom.forEach((id, right) -> {
+            int left = custom.getOrDefault(id, 0);
+            int level = left == right && left > 0 ? left + 1 : Math.max(left, right);
+            int maximum = Math.max(1, plugin.getEnchantmentsConfig().getInt(
+                    "enchants." + id + ".max-level", id.equals("bulldozer") ? 2 : 1));
+            custom.put(id, Math.min(maximum, level));
+        });
+        writeCustomEnchantments(result, custom);
+
+        event.setResult(result);
+        anvil.setRepairCost(Math.max(1, anvil.getRepairCost()));
+        anvil.setMaximumRepairCost(1000);
     }
 
     private String roman(int level) { return level == 2 ? "II" : "I"; }
