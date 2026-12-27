@@ -866,65 +866,65 @@ grinch:
         redstone:
           material: REDSTONE
           weight: 30
-          amount-min: 8
-          amount-max: 16
+          amount-min: 16
+          amount-max: 32
         slime_blocks:
           material: SLIME_BLOCK
           weight: 12
-          amount-min: 2
-          amount-max: 4
+          amount-min: 4
+          amount-max: 8
         lapis:
           material: LAPIS_LAZULI
           weight: 20
-          amount-min: 8
-          amount-max: 16
+          amount-min: 16
+          amount-max: 32
         quartz:
           material: QUARTZ
           weight: 20
-          amount-min: 8
-          amount-max: 16
+          amount-min: 16
+          amount-max: 32
         iron:
           material: IRON_INGOT
           weight: 25
-          amount-min: 6
-          amount-max: 12
+          amount-min: 12
+          amount-max: 24
         gold:
           material: GOLD_INGOT
           weight: 18
-          amount-min: 4
-          amount-max: 8
+          amount-min: 8
+          amount-max: 16
     uncommon:
       items:
         emeralds:
           material: EMERALD
           weight: 24
-          amount-min: 3
-          amount-max: 6
+          amount-min: 6
+          amount-max: 12
         amethyst:
           material: AMETHYST_SHARD
           weight: 20
-          amount-min: 6
-          amount-max: 12
+          amount-min: 12
+          amount-max: 24
         iron:
           material: IRON_INGOT
           weight: 15
-          amount-min: 8
-          amount-max: 14
+          amount-min: 16
+          amount-max: 28
         gold:
           material: GOLD_INGOT
           weight: 18
-          amount-min: 6
-          amount-max: 10
+          amount-min: 12
+          amount-max: 20
         ender_pearls:
           material: ENDER_PEARL
           weight: 12
-          amount-min: 2
-          amount-max: 3
+          amount-min: 4
+          amount-max: 6
         chicken_eggs:
           material: EGG
           weight: 8
-          amount-min: 4
-          amount-max: 8
+          amount-min: 8
+          amount-max: 16
     rare:
       items:
         enchanted_golden_apples:
@@ -935,18 +935,18 @@ grinch:
         diamonds:
           material: DIAMOND
           weight: 24
-          amount-min: 2
-          amount-max: 4
+          amount-min: 4
+          amount-max: 8
         golden_apples:
           material: GOLDEN_APPLE
           weight: 20
-          amount-min: 1
-          amount-max: 2
+          amount-min: 2
+          amount-max: 4
         emeralds:
           material: EMERALD
           weight: 18
-          amount-min: 4
-          amount-max: 7
+          amount-min: 8
+          amount-max: 14
         totems:
           material: TOTEM_OF_UNDYING
           weight: 4
@@ -987,8 +987,8 @@ grinch:
         diamonds:
           material: DIAMOND
           weight: 16
-          amount-min: 3
-          amount-max: 5
+          amount-min: 6
+          amount-max: 10
         spawner:
           material: SPAWNER
           weight: 1
@@ -999,8 +999,8 @@ grinch:
         enchanted_golden_apples:
           material: ENCHANTED_GOLDEN_APPLE
           weight: 12
-          amount-min: 1
-          amount-max: 2
+          amount-min: 2
+          amount-max: 3
         netherite_ingots:
           material: NETHERITE_INGOT
           weight: 18
