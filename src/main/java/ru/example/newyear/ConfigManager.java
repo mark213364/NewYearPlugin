@@ -12,6 +12,8 @@ public class ConfigManager {
     private final NewYearPlugin plugin;
     private FileConfiguration config;
     private FileConfiguration settings;
+    private FileConfiguration enchantments;
+    private FileConfiguration potions;
 
     public ConfigManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -31,6 +33,8 @@ public class ConfigManager {
         // Read the server's file as-is. Bundled values are fallback values only:
         // never copy defaults into or save over an existing user-edited settings.yml.
         settings = YamlConfiguration.loadConfiguration(settingsFile);
+        enchantments = loadSeparateConfig("enchantments.yml");
+        potions = loadSeparateConfig("potions.yml");
         try (InputStream in = plugin.getResource("settings.yml")) {
             if (in != null) {
                 FileConfiguration defaults = YamlConfiguration.loadConfiguration(
@@ -53,6 +57,14 @@ public class ConfigManager {
         }
     }
 
+    private FileConfiguration loadSeparateConfig(String name) {
+        File file = new File(plugin.getDataFolder(), name);
+        if (!file.exists()) plugin.saveResource(name, false);
+        return YamlConfiguration.loadConfiguration(file);
+    }
+
+    public FileConfiguration getEnchantments() { return enchantments; }
+    public FileConfiguration getPotions() { return potions; }
     public FileConfiguration getConfig() { return config; }
     public FileConfiguration getSettings() { return settings; }
 }
