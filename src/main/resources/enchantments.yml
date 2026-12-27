@@ -99,16 +99,6 @@ enchants:
     chance: 0.10
     table-max-level: 1
     max-level: 3
-  unstable:
-    enabled: true
-    chance: 0.12
-    table-max-level: 1
-    max-level: 3
-  heavy:
-    enabled: true
-    chance: 0.10
-    table-max-level: 1
-    max-level: 3
   corkscrew:
     enabled: true
     chance: 0.08
