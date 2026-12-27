@@ -156,18 +156,29 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 }
             }
             case "stats" -> {
-                Player target = null;
-                if (args.length >= 2) target = Bukkit.getPlayer(args[1]);
-                else if (sender instanceof Player p) target = p;
-                if (target == null) {
+                String targetName = args.length >= 2 ? args[1]
+                        : sender instanceof Player p ? p.getName() : null;
+                if (targetName == null) {
+                    sender.sendMessage("§cУкажите игрока: /ny stats <игрок>");
+                    return true;
+                }
+                var target = Bukkit.getOfflinePlayer(targetName);
+                if (!target.hasPlayedBefore() && !target.isOnline()) {
                     sender.sendMessage("§cИгрок не найден.");
                     return true;
                 }
-                int hits = plugin.getSnowFightManager().getHits(target);
-                int toys = plugin.getGiftManager().countGifts(target);
+                var progress = plugin.getProgressManager();
                 sender.sendMessage("§6--- Статистика " + target.getName() + " ---");
-                sender.sendMessage("§eПодарков в инвентаре: §6" + toys);
-                sender.sendMessage("§eПопаданий в снежном бою: §6" + hits);
+                sender.sendMessage("§eУчастия в победах над Гринчем: §6" + progress.getStat(target.getUniqueId(), "grinch_kills"));
+                sender.sendMessage("§eНайденные сундуки: §6" + progress.getStat(target.getUniqueId(), "treasures"));
+                sender.sendMessage("§eПопадания в снежном бою: §6" + progress.getStat(target.getUniqueId(), "snow_hits"));
+                sender.sendMessage("§eУбийства мобов: §6" + progress.getStat(target.getUniqueId(), "kills"));
+                sender.sendMessage("§eПрестиж: §6" + progress.getPrestige(target.getUniqueId()));
+                sender.sendMessage("§eТитул: §6" + progress.getTitle(target.getUniqueId()));
+                if (target.isOnline()) {
+                    sender.sendMessage("§eПодарков в инвентаре: §6"
+                            + plugin.getGiftManager().countGifts(target.getPlayer()));
+                }
             }
             case "top" -> {
                 String stat = args.length >= 2 ? args[1].toLowerCase() : "snow_hits";
