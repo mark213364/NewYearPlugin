@@ -92,6 +92,10 @@ public class TreasureHuntManager {
         return activeChest == null ? null : activeChest.clone();
     }
 
+    public int getActiveChestCount() {
+        return activeChests.isEmpty() ? (activeChest == null ? 0 : 1) : activeChests.size();
+    }
+
     public void spawnEvent() {
         spawnEvent(null);
     }
