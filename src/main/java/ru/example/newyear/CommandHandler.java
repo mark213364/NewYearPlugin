@@ -130,18 +130,25 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 sender.sendMessage("§eПопаданий в снежном бою: §6" + hits);
             }
             case "top" -> {
-                sender.sendMessage("§6--- Топ игроков по попаданиям ---");
-                List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
-                players.sort(Comparator.comparingInt((Player p) -> plugin.getSnowFightManager().getHits(p)).reversed());
-                int place = 1;
-                for (Player p : players) {
-                    int hits = plugin.getSnowFightManager().getHits(p);
-                    if (hits > 0) {
-                        sender.sendMessage("§e" + place + ". §6" + p.getName() + " §7— §f" + hits + " попаданий");
-                        place++;
-                    }
+                String stat = args.length >= 2 ? args[1].toLowerCase() : "snow_hits";
+                String labelText;
+                switch (stat) {
+                    case "grinch", "grinch_kills" -> { stat = "grinch_kills"; labelText = "победы над Гринчем"; }
+                    case "treasures" -> labelText = "найденные сундуки";
+                    case "kills" -> labelText = "убийства мобов";
+                    case "snow", "snow_hits" -> { stat = "snow_hits"; labelText = "попадания в снежном бою"; }
+                    default -> { sender.sendMessage("§e/ny top [snow|grinch|treasures|kills]"); return true; }
                 }
-                if (place == 1) sender.sendMessage("§7Пока нет попаданий.");
+                sender.sendMessage("§6--- Глобальный топ: " + labelText + " ---");
+                var rows = plugin.getProgressManager().top(stat, 10);
+                int place = 1;
+                for (var entry : rows) {
+                    if (entry.getValue() <= 0) continue;
+                    sender.sendMessage("§e" + place++ + ". §6"
+                            + plugin.getProgressManager().getName(java.util.UUID.fromString(entry.getKey()))
+                            + " §7— §f" + entry.getValue());
+                }
+                if (place == 1) sender.sendMessage("§7Пока нет записей.");
             }
             default -> sendHelp(sender);
         }
@@ -155,7 +162,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/ny snow join §7— телепорт на арену");
         sender.sendMessage("§e/ny hunt [status] §7— состояние охоты за подарками");
         sender.sendMessage("§e/ny stats [игрок] §7— статистика");
-        sender.sendMessage("§e/ny top §7— топ игроков");
+        sender.sendMessage("§e/ny top [snow|grinch|treasures|kills] §7— глобальные рекорды");
         if (sender.hasPermission("newyear.admin")) {
             sender.sendMessage("§e/ny reload §7— перезагрузить конфиги");
             sender.sendMessage("§e/ny grinch spawn|stop §7— управление боссом");
@@ -186,6 +193,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             out.add("hunt");
             out.add("stats");
             out.add("top");
+            out.add("admin");
             if (sender.hasPermission("newyear.admin")) out.add("reload");
             return filter(out, args[0]);
         }
