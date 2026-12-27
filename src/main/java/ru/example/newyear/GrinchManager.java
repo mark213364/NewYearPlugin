@@ -457,7 +457,7 @@ public class GrinchManager implements Listener {
         if (bar != null) bar.removeAll();
         bar = null;
         Entity boss = bossId == null ? null : Bukkit.getEntity(bossId);
-        saveBossState(boss);
+        if (boss != null) saveBossState(boss);
     }
 
     public boolean isActive() {
