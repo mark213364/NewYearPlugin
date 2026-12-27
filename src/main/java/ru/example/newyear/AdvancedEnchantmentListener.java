@@ -151,13 +151,6 @@ public final class AdvancedEnchantmentListener implements Listener {
         if (mining.contains(player.getUniqueId())) return;
         int experienced = enabled("experienced") ? level(tool, "experienced") : 0;
         if (experienced > 0) event.setExpToDrop(event.getExpToDrop() * (1 + experienced));
-        int unstable = enabled("unstable") ? level(tool, "unstable") : 0;
-        if (unstable > 0 && tool.getItemMeta() instanceof Damageable damageable) {
-            damageable.setDamage(Math.min(tool.getType().getMaxDurability() - 1, damageable.getDamage() + unstable));
-            tool.setItemMeta((org.bukkit.inventory.meta.ItemMeta) damageable);
-        }
-        int heavy = enabled("heavy") ? level(tool, "heavy") : 0;
-        if (heavy > 0) player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 15 + heavy * 10, 0));
         int web = enabled("web") ? level(tool, "web") : 0;
         if (web <= 0 || !tool.getType().name().endsWith("PICKAXE")) return;
         Block origin = event.getBlock();
