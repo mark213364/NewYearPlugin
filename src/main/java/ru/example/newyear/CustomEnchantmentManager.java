@@ -57,31 +57,31 @@ public class CustomEnchantmentManager implements Listener {
         enchants.put("lumberjack", new Enchant("lumberjack", "Дровосек", "Срубает соединённое дерево целиком.", "I", "B4E36D",
                 Set.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE, Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE)));
         enchants.put("pinger", new Enchant("pinger", "Пингер", "Предупреждает о низкой прочности инструмента.", "I", "D6A7FF", Set.of(Material.values())));
-        enchants.put("vampirism", new Enchant("vampirism", "Вампиризм", "Восстанавливает здоровье при нанесении урона.", "I–II", "E85B78", Set.of(Material.values())));
-        enchants.put("poison", new Enchant("poison", "Яд", "Может отравить противника при ударе.", "I–III", "73C65B", Set.of(Material.values())));
-        enchants.put("detection", new Enchant("detection", "Детекция", "Подсвечивает поражённого противника.", "I–III", "F5D76E", Set.of(Material.values())));
-        enchants.put("oxidation", new Enchant("oxidation", "Окисление", "Быстрее изнашивает броню противника.", "I–III", "B87948", Set.of(Material.values())));
-        enchants.put("experienced", new Enchant("experienced", "Опытный", "Увеличивает опыт за добычу блоков.", "I–III", "56D9C2", Set.of(Material.values())));
-        enchants.put("stupor", new Enchant("stupor", "Ступор", "При ударе булавой замедляет ближайших противников.", "I–III", "9B82D8", Set.of(Material.values())));
-        enchants.put("attraction", new Enchant("attraction", "Притяжение", "Притягивает поражённую цель к владельцу.", "I–III", "66B9E8", Set.of(Material.values())));
-        enchants.put("scout", new Enchant("scout", "Скаут", "Позволяет рывком притянуться к трезубцу.", "I–III", "69D7C2", Set.of(Material.values())));
-        enchants.put("sniper", new Enchant("sniper", "Снайпер", "Увеличивает скорость стрел.", "I–III", "A7C9FF", Set.of(Material.values())));
-        enchants.put("demolition", new Enchant("demolition", "Подрывник", "Снаряды с шансом создают небольшой взрыв без урона блокам.", "I–III", "F08A48", Set.of(Material.values())));
-        enchants.put("jumper", new Enchant("jumper", "Попрыгун", "Усиливает прыжок при надетых ботинках.", "I–III", "C8E86A", Set.of(Material.values())));
-        enchants.put("lavawalker", new Enchant("lavawalker", "Лаваход", "Создаёт безопасную поверхность над лавой.", "I–II", "FF9C43", Set.of(Material.values())));
-        enchants.put("web", new Enchant("web", "Паутина", "Добывает небольшую жилу одинаковых блоков.", "I–III", "C4C4D8", Set.of(Material.values())));
-        enchants.put("unstable", new Enchant("unstable", "Нестабильный", "Инструмент быстрее теряет прочность.", "I–III", "D88DFF", Set.of(Material.values())));
-        enchants.put("heavy", new Enchant("heavy", "Тяжёлый", "После добычи ненадолго замедляет владельца.", "I–III", "9D9D9D", Set.of(Material.values())));
-        enchants.put("corkscrew", new Enchant("corkscrew", "Штопор", "При удержании булавы замедляет падение.", "I–III", "6DC6D1", Set.of(Material.values())));
-        enchants.put("power", new Enchant("power", "Мощность", "Увеличивает урон прочности брони при ударе булавой.", "I–III", "E7B84C", Set.of(Material.values())));
-        enchants.put("return", new Enchant("return", "Возвращение", "Трезубец с шансом возвращается владельцу.", "I–III", "72B8FF", Set.of(Material.values())));
+        enchants.put("vampirism", new Enchant("vampirism", "Вампиризм", "С шансом восстанавливает здоровье владельца при попадании по цели.", "I–II", "E85B78", Set.of(Material.values())));
+        enchants.put("poison", new Enchant("poison", "Яд", "С шансом накладывает отравление на поражённую цель.", "I–III", "73C65B", Set.of(Material.values())));
+        enchants.put("detection", new Enchant("detection", "Детекция", "С шансом подсвечивает поражённую цель эффектом свечения.", "I–III", "F5D76E", Set.of(Material.values())));
+        enchants.put("oxidation", new Enchant("oxidation", "Окисление", "Ускоряет износ надетой на противнике брони при попадании.", "I–III", "B87948", Set.of(Material.values())));
+        enchants.put("experienced", new Enchant("experienced", "Опытный", "Увеличивает количество опыта за добычу блока.", "I–III", "56D9C2", Set.of(Material.values())));
+        enchants.put("stupor", new Enchant("stupor", "Ступор", "Удар булавой в падении замедляет ближайших противников ниже владельца.", "I–III", "9B82D8", Set.of(Material.values())));
+        enchants.put("attraction", new Enchant("attraction", "Притяжение", "При попадании притягивает цель к владельцу.", "I–III", "66B9E8", Set.of(Material.values())));
+        enchants.put("scout", new Enchant("scout", "Скаут", "При попадании трезубца в блок рывком перемещает владельца к нему.", "I–III", "69D7C2", Set.of(Material.values())));
+        enchants.put("sniper", new Enchant("sniper", "Снайпер", "Увеличивает скорость полёта стрел.", "I–III", "A7C9FF", Set.of(Material.values())));
+        enchants.put("demolition", new Enchant("demolition", "Подрывник", "С шансом создаёт небольшой взрыв при попадании снаряда; блоки не повреждаются.", "I–III", "F08A48", Set.of(Material.values())));
+        enchants.put("jumper", new Enchant("jumper", "Попрыгун", "Усиливает прыжок при ношении зачарованных ботинок.", "I–III", "C8E86A", Set.of(Material.values())));
+        enchants.put("lavawalker", new Enchant("lavawalker", "Лаваход", "Временно создаёт безопасную обсидиановую поверхность над лавой.", "I–II", "FF9C43", Set.of(Material.values())));
+        enchants.put("web", new Enchant("web", "Паутина", "Копает соединённые блоки того же типа одной жилой.", "I–III", "C4C4D8", Set.of(Material.values())));
+        enchants.put("unstable", new Enchant("unstable", "Нестабильный", "Увеличивает расход прочности инструмента при добыче.", "I–III", "D88DFF", Set.of(Material.values())));
+        enchants.put("heavy", new Enchant("heavy", "Тяжёлый", "После добычи блока ненадолго замедляет владельца.", "I–III", "9D9D9D", Set.of(Material.values())));
+        enchants.put("corkscrew", new Enchant("corkscrew", "Штопор", "При удержании булавы во время падения замедляет снижение.", "I–III", "6DC6D1", Set.of(Material.values())));
+        enchants.put("power", new Enchant("power", "Мощность", "Увеличивает износ брони противника при ударе булавой.", "I–III", "E7B84C", Set.of(Material.values())));
+        enchants.put("return", new Enchant("return", "Возвращение", "С шансом возвращает брошенный трезубец владельцу.", "I–III", "72B8FF", Set.of(Material.values())));
     }
 
     public ItemStack createMegaBulldozer() {
         ItemStack item = new ItemStack(Material.NETHERITE_PICKAXE);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName("§6§lМега-Бульдозер");
-        meta.setLore(List.of("§8✦ §6Мега-Бульдозер", "§7Вскапывает область 9×9×5.", "§cНе разрушает бедрок.", "§7Починка: незеритовые слитки.", "§cПочинка несовместима с этим предметом."));
+        meta.setLore(List.of("§8✦ §6Мега-Бульдозер", "§7Вскапывает область 9×9×5.", "§cНе разрушает бедрок.", "§cНе подлежит починке."));
         meta.getPersistentDataContainer().set(specialToolKey, PersistentDataType.STRING, "mega_bulldozer");
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, "mega_bulldozer:1");
         meta.setUnbreakable(false);
