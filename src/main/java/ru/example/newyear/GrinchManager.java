@@ -449,6 +449,7 @@ public class GrinchManager implements Listener {
     }
 
     public void shutdown() {
+        removeMinions();
         if (autoSpawnTask != null) autoSpawnTask.cancel();
         autoSpawnTask = null;
         if (attackTask != null) attackTask.cancel();
