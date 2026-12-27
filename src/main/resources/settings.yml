@@ -762,6 +762,7 @@ grinch:
   golden-gift-chance: 0.10
   custom-potion-drop-chance: 0.25
   mega-bulldozer-drop-chance: 0.03
+  gods-touch-drop-chance: 0.03
   # Босс оставляет 5-8 наград; редкости сбалансированы так, чтобы ценные вещи выпадали регулярно.
   drop-rolls-min: 5
   drop-rolls-max: 8
@@ -870,6 +871,12 @@ golden-roulette:
       material: NETHERITE_PICKAXE
       type: special-item
       item-id: mega_bulldozer
+      weight: 2
+      amount: 1
+    gods_touch:
+      material: GOLDEN_PICKAXE
+      type: special-item
+      item-id: gods_touch
       weight: 2
       amount: 1
 
