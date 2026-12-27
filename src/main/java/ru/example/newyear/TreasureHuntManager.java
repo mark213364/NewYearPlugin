@@ -520,7 +520,8 @@ public class TreasureHuntManager {
         String rarityColor = settings.getString(rarityPath + ".color", rarityDisplayColor(eventRarity));
         Bukkit.broadcastMessage("§fВ обычном мире появилась группа из §b" + activeChests.size() + " сундуков§f!");
         Bukkit.broadcastMessage("§fРедкость ивента: " + rarityColor + "§l" + rarityName
-                + " §8| §fВремя открытия: §e" + (openingDurationMillis / 60_000L) + " мин.");
+                + " §8| §fЦенность добычи: " + rarityColor + "§l" + rarityName);
+        Bukkit.broadcastMessage("§fВремя открытия всей группы: §e" + (openingDurationMillis / 60_000L) + " мин.");
         for (int i = 0; i < activeChests.size(); i++) {
             Location chest = activeChests.get(i);
             Bukkit.broadcastMessage("§bСундук " + (i + 1) + ": §fX: §b" + chest.getBlockX()
