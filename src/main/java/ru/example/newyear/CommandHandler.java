@@ -26,6 +26,10 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
 
         switch (args[0].toLowerCase()) {
+            case "enchants", "enchantments" -> {
+                if (sender instanceof Player player) plugin.getEnchantmentGUI().open(player);
+                else sender.sendMessage("§cТолько для игроков.");
+            }
             case "menu" -> {
                 if (sender instanceof Player player) plugin.getHubGUI().openMain(player);
                 else sender.sendMessage("§cТолько для игроков.");
@@ -209,6 +213,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
     private void sendHelp(CommandSender sender) {
         sender.sendMessage("§6--- NewYear — помощь ---");
         sender.sendMessage("§e/ny menu §7— главное меню новогоднего хаба");
+        sender.sendMessage("§e/ny enchants §7— книга особых зачарований");
         sender.sendMessage("§e/ny event delay §7— время до снежного боя");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену");
         sender.sendMessage("§e/ny hunt [status] §7— состояние охоты за подарками");
@@ -240,6 +245,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             out.add("event");
             out.add("menu");
+            out.add("enchants");
             out.add("grinch");
             out.add("snow");
             out.add("hunt");
