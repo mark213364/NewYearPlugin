@@ -367,44 +367,59 @@ public class GrinchManager implements Listener {
         int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min", settings.getInt("grinch.drop-rolls-min", 1)));
         int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max", settings.getInt("grinch.drop-rolls-max", 3)));
         int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
-        String path = "grinch.drops." + eventRarity + ".items";
-        var pool = settings.getConfigurationSection(path);
-        if (pool != null) {
-            List<String> entries = new ArrayList<>();
-            int totalWeight = 0;
-            for (String id : pool.getKeys(false)) {
-                int weight = Math.max(0, settings.getInt(path + "." + id + ".weight", 0));
-                if (weight > 0 && Material.matchMaterial(settings.getString(path + "." + id + ".material", "")) != null) {
-                    entries.add(id);
-                    totalWeight += weight;
-                }
-            }
-            for (int i = 0; i < rolls && totalWeight > 0; i++) {
-                int selected = ThreadLocalRandom.current().nextInt(totalWeight);
-                String selectedId = null;
-                for (String id : entries) {
-                    selected -= Math.max(0, settings.getInt(path + "." + id + ".weight", 0));
-                    if (selected < 0) {
-                        selectedId = id;
-                        break;
-                    }
-                }
-                if (selectedId == null) continue;
-                String itemPath = path + "." + selectedId;
+
+        // Та же схема пулов, что и в охоте за подарками:
+        // каждый уровень включает указанные нижние пулы.
+        List<String> allowedPools = switch (eventRarity.toLowerCase(Locale.ROOT)) {
+            case "common" -> List.of("common");
+            case "uncommon" -> List.of("uncommon", "common");
+            case "rare" -> List.of("rare", "uncommon");
+            case "epic" -> List.of("epic", "rare");
+            case "legendary" -> List.of("legendary", "epic", "rare");
+            default -> List.of("common");
+        };
+
+        List<String> entries = new ArrayList<>();
+        int totalWeight = 0;
+        for (String tier : allowedPools) {
+            String tierPath = "grinch.drops." + tier + ".items";
+            var tierSection = settings.getConfigurationSection(tierPath);
+            if (tierSection == null) continue;
+            for (String id : tierSection.getKeys(false)) {
+                String itemPath = tierPath + "." + id;
+                int weight = Math.max(0, settings.getInt(itemPath + ".weight", 0));
                 Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
-                if (material == null || material.isAir()) continue;
-                int amountMin = Math.max(1, settings.getInt(itemPath + ".amount-min", 1));
-                int amountMax = Math.max(amountMin, settings.getInt(itemPath + ".amount-max", amountMin));
-                int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
-                ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
-                var meta = item.getItemMeta();
-                if (meta != null) {
-                    meta.setLore(List.of("§7Добыча с Гринча"));
-                    item.setItemMeta(meta);
-                }
-                location.getWorld().dropItemNaturally(location, item);
+                if (weight <= 0 || material == null || material.isAir()) continue;
+                entries.add(itemPath);
+                totalWeight += weight;
             }
         }
+
+        for (int i = 0; i < rolls && totalWeight > 0; i++) {
+            int selected = ThreadLocalRandom.current().nextInt(totalWeight);
+            String selectedPath = null;
+            for (String itemPath : entries) {
+                selected -= Math.max(0, settings.getInt(itemPath + ".weight", 0));
+                if (selected < 0) {
+                    selectedPath = itemPath;
+                    break;
+                }
+            }
+            if (selectedPath == null) continue;
+            Material material = Material.matchMaterial(settings.getString(selectedPath + ".material", ""));
+            if (material == null || material.isAir()) continue;
+            int amountMin = Math.max(1, settings.getInt(selectedPath + ".amount-min", 1));
+            int amountMax = Math.max(amountMin, settings.getInt(selectedPath + ".amount-max", amountMin));
+            int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
+            ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+            var meta = item.getItemMeta();
+            if (meta != null) {
+                meta.setLore(List.of("§7Добыча с Гринча"));
+                item.setItemMeta(meta);
+            }
+            location.getWorld().dropItemNaturally(location, item);
+        }
+
         // Особые кирки доступны только на редкости от редкой и выше.
         if (List.of("rare", "epic", "legendary").contains(eventRarity)) {
             double megaChance = Math.max(0.0, Math.min(1.0, settings.getDouble("grinch.mega-bulldozer-drop-chance", 0.03)));
