@@ -414,7 +414,15 @@ public class CustomEnchantmentManager implements Listener {
         }
     }
 
-    private boolean isSafeToMine(Block block) {\n        Material type = block.getType();\n        return !type.isAir() && !block.isLiquid() && type.getHardness() >= 0\n                && type != Material.BEDROCK && type != Material.END_PORTAL_FRAME\n                && type != Material.END_PORTAL && type != Material.NETHER_PORTAL\n                && type != Material.REINFORCED_DEEPSLATE;\n    }\n\n    private Material smelted(Material block) {
+    private boolean isSafeToMine(Block block) {
+        Material type = block.getType();
+        return !type.isAir() && !block.isLiquid() && type.getHardness() >= 0
+                && type != Material.BEDROCK && type != Material.END_PORTAL_FRAME
+                && type != Material.END_PORTAL && type != Material.NETHER_PORTAL
+                && type != Material.REINFORCED_DEEPSLATE;
+    }
+
+    private Material smelted(Material block) {
         return switch (block) {
             case IRON_ORE, DEEPSLATE_IRON_ORE -> Material.IRON_INGOT;
             case GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE -> Material.GOLD_INGOT;
