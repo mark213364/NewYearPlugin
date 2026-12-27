@@ -82,6 +82,21 @@ roulette:
       material: PLAYER_HEAD
       amount: 3
       weight: 20
+    frost_rage_potion:
+      material: POTION
+      potion-id: frost_rage
+      amount: 1
+      weight: 4
+    winter_guard_potion:
+      material: POTION
+      potion-id: winter_guard
+      amount: 1
+      weight: 3
+    hunter_focus_potion:
+      material: POTION
+      potion-id: hunter_focus
+      amount: 1
+      weight: 5
 
   modes:
     single:
@@ -816,6 +831,21 @@ golden-roulette:
       material: DIAMOND
       weight: 17
       amount: 16
+    frost_rage_potion:
+      material: POTION
+      potion-id: frost_rage
+      weight: 5
+      amount: 1
+    winter_guard_potion:
+      material: POTION
+      potion-id: winter_guard
+      weight: 4
+      amount: 1
+    hunter_focus_potion:
+      material: POTION
+      potion-id: hunter_focus
+      weight: 5
+      amount: 1
 
 
 # Награды за достижения (количество изумрудов).
