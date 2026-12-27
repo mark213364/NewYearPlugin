@@ -140,7 +140,18 @@ public class TreasureHuntManager {
             chest.getPersistentDataContainer().set(treasureChestKey, PersistentDataType.BYTE, (byte) 1);
             chest.update(true, false);
             activeChests.add(block.getLocation());
-            fillLoot(chest.getBlockInventory());
+
+            // Re-read the live block state after placement/update, then persist the filled inventory.
+            BlockState liveState = block.getState();
+            if (!(liveState instanceof Chest liveChest)) {
+                plugin.getLogger().severe("Treasure Hunt: placed chest lost its Chest block state at "
+                        + block.getX() + " " + block.getY() + " " + block.getZ());
+                block.setType(Material.AIR, false);
+                activeChests.remove(block.getLocation());
+                continue;
+            }
+            fillLoot(liveChest.getBlockInventory());
+            liveChest.update(true, false);
         }
         activeChest = activeChests.get(0).clone();
         openingCompleted = false;
@@ -321,9 +332,21 @@ public class TreasureHuntManager {
         int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max",
                 settings.getInt("treasure-hunt.loot-rolls-max", 7)));
         int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
+        int inserted = 0;
         for (int i = 0; i < rolls; i++) {
             ItemStack item = rollLoot(eventRarity);
-            if (item != null) inventory.addItem(item);
+            if (item == null) continue;
+            Map<Integer, ItemStack> leftovers = inventory.addItem(item);
+            if (leftovers.isEmpty()) inserted++;
+            else {
+                inserted += 1;
+                leftovers.values().forEach(leftover -> plugin.getLogger().warning(
+                        "Treasure Hunt: chest inventory rejected leftover item " + leftover.getType()));
+            }
+        }
+        if (inserted == 0) {
+            plugin.getLogger().severe("Treasure Hunt: generated zero items for " + eventRarity
+                    + " chest. Check treasure-hunt.loot pools and material names in settings.yml.");
         }
     }
 
