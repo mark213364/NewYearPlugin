@@ -44,8 +44,8 @@ public class PotionStackManager {
             if (!isPotion(target)) continue;
             for (int j = i + 1; j < contents.length; j++) {
                 ItemStack source = contents[j];
-                if (!isPotion(source) || !target.isSimilar(source) || target.getAmount() >= Math.max(1, Math.min(99, plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size", 64)))) continue;
-                int moved = Math.min(Math.max(1, Math.min(99, plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size", 64))) - target.getAmount(), source.getAmount());
+                if (!isPotion(source) || !target.isSimilar(source) || target.getAmount() >= Math.max(1, Math.min(99, plugin.getPotionsConfig().getInt("max-stack-size", 64)))) continue;
+                int moved = Math.min(Math.max(1, Math.min(99, plugin.getPotionsConfig().getInt("max-stack-size", 64))) - target.getAmount(), source.getAmount());
                 target.setAmount(target.getAmount() + moved);
                 int left = source.getAmount() - moved;
                 if (left <= 0) contents[j] = null;
