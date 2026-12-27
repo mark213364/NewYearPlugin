@@ -5,6 +5,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -21,6 +22,8 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
 import java.util.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class GrinchManager implements Listener {
@@ -34,14 +37,19 @@ public class GrinchManager implements Listener {
     private BukkitTask attackTask;
     private BukkitTask autoSpawnTask;
     private int tick;
+    private final File stateFile;
+    private final YamlConfiguration state;
 
     public GrinchManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "grinch_boss");
+        this.stateFile = new File(plugin.getDataFolder(), "grinch-state.yml");
+        this.state = YamlConfiguration.loadConfiguration(stateFile);
     }
 
     public void start() {
         if (autoSpawnTask != null) autoSpawnTask.cancel();
+        restoreExistingBoss();
         autoSpawnTask = null;
         if (!plugin.getConfigManager().getSettings().getBoolean("grinch.auto-spawn", false)) return;
         if (getNormalWorld() == null) {
@@ -83,6 +91,7 @@ public class GrinchManager implements Listener {
         equip(boss);
 
         bossId = boss.getUniqueId();
+        saveBossState(boss);
         bar = Bukkit.createBossBar("§2§lГРИНЧ §a" + (int) maxHealth + " / " + (int) maxHealth + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -250,6 +259,7 @@ public class GrinchManager implements Listener {
         if (player == null) return;
         damage.merge(player.getUniqueId(), event.getFinalDamage(), Double::sum);
         names.put(player.getUniqueId(), player.getName());
+        saveBossState(event.getEntity() instanceof Zombie zombie ? zombie : null);
     }
 
     private Player getPlayer(Entity damager) {
@@ -369,6 +379,82 @@ public class GrinchManager implements Listener {
         minionIds.clear();
     }
 
+    private void saveBossState(Entity boss) {
+        state.set("boss.uuid", boss == null ? null : boss.getUniqueId().toString());
+        if (boss != null) {
+            state.set("boss.world", boss.getWorld().getName());
+            state.set("boss.x", boss.getLocation().getBlockX());
+            state.set("boss.z", boss.getLocation().getBlockZ());
+        }
+        state.set("damage", null);
+        for (Map.Entry<UUID, Double> entry : damage.entrySet()) {
+            String id = entry.getKey().toString();
+            state.set("damage." + id, entry.getValue());
+            state.set("names." + id, names.getOrDefault(entry.getKey(), plugin.getProgressManager().getName(entry.getKey())));
+        }
+        try {
+            if (!stateFile.getParentFile().exists()) stateFile.getParentFile().mkdirs();
+            state.save(stateFile);
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Не удалось сохранить состояние Гринча: " + ex.getMessage());
+        }
+    }
+
+    private void restoreExistingBoss() {
+        String worldName = state.getString("boss.world");
+        String uuidText = state.getString("boss.uuid");
+        if (worldName == null || uuidText == null) return;
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) return;
+        try {
+            UUID savedId = UUID.fromString(uuidText);
+            int x = state.getInt("boss.x");
+            int z = state.getInt("boss.z");
+            world.getChunkAt(x >> 4, z >> 4).load();
+            Entity found = Bukkit.getEntity(savedId);
+            if (!(found instanceof Zombie boss) || boss.isDead() || !isBoss(boss)) {
+                state.set("boss", null);
+                saveBossState(null);
+                return;
+            }
+            bossId = boss.getUniqueId();
+            damage.clear();
+            names.clear();
+            var damageSection = state.getConfigurationSection("damage");
+            if (damageSection != null) {
+                for (String id : damageSection.getKeys(false)) {
+                    try {
+                        UUID playerId = UUID.fromString(id);
+                        damage.put(playerId, damageSection.getDouble(id));
+                        names.put(playerId, state.getString("names." + id, plugin.getProgressManager().getName(playerId)));
+                    } catch (IllegalArgumentException ignored) { }
+                }
+            }
+            double max = boss.getAttribute(Attribute.MAX_HEALTH).getValue();
+            bar = Bukkit.createBossBar("§2§lГРИНЧ §a" + (int) boss.getHealth() + " / " + (int) max + " HP", BarColor.GREEN, BarStyle.SEGMENTED_10);
+            bar.setVisible(true);
+            for (Player player : Bukkit.getOnlinePlayers()) bar.addPlayer(player);
+            long interval = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.attack-interval-ticks", 40L));
+            attackTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, interval, interval);
+            Bukkit.broadcastMessage("§2§l✦ ГРИНЧ ВЕРНУЛСЯ! §aПродолжается незавершённая битва.");
+        } catch (IllegalArgumentException ex) {
+            plugin.getLogger().warning("Сохранённое состояние Гринча повреждено и будет сброшено.");
+            state.set("boss", null);
+            saveBossState(null);
+        }
+    }
+
+    public void shutdown() {
+        if (autoSpawnTask != null) autoSpawnTask.cancel();
+        autoSpawnTask = null;
+        if (attackTask != null) attackTask.cancel();
+        attackTask = null;
+        if (bar != null) bar.removeAll();
+        bar = null;
+        Entity boss = bossId == null ? null : Bukkit.getEntity(bossId);
+        saveBossState(boss);
+    }
+
     public boolean isActive() {
         Entity active = bossId == null ? null : Bukkit.getEntity(bossId);
         return active != null && !active.isDead();
@@ -386,6 +472,12 @@ public class GrinchManager implements Listener {
         damage.clear();
         names.clear();
         tick = 0;
+        state.set("boss", null);
+        state.set("damage", null);
+        state.set("names", null);
+        try { state.save(stateFile); } catch (IOException ex) {
+            plugin.getLogger().warning("Не удалось очистить состояние Гринча: " + ex.getMessage());
+        }
     }
 
     public void stop() {
