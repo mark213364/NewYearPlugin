@@ -2,6 +2,9 @@ package ru.example.newyear;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.block.BlockFace;
+import org.bukkit.inventory.meta.Damageable;
+import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Item;
@@ -18,6 +21,7 @@ import org.bukkit.util.Vector;
 import ru.example.newyear.util.TextUtil;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class CustomEnchantmentManager implements Listener {
     public record Enchant(String id, String name, String description, String levels, String color,
@@ -27,11 +31,14 @@ public class CustomEnchantmentManager implements Listener {
     private final NamespacedKey key;
     private final Set<UUID> processing = new HashSet<>();
     private final Map<String, Enchant> enchants = new LinkedHashMap<>();
+    private final Map<UUID, Long> pingerCooldown = new ConcurrentHashMap<>();
+    private org.bukkit.scheduler.BukkitTask pingerTask;
 
     public CustomEnchantmentManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "custom_enchants");
         registerDefaults();
+        pingerTask = Bukkit.getScheduler().runTaskTimer(plugin, this::checkPingers, 20L, 20L);
     }
 
     private void registerDefaults() {
@@ -164,6 +171,56 @@ public class CustomEnchantmentManager implements Listener {
             case CLAY -> Material.TERRACOTTA;
             default -> null;
         };
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLumberjack(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.lumberjack.enabled", true)
+                || level(tool, "lumberjack") <= 0 || !tool.getType().name().endsWith("AXE")
+                || !isLog(event.getBlock().getType()) || processing.contains(player.getUniqueId())) return;
+        event.setCancelled(true);
+        processing.add(player.getUniqueId());
+        try {
+            Queue<Block> queue = new ArrayDeque<>();
+            Set<Block> visited = new HashSet<>();
+            queue.add(event.getBlock());
+            while (!queue.isEmpty() && visited.size() < 128) {
+                Block current = queue.poll();
+                if (!visited.add(current) || !isLog(current.getType())) continue;
+                for (BlockFace face : new BlockFace[]{BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {
+                    Block next = current.getRelative(face);
+                    if (!visited.contains(next) && isLog(next.getType())) queue.add(next);
+                }
+                current.breakNaturally(tool);
+            }
+        } finally { processing.remove(player.getUniqueId()); }
+    }
+
+    private boolean isLog(Material material) {
+        String name = material.name();
+        return name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM") || name.endsWith("_HYPHAE");
+    }
+
+    private void checkPingers() {
+        if (!plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.pinger.enabled", true)) return;
+        long now = System.currentTimeMillis();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            ItemStack item = player.getInventory().getItemInMainHand();
+            if (level(item, "pinger") <= 0 || !(item.getItemMeta() instanceof Damageable damageable)) continue;
+            int max = item.getType().getMaxDurability();
+            if (max <= 0) continue;
+            int remaining = max - damageable.getDamage();
+            if (remaining <= max * 0.20 && now - pingerCooldown.getOrDefault(player.getUniqueId(), 0L) >= 5000L) {
+                player.sendActionBar(Component.text("§c⚠ Прочность инструмента: " + Math.max(0, remaining) + "/" + max));
+                pingerCooldown.put(player.getUniqueId(), now);
+            }
+        }
+    }
+
+    public void stop() {
+        if (pingerTask != null) { pingerTask.cancel(); pingerTask = null; }
     }
 
     @EventHandler(ignoreCancelled = true)
