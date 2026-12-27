@@ -132,24 +132,39 @@ public class ConfigManager {
     private int findSectionEnd(List<String> lines, String parentPath) {
         if (parentPath == null || parentPath.isEmpty()) return lines.size();
         String[] parts = parentPath.split("\\.");
-        int parentIndent = (parts.length - 1) * 2;
-        String target = parts[parts.length - 1] + ":";
+        int searchFrom = 0;
+        int sectionEnd = lines.size();
         int header = -1;
-        for (int i = 0; i < lines.size(); i++) {
-            String trimmed = lines.get(i).trim();
-            int lineIndent = lines.get(i).length() - lines.get(i).stripLeading().length();
-            if (lineIndent == parentIndent && (trimmed.equals(target) || trimmed.startsWith(target + " "))) {
-                header = i;
+        for (int depth = 0; depth < parts.length; depth++) {
+            int expectedIndent = depth * 2;
+            header = -1;
+            for (int i = searchFrom; i < sectionEnd; i++) {
+                String line = lines.get(i);
+                if (line.isBlank() || line.stripLeading().startsWith("#")) continue;
+                int lineIndent = line.length() - line.stripLeading().length();
+                String trimmed = line.trim();
+                String target = parts[depth] + ":";
+                if (lineIndent == expectedIndent
+                        && (trimmed.equals(target) || trimmed.startsWith(target + " "))) {
+                    header = i;
+                    break;
+                }
             }
+            if (header < 0) return lines.size();
+            int end = lines.size();
+            for (int i = header + 1; i < sectionEnd; i++) {
+                String line = lines.get(i);
+                if (line.isBlank() || line.stripLeading().startsWith("#")) continue;
+                int lineIndent = line.length() - line.stripLeading().length();
+                if (lineIndent <= expectedIndent) {
+                    end = i;
+                    break;
+                }
+            }
+            sectionEnd = end;
+            searchFrom = header + 1;
         }
-        if (header < 0) return lines.size();
-        for (int i = header + 1; i < lines.size(); i++) {
-            String line = lines.get(i);
-            if (line.isBlank() || line.stripLeading().startsWith("#")) continue;
-            int lineIndent = line.length() - line.stripLeading().length();
-            if (lineIndent <= parentIndent) return i;
-        }
-        return lines.size();
+        return sectionEnd;
     }
 
     public FileConfiguration getEnchantments() { return enchantments; }
