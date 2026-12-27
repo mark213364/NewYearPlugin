@@ -41,7 +41,7 @@ public class EnchantmentGUI {
         ItemMeta infoMeta = info.getItemMeta();
         if (infoMeta != null) {
             infoMeta.setDisplayName("§eКак пользоваться");
-            infoMeta.setLore(List.of("§7Возьмите подходящий инструмент", "§7в основную руку и нажмите", "§7на нужное зачарование."));
+            infoMeta.setLore(List.of("§7Книга показывает новые зачарования.", "§7Шанс указан у каждого отдельно.", "§7Они случайно выпадают со стола."));
             info.setItemMeta(infoMeta);
         }
         inv.setItem(4, info);
