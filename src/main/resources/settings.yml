@@ -568,7 +568,8 @@ treasure-hunt:
 
 # Магические артефакты. Атрибуты указаны в единицах Minecraft.
 # Допустимые ключи: MOVEMENT_SPEED, MAX_HEALTH, ARMOR, ARMOR_TOUGHNESS,
-# KNOCKBACK_RESISTANCE, JUMP_STRENGTH, ATTACK_SPEED, LUCK.
+# KNOCKBACK_RESISTANCE, JUMP_STRENGTH, ATTACK_SPEED, ATTACK_DAMAGE, LUCK,
+# MINING_EFFICIENCY, BLOCK_INTERACTION_RANGE, ENTITY_INTERACTION_RANGE.
 # Эффект — имя PotionEffectType (например NIGHT_VISION, SPEED, RESISTANCE).
 artifacts:
   definitions:
@@ -601,7 +602,8 @@ artifacts:
       attributes:
         MOVEMENT_SPEED: 0.08
         JUMP_STRENGTH: 0.05
-        ATTACK_SPEED: 0.03
+        ATTACK_SPEED: 1.0
+        ATTACK_DAMAGE: 1.5
       effect: SPEED
       amplifier: 0
     quartz:
@@ -666,6 +668,7 @@ artifacts:
         ARMOR_TOUGHNESS: 2
         KNOCKBACK_RESISTANCE: 0.10
         MOVEMENT_SPEED: -0.03
+        ATTACK_DAMAGE: 2.5
       effect: SLOWNESS
       amplifier: 0
     ember_talisman:
@@ -696,6 +699,7 @@ artifacts:
       attributes:
         ARMOR: 2
         KNOCKBACK_RESISTANCE: 0.08
+        ATTACK_DAMAGE: 2.0
       effect: RESISTANCE
       amplifier: 0
     fortune_talisman:
