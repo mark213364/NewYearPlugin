@@ -367,20 +367,43 @@ public class GrinchManager implements Listener {
         int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min", settings.getInt("grinch.drop-rolls-min", 1)));
         int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max", settings.getInt("grinch.drop-rolls-max", 3)));
         int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
-        String path = "grinch.drops." + eventRarity;
-        for (int i = 0; i < rolls; i++) {
-            Material material = Material.matchMaterial(settings.getString(path + ".material", "IRON_INGOT"));
-            if (material == null || material.isAir()) continue;
-            int amountMin = Math.max(1, settings.getInt(path + ".amount-min", 1));
-            int amountMax = Math.max(amountMin, settings.getInt(path + ".amount-max", amountMin));
-            int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
-            ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
-            var meta = item.getItemMeta();
-            if (meta != null) {
-                meta.setLore(List.of("§7Добыча с Гринча"));
-                item.setItemMeta(meta);
+        String path = "grinch.drops." + eventRarity + ".items";
+        var pool = settings.getConfigurationSection(path);
+        if (pool != null) {
+            List<String> entries = new ArrayList<>();
+            int totalWeight = 0;
+            for (String id : pool.getKeys(false)) {
+                int weight = Math.max(0, settings.getInt(path + "." + id + ".weight", 0));
+                if (weight > 0 && Material.matchMaterial(settings.getString(path + "." + id + ".material", "")) != null) {
+                    entries.add(id);
+                    totalWeight += weight;
+                }
             }
-            location.getWorld().dropItemNaturally(location, item);
+            for (int i = 0; i < rolls && totalWeight > 0; i++) {
+                int selected = ThreadLocalRandom.current().nextInt(totalWeight);
+                String selectedId = null;
+                for (String id : entries) {
+                    selected -= Math.max(0, settings.getInt(path + "." + id + ".weight", 0));
+                    if (selected < 0) {
+                        selectedId = id;
+                        break;
+                    }
+                }
+                if (selectedId == null) continue;
+                String itemPath = path + "." + selectedId;
+                Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
+                if (material == null || material.isAir()) continue;
+                int amountMin = Math.max(1, settings.getInt(itemPath + ".amount-min", 1));
+                int amountMax = Math.max(amountMin, settings.getInt(itemPath + ".amount-max", amountMin));
+                int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
+                ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+                var meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setLore(List.of("§7Добыча с Гринча"));
+                    item.setItemMeta(meta);
+                }
+                location.getWorld().dropItemNaturally(location, item);
+            }
         }
         // Особые кирки доступны только на редкости от редкой и выше.
         if (List.of("rare", "epic", "legendary").contains(eventRarity)) {
