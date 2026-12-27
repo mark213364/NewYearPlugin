@@ -375,6 +375,24 @@ treasure-hunt:
       weight: 15
       rarity: "Редкий"
       rarity-color: "§b"
+    frost_rage_potion:
+      type: custom-potion
+      potion-id: frost_rage
+      weight: 12
+      rarity: "Эпический"
+      rarity-color: "§d"
+    winter_guard_potion:
+      type: custom-potion
+      potion-id: winter_guard
+      weight: 10
+      rarity: "Эпический"
+      rarity-color: "§d"
+    hunter_focus_potion:
+      type: custom-potion
+      potion-id: hunter_focus
+      weight: 14
+      rarity: "Редкий"
+      rarity-color: "§b"
     ender_pearls:
       material: ENDER_PEARL
       weight: 20
@@ -742,6 +760,7 @@ grinch:
   scale: 2.0
   attack-interval-ticks: 40
   golden-gift-chance: 0.10
+  custom-potion-drop-chance: 0.25
   # Босс оставляет 5-8 наград; редкости сбалансированы так, чтобы ценные вещи выпадали регулярно.
   drop-rolls-min: 5
   drop-rolls-max: 8
