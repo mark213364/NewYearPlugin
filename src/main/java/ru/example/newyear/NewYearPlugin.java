@@ -2,6 +2,7 @@ package ru.example.newyear;
 
 import org.bukkit.plugin.java.JavaPlugin;
 import ru.example.newyear.gui.ArtifactGUI;
+import ru.example.newyear.gui.EnchantmentGUI;
 import ru.example.newyear.gui.ExchangeGUI;
 import ru.example.newyear.gui.GoldenRouletteGUI;
 import ru.example.newyear.gui.HubGUI;
@@ -28,6 +29,9 @@ public class NewYearPlugin extends JavaPlugin {
     private GrinchManager grinchManager;
     private HubGUI hubGUI;
     private WinterWeatherManager winterWeatherManager;
+    private CustomEnchantmentManager customEnchantmentManager;
+    private EnchantmentGUI enchantmentGUI;
+    private PotionStackManager potionStackManager;
 
     @Override
     public void onEnable() {
@@ -49,6 +53,9 @@ public class NewYearPlugin extends JavaPlugin {
         grinchManager = new GrinchManager(this);
         hubGUI = new HubGUI(this);
         winterWeatherManager = new WinterWeatherManager(this);
+        customEnchantmentManager = new CustomEnchantmentManager(this);
+        enchantmentGUI = new EnchantmentGUI(this);
+        potionStackManager = new PotionStackManager(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
@@ -57,6 +64,7 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new SnowFightListener(this), this);
         getServer().getPluginManager().registerEvents(new TreasureHuntListener(this), this);
         getServer().getPluginManager().registerEvents(grinchManager, this);
+        getServer().getPluginManager().registerEvents(customEnchantmentManager, this);
 
         CommandHandler cmd = new CommandHandler(this);
         getCommand("newyear").setExecutor(cmd);
@@ -66,6 +74,7 @@ public class NewYearPlugin extends JavaPlugin {
         treasureHuntManager.start();
         grinchManager.start();
         winterWeatherManager.start();
+        potionStackManager.start();
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new NewYearPlaceholderExpansion(this).register();
@@ -87,6 +96,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (artifactManager != null) artifactManager.stop();
         if (grinchManager != null) grinchManager.shutdown();
         if (winterWeatherManager != null) winterWeatherManager.stop();
+        if (potionStackManager != null) potionStackManager.stop();
         if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
         if (progressManager != null) progressManager.save();
     }
@@ -108,4 +118,6 @@ public class NewYearPlugin extends JavaPlugin {
     public GrinchManager getGrinchManager() { return grinchManager; }
     public HubGUI getHubGUI() { return hubGUI; }
     public WinterWeatherManager getWinterWeatherManager() { return winterWeatherManager; }
+    public CustomEnchantmentManager getCustomEnchantmentManager() { return customEnchantmentManager; }
+    public EnchantmentGUI getEnchantmentGUI() { return enchantmentGUI; }
 }
