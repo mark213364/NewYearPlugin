@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Snow;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -34,7 +35,7 @@ public class WinterWeatherManager {
 
         long interval = Math.max(20L, settings.getLong("winter.update-interval-ticks", 200L));
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::updateWinter, 1L, interval);
-        snowfallTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnSnowfall, 1L, 10L);
+        snowfallTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnSnowfall, 1L, 5L);
         snowChunks.clear();
         snowfallChunks.clear();
         snowCoverTask = Bukkit.getScheduler().runTaskTimer(plugin, this::processSnowCover, 1L, 1L);
@@ -106,30 +107,28 @@ public class WinterWeatherManager {
         if (!settings.getBoolean("winter.enabled", true)
                 || !settings.getBoolean("winter.snow.enabled", true)) return;
 
-        // Refill from all loaded chunks in winter worlds, not from player positions.
-        if (snowfallChunks.isEmpty()) {
-            for (World world : Bukkit.getWorlds()) {
-                if (!isWinterWorld(world)) continue;
-                for (Chunk chunk : world.getLoadedChunks()) {
-                    snowfallChunks.add(chunk);
-                }
-            }
-        }
-
-        // Process a bounded batch each run to keep particle generation lightweight.
+        // Minecraft clients only render particles near players. Fill the full visible
+        // area around each player, rather than a tiny 3-4 block circle.
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < 16; i++) {
-            Chunk chunk = snowfallChunks.poll();
-            if (chunk == null) break;
-            if (!chunk.isLoaded()) continue;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            World world = player.getWorld();
+            if (!isWinterWorld(world)) continue;
 
-            World world = chunk.getWorld();
-            int x = (chunk.getX() << 4) + random.nextInt(16);
-            int z = (chunk.getZ() << 4) + random.nextInt(16);
-            int groundY = world.getHighestBlockYAt(x, z);
-            int y = Math.min(world.getMaxHeight() - 2, groundY + random.nextInt(5, 11));
-            world.spawnParticle(Particle.SNOWFLAKE, x + 0.5, y, z + 0.5,
-                    5, 3.5, 2.5, 3.5, 0.01);
+            int centerX = player.getLocation().getBlockX();
+            int centerZ = player.getLocation().getBlockZ();
+            for (int i = 0; i < 48; i++) {
+                double angle = random.nextDouble(0, Math.PI * 2);
+                double radius = Math.sqrt(random.nextDouble()) * 32.0;
+                int x = centerX + (int) (Math.cos(angle) * radius);
+                int z = centerZ + (int) (Math.sin(angle) * radius);
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+
+                int groundY = world.getHighestBlockYAt(x, z);
+                double y = Math.min(world.getMaxHeight() - 2,
+                        groundY + 8 + random.nextDouble(0, 10));
+                world.spawnParticle(Particle.SNOWFLAKE, x + 0.5, y, z + 0.5,
+                        3, 1.8, 3.5, 1.8, 0.015);
+            }
         }
     }
 
@@ -159,11 +158,25 @@ public class WinterWeatherManager {
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {
                 Block ground = world.getHighestBlockAt(baseX + dx, baseZ + dz, HeightMap.MOTION_BLOCKING);
-                Block above = ground.getRelative(0, 1, 0);
-                if (!ground.getType().isSolid() || !above.isEmpty()) continue;
+                if (!ground.getType().isSolid()) continue;
                 if (ground.getType() == Material.ICE || ground.getType() == Material.PACKED_ICE
                         || ground.getType() == Material.BLUE_ICE) continue;
-                above.setType(Material.SNOW, false);
+
+                Block snowBlock = ground.getRelative(0, 1, 0);
+                if (snowBlock.getType() == Material.SNOW) {
+                    Snow snowData = (Snow) snowBlock.getBlockData();
+                    if (snowData.getLayers() < 8) {
+                        snowData.setLayers(snowData.getLayers() + 1);
+                        snowBlock.setBlockData(snowData, false);
+                    } else {
+                        Block nextLayer = snowBlock.getRelative(0, 1, 0);
+                        if (nextLayer.isEmpty()) {
+                            nextLayer.setType(Material.SNOW, false);
+                        }
+                    }
+                } else if (snowBlock.isEmpty()) {
+                    snowBlock.setType(Material.SNOW, false);
+                }
             }
         }
     }
