@@ -112,8 +112,11 @@ public class GoldenRouletteGUI {
         String rewardType = plugin.getConfigManager().getSettings().getString(path + ".type", "").toLowerCase(java.util.Locale.ROOT);
         String potionId = plugin.getConfigManager().getSettings().getString(path + ".potion-id", "");
         ItemStack item;
-        if (rewardType.equals("special-item") && plugin.getConfigManager().getSettings().getString(path + ".item-id", "").equals("mega_bulldozer")) {
-            item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
+        if (rewardType.equals("special-item")) {
+            String specialId = plugin.getConfigManager().getSettings().getString(path + ".item-id", "");
+            if (specialId.equals("mega_bulldozer")) item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
+            else if (specialId.equals("gods_touch")) item = plugin.getCustomEnchantmentManager().createGodsTouch();
+            else item = null;
         } else {
             item = potionId.isBlank()
                     ? new ItemStack(rewardMaterial(rewardId), getRewardAmount(rewardId))
