@@ -382,11 +382,15 @@ public class GrinchManager implements Listener {
         List<String> entries = new ArrayList<>();
         int totalWeight = 0;
         for (String tier : allowedPools) {
-            String tierPath = "grinch.drops." + tier + ".items";
-            var tierSection = settings.getConfigurationSection(tierPath);
+            String tierPath = "grinch.drops." + tier;
+            var tierSection = settings.getConfigurationSection(tierPath + ".items");
+            // Backward compatibility: older settings.yml versions stored drops directly under the tier.
+            String itemRoot = tierSection != null ? tierPath + ".items" : tierPath;
+            if (tierSection == null) tierSection = settings.getConfigurationSection(itemRoot);
             if (tierSection == null) continue;
             for (String id : tierSection.getKeys(false)) {
-                String itemPath = tierPath + "." + id;
+                if (id.equalsIgnoreCase("items")) continue;
+                String itemPath = itemRoot + "." + id;
                 int weight = Math.max(0, settings.getInt(itemPath + ".weight", 0));
                 Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
                 if (weight <= 0 || material == null || material.isAir()) continue;
@@ -394,6 +398,32 @@ public class GrinchManager implements Listener {
                 totalWeight += weight;
             }
         }
+        // If a customized/legacy config has no matching tier entries, use the nearest configured lower pools.
+        if (entries.isEmpty()) {
+            for (String tier : List.of("epic", "rare", "uncommon", "common")) {
+                if (allowedPools.contains(tier)) continue;
+                String itemRoot = "grinch.drops." + tier + ".items";
+                var section = settings.getConfigurationSection(itemRoot);
+                if (section == null) {
+                    itemRoot = "grinch.drops." + tier;
+                    section = settings.getConfigurationSection(itemRoot);
+                }
+                if (section == null) continue;
+                for (String id : section.getKeys(false)) {
+                    String itemPath = itemRoot + "." + id;
+                    int weight = Math.max(0, settings.getInt(itemPath + ".weight", 0));
+                    Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
+                    if (weight > 0 && material != null && !material.isAir()) {
+                        entries.add(itemPath);
+                        totalWeight += weight;
+                    }
+                }
+                if (!entries.isEmpty()) break;
+            }
+            if (!entries.isEmpty()) plugin.getLogger().warning("Grinch loot: configured " + eventRarity
+                    + " pools were empty; using a lower-tier fallback pool.");
+        }
+        if (entries.isEmpty()) plugin.getLogger().severe("Grinch loot: no valid weighted drops found in settings.yml.");
 
         for (int i = 0; i < rolls && totalWeight > 0; i++) {
             int selected = ThreadLocalRandom.current().nextInt(totalWeight);
