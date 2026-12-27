@@ -861,20 +861,20 @@ grinch:
   drops:
     common:
       material: GOLD_INGOT
-      amount-min: 16
-      amount-max: 32
+      amount-min: 12
+      amount-max: 24
     uncommon:
       material: GOLDEN_APPLE
-      amount-min: 3
-      amount-max: 5
+      amount-min: 2
+      amount-max: 4
     rare:
       material: DIAMOND
-      amount-min: 6
-      amount-max: 10
+      amount-min: 4
+      amount-max: 8
     epic:
       material: NETHERITE_INGOT
-      amount-min: 3
-      amount-max: 5
+      amount-min: 2
+      amount-max: 4
     legendary:
       material: NETHER_STAR
       amount-min: 1
