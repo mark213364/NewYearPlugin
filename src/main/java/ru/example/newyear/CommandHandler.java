@@ -40,20 +40,17 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             }
             case "grinch" -> {
                 if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
-                if (args.length < 2) {
-                    sender.sendMessage("§eИспользование: /" + label + " grinch spawn|stop");
+                if (args.length >= 2 && args[1].equalsIgnoreCase("stop")) {
+                    plugin.getGrinchManager().stopBoss();
+                    sender.sendMessage("§cГринч остановлен.");
                     return true;
                 }
-                if (args[1].equalsIgnoreCase("stop")) {
-                    plugin.getGrinchManager().stopBoss();
-                    sender.sendMessage("§cАтаки босса остановлены.");
-                } else if (args[1].equalsIgnoreCase("spawn")) {
-                    if (!(sender instanceof Player player)) {
-                        sender.sendMessage("§cДля spawn укажите команду из игры.");
-                        return true;
-                    }
-                    plugin.getGrinchManager().spawn(player.getLocation());
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage("§cДля спавна Гринча используйте команду из игры.");
+                    return true;
                 }
+                String rarity = args.length >= 2 ? args[1] : "random";
+                plugin.getGrinchManager().spawn(player.getLocation(), rarity);
             }
             case "reload" -> {
                 if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
@@ -79,6 +76,13 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (!sender.hasPermission("newyear.admin")) return noPerm(sender);
+                if (!args[1].equalsIgnoreCase("stop")
+                        && !args[1].equalsIgnoreCase("start")
+                        && !args[1].equalsIgnoreCase("spawn")) {
+                    plugin.getTreasureHuntManager().spawnEvent(args[1]);
+                    sender.sendMessage("§aЗапуск охоты за подарками: §e" + args[1]);
+                    return true;
+                }
                 switch (args[1].toLowerCase()) {
                     case "start", "spawn" -> {
                         plugin.getTreasureHuntManager().spawnEvent();
@@ -227,9 +231,9 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/ny admin status|start|stop|reload §7— управление событиями (админ)");
         if (sender.hasPermission("newyear.admin")) {
             sender.sendMessage("§e/ny reload §7— перезагрузить конфиги");
-            sender.sendMessage("§e/ny grinch spawn|stop §7— управление боссом");
+            sender.sendMessage("§e/ny grinch <редкость>|stop §7— спавн Гринча выбранного уровня");
             sender.sendMessage("§e/ny event start|stop §7— запуск/остановка снежного боя");
-            sender.sendMessage("§e/ny hunt start|stop|spawn §7— управление охотой");
+            sender.sendMessage("§e/ny hunt <редкость>|stop §7— запуск охоты выбранного уровня");
         }
     }
 
@@ -263,8 +267,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("grinch") && sender.hasPermission("newyear.admin")) {
-                out.add("spawn");
-                out.add("stop");
+                out.addAll(List.of("common", "uncommon", "rare", "epic", "legendary", "stop"));
                 return filter(out, args[1]);
             }
             if (args[0].equalsIgnoreCase("event")) {
@@ -282,9 +285,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             if (args[0].equalsIgnoreCase("hunt")) {
                 out.add("status");
                 if (sender.hasPermission("newyear.admin")) {
-                    out.add("start");
-                    out.add("stop");
-                    out.add("spawn");
+                    out.addAll(List.of("common", "uncommon", "rare", "epic", "legendary", "start", "stop", "spawn"));
                 }
                 return filter(out, args[1]);
             }
