@@ -553,7 +553,7 @@ grinch:
   attack-damage: 12.0
   scale: 2.0
   attack-interval-ticks: 40
-  golden-gift-chance: 0.01
+  golden-gift-chance: 0.10
   rewards:
     emerald-base: 8
     emerald-percentage: 40
