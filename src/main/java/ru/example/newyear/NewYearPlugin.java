@@ -82,7 +82,7 @@ public class NewYearPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (snowFightManager != null) snowFightManager.stop();
+        if (snowFightManager != null) snowFightManager.shutdown();
         if (treasureHuntManager != null) treasureHuntManager.shutdown();
         if (artifactManager != null) artifactManager.stop();
         if (grinchManager != null) grinchManager.shutdown();
