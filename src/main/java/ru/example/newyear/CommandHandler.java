@@ -92,7 +92,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                         plugin.getTreasureHuntManager().stopEvent();
                         sender.sendMessage("§cТекущий сундук удалён.");
                     }
-                    default -> sender.sendMessage("§eИспользование: /" + label + " hunt [status|start|stop|spawn]");
+                    default -> sender.sendMessage("§eИспользование: /" + label + " hunt <common|uncommon|rare|epic|legendary>|stop");
                 }
             }
             case "admin" -> {
@@ -225,7 +225,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/ny artifacts §7— каталог сфер и талисманов");
         sender.sendMessage("§e/ny event delay §7— время до снежного боя");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену");
-        sender.sendMessage("§e/ny hunt [status] §7— состояние охоты за подарками");
+        sender.sendMessage("§e/ny hunt [status|редкость] §7— состояние или запуск охоты");
         sender.sendMessage("§e/ny stats [игрок] §7— статистика");
         sender.sendMessage("§e/ny top [snow|grinch|treasures|kills] §7— глобальные рекорды");
         sender.sendMessage("§e/ny admin status|start|stop|reload §7— управление событиями (админ)");
@@ -267,7 +267,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("grinch") && sender.hasPermission("newyear.admin")) {
-                out.addAll(List.of("common", "uncommon", "rare", "epic", "legendary", "stop"));
+                out.addAll(List.of("random", "common", "uncommon", "rare", "epic", "legendary", "stop"));
                 return filter(out, args[1]);
             }
             if (args[0].equalsIgnoreCase("event")) {
@@ -285,7 +285,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             if (args[0].equalsIgnoreCase("hunt")) {
                 out.add("status");
                 if (sender.hasPermission("newyear.admin")) {
-                    out.addAll(List.of("common", "uncommon", "rare", "epic", "legendary", "start", "stop", "spawn"));
+                    out.addAll(List.of("random", "common", "uncommon", "rare", "epic", "legendary", "start", "stop", "spawn"));
                 }
                 return filter(out, args[1]);
             }
