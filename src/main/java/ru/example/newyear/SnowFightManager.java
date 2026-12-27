@@ -67,13 +67,13 @@ public class SnowFightManager {
     }
 
     private void scheduleNextEvent() {
-        if (!plugin.getConfigManager().getConfig().getBoolean("snow-fight.enabled", true)) {
+        if (!plugin.getConfigManager().getSettings().getBoolean("snow-fight.enabled", true)) {
             nextStartMillis = 0L;
             return;
         }
 
-        int interval = Math.max(1, plugin.getConfigManager().getConfig().getInt("snow-fight.interval-minutes", 30));
-        int warn = Math.max(0, Math.min(interval, plugin.getConfigManager().getConfig().getInt("snow-fight.warn-minutes", 5)));
+        int interval = Math.max(1, plugin.getConfigManager().getSettings().getInt("snow-fight.interval-minutes", 30));
+        int warn = Math.max(0, Math.min(interval, plugin.getConfigManager().getSettings().getInt("snow-fight.warn-minutes", 5)));
         long intervalTicks = interval * 60L * 20L;
         long warnTicks = (interval - warn) * 60L * 20L;
 
@@ -104,7 +104,7 @@ public class SnowFightManager {
     }
 
     private void announceWarning() {
-        int warn = plugin.getConfigManager().getConfig().getInt("snow-fight.warn-minutes", 5);
+        int warn = plugin.getConfigManager().getSettings().getInt("snow-fight.warn-minutes", 5);
         Bukkit.broadcast(Component.text("❄ Снежный бой начнётся через " + warn + " минут!")
                 .color(NamedTextColor.AQUA)
                 .decoration(TextDecoration.ITALIC, false));
@@ -118,7 +118,7 @@ public class SnowFightManager {
         active = true;
         hits.clear();
 
-        int intervalMinutes = Math.max(1, plugin.getConfigManager().getConfig().getInt("snow-fight.interval-minutes", 30));
+        int intervalMinutes = Math.max(1, plugin.getConfigManager().getSettings().getInt("snow-fight.interval-minutes", 30));
         nextStartMillis = System.currentTimeMillis() + intervalMinutes * 60L * 1000L;
 
         Component click = Component.text("[Клик!]")
@@ -134,7 +134,7 @@ public class SnowFightManager {
                 .decoration(TextDecoration.ITALIC, false));
 
         int duration = Math.min(1440, Math.max(1,
-                plugin.getConfigManager().getConfig().getInt("snow-fight.duration-minutes", 4)));
+                plugin.getConfigManager().getSettings().getInt("snow-fight.duration-minutes", 4)));
         int durationSeconds = duration * 60;
 
         // BossBar таймер
@@ -213,7 +213,7 @@ public class SnowFightManager {
         updateSidebar();
 
         // Возврат через 10 секунд
-        int delay = Math.max(0, plugin.getConfigManager().getConfig().getInt("snow-fight.return-delay-seconds", 10));
+        int delay = Math.max(0, plugin.getConfigManager().getSettings().getInt("snow-fight.return-delay-seconds", 10));
         returnTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
             returnTask = null;
             returnAll();
@@ -398,13 +398,13 @@ public class SnowFightManager {
     }
 
     public boolean isInArena(Player p) {
-        String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
+        String worldName = plugin.getConfigManager().getSettings().getString("snow-fight.world", "arena");
         World arena = findWorld(worldName);
         return arena != null && p.getWorld().equals(arena);
     }
 
     public void joinArena(Player p) {
-        String worldName = plugin.getConfigManager().getConfig().getString("snow-fight.world", "arena");
+        String worldName = plugin.getConfigManager().getSettings().getString("snow-fight.world", "arena");
         World world = findWorld(worldName);
         if (world == null) {
             File worldFolder = new File(Bukkit.getWorldContainer(), worldName);
@@ -496,13 +496,13 @@ public class SnowFightManager {
     private void teleportToArena(Player player, World world) {
         Location previous = player.getLocation().clone();
         Location target = world.getSpawnLocation().clone();
-        if (plugin.getConfigManager().getConfig().contains("snow-fight.spawn.x")) {
+        if (plugin.getConfigManager().getSettings().contains("snow-fight.spawn.x")) {
             target = new Location(world,
-                    plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.x", 0),
-                    plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.y", 64),
-                    plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.z", 0),
-                    (float) plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.yaw", 0),
-                    (float) plugin.getConfigManager().getConfig().getDouble("snow-fight.spawn.pitch", 0));
+                    plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.x", 0),
+                    plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.y", 64),
+                    plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.z", 0),
+                    (float) plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.yaw", 0),
+                    (float) plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.pitch", 0));
         }
 
         boolean targetIsSafe = isSafeEventLocation(target);
