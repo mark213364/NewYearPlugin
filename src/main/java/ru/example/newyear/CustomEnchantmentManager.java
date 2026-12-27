@@ -398,7 +398,7 @@ public class CustomEnchantmentManager implements Listener {
                                 : Math.abs(direction.getX()) > Math.abs(direction.getZ())
                                 ? center.getRelative(depth, a, b) : center.getRelative(a, b, depth);
                         if (!isSafeToMine(target)) continue;
-                        target.breakNaturally(tool);
+                        breakWithCustomDrops(target, player, tool);
                     }
                 }
             } finally { processing.remove(uuid); }
@@ -418,7 +418,7 @@ public class CustomEnchantmentManager implements Listener {
                             : Math.abs(direction.getX()) > Math.abs(direction.getZ())
                             ? center.getRelative(0, a, b) : center.getRelative(a, b, 0);
                     if (!isSafeToMine(target)) continue;
-                    target.breakNaturally(tool);
+                    breakWithCustomDrops(target, player, tool);
                 }
             } finally { processing.remove(uuid); }
             return;
@@ -440,6 +440,55 @@ public class CustomEnchantmentManager implements Listener {
                 }
             }
         }
+    }
+
+    /**
+     * Shared drop pipeline for area-mining enchantments. Block.breakNaturally()
+     * has no player context, so player-based drop events (including Magnet) do not fire.
+     */
+    public void breakWithCustomDrops(Block block, Player player, ItemStack tool) {
+        if (block == null || block.getType().isAir() || block.getType().getHardness() < 0
+                || block.isLiquid() || !isSafeToMine(block)) return;
+        Material source = block.getType();
+        Collection<ItemStack> drops = block.getDrops(tool, player);
+        boolean autoSmelt = plugin.getConfigManager().getSettings()
+                .getBoolean("custom-enchantments.enabled", true)
+                && plugin.getConfigManager().getSettings()
+                .getBoolean("custom-enchantments.enchants.autosmelt.enabled", true)
+                && level(tool, "autosmelt") > 0 && tool.getType().name().endsWith("PICKAXE");
+        boolean magnet = plugin.getConfigManager().getSettings()
+                .getBoolean("custom-enchantments.enabled", true)
+                && plugin.getConfigManager().getSettings()
+                .getBoolean("custom-enchantments.enchants.magnet.enabled", true)
+                && level(tool, "magnet") > 0;
+        block.setType(Material.AIR, false);
+        for (ItemStack drop : drops) {
+            if (drop == null || drop.getType().isAir()) continue;
+            ItemStack output = drop.clone();
+            if (autoSmelt) {
+                Material cooked = smeltDrop(output.getType());
+                if (cooked != null) output.setType(cooked);
+            }
+            Item entity = block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), output);
+            if (magnet) {
+                Vector pull = player.getLocation().add(0, 0.8, 0).toVector()
+                        .subtract(entity.getLocation().toVector());
+                if (pull.lengthSquared() > 0.01) entity.setVelocity(pull.normalize().multiply(0.65));
+            }
+        }
+    }
+
+    private Material smeltDrop(Material material) {
+        return switch (material) {
+            case RAW_IRON, IRON_ORE, DEEPSLATE_IRON_ORE -> Material.IRON_INGOT;
+            case RAW_GOLD, GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE -> Material.GOLD_INGOT;
+            case RAW_COPPER, COPPER_ORE, DEEPSLATE_COPPER_ORE -> Material.COPPER_INGOT;
+            case ANCIENT_DEBRIS -> Material.NETHERITE_SCRAP;
+            case COBBLESTONE -> Material.STONE;
+            case STONE -> Material.SMOOTH_STONE;
+            case CLAY -> Material.TERRACOTTA;
+            default -> null;
+        };
     }
 
     private boolean isSafeToMine(Block block) {
