@@ -266,7 +266,7 @@ public class GrinchManager implements Listener {
         double total = damage.values().stream().mapToDouble(Double::doubleValue).sum();
         List<Map.Entry<UUID, Double>> ranked = damage.entrySet().stream()
                 .sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).toList();
-        UUID goldenWinner = !ranked.isEmpty() && ThreadLocalRandom.current().nextDouble() < Math.max(0.0, Math.min(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.golden-gift-chance", 0.01)))
+        UUID goldenWinner = !ranked.isEmpty() && ThreadLocalRandom.current().nextDouble() < Math.max(0.0, Math.min(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.golden-gift-chance", 0.10)))
                 ? ranked.get(0).getKey() : null;
         int rank = 0;
         for (Map.Entry<UUID, Double> entry : ranked) {
