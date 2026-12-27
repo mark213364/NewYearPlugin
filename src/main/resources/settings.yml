@@ -826,68 +826,68 @@ grinch:
     common:
       name: "Обычная"
       color: "§7"
-      health-multiplier: 0.75
+      health-multiplier: 1.5
       damage-multiplier: 0.7
-      loot-rolls-min: 2
-      loot-rolls-max: 4
+      loot-rolls-min: 4
+      loot-rolls-max: 6
     uncommon:
       name: "Необычная"
       color: "§a"
-      health-multiplier: 0.9
+      health-multiplier: 1.8
       damage-multiplier: 0.9
-      loot-rolls-min: 4
-      loot-rolls-max: 6
+      loot-rolls-min: 6
+      loot-rolls-max: 8
     rare:
       name: "Редкая"
       color: "§b"
-      health-multiplier: 1.1
+      health-multiplier: 2.2
       damage-multiplier: 1.1
-      loot-rolls-min: 6
-      loot-rolls-max: 8
+      loot-rolls-min: 8
+      loot-rolls-max: 10
     epic:
       name: "Эпическая"
       color: "§d"
-      health-multiplier: 1.35
+      health-multiplier: 2.7
       damage-multiplier: 1.4
-      loot-rolls-min: 8
-      loot-rolls-max: 11
+      loot-rolls-min: 10
+      loot-rolls-max: 13
     legendary:
       name: "Легендарная"
       color: "§6"
-      health-multiplier: 1.7
+      health-multiplier: 3.4
       damage-multiplier: 1.8
-      loot-rolls-min: 10
-      loot-rolls-max: 14
+      loot-rolls-min: 3
+      loot-rolls-max: 5
   drops:
     common:
       material: GOLD_INGOT
-      amount-min: 12
-      amount-max: 24
+      amount-min: 16
+      amount-max: 32
     uncommon:
       material: GOLDEN_APPLE
-      amount-min: 2
-      amount-max: 4
+      amount-min: 3
+      amount-max: 5
     rare:
       material: DIAMOND
-      amount-min: 4
-      amount-max: 8
+      amount-min: 6
+      amount-max: 10
     epic:
       material: NETHERITE_INGOT
-      amount-min: 2
-      amount-max: 4
+      amount-min: 3
+      amount-max: 5
     legendary:
       material: NETHER_STAR
       amount-min: 1
-      amount-max: 2
+      amount-max: 1
   rewards:
-    emerald-base: 8
-    emerald-percentage: 40
-    emerald-min: 2
-    emerald-max: 32
-    experience-base: 2
-    experience-percentage: 14
-    experience-max: 16
-    first-place-diamonds: 3
+    emerald-base: 12
+    emerald-percentage: 50
+    emerald-min: 4
+    emerald-max: 48
+    experience-base: 4
+    experience-percentage: 18
+    experience-max: 24
+    first-place-diamonds: 5
 
 # Золотая рулетка. Вес награды определяет её относительную вероятность.
 golden-roulette:
