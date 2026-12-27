@@ -1,0 +1,176 @@
+package ru.example.newyear;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
+import ru.example.newyear.util.TextUtil;
+
+import java.util.*;
+
+public class CustomEnchantmentManager implements Listener {
+    public record Enchant(String id, String name, String description, String levels, String color,
+                          Set<Material> tools) {}
+
+    private final NewYearPlugin plugin;
+    private final NamespacedKey key;
+    private final Set<UUID> processing = new HashSet<>();
+    private final Map<String, Enchant> enchants = new LinkedHashMap<>();
+
+    public CustomEnchantmentManager(NewYearPlugin plugin) {
+        this.plugin = plugin;
+        this.key = new NamespacedKey(plugin, "custom_enchants");
+        registerDefaults();
+    }
+
+    private void registerDefaults() {
+        enchants.put("bulldozer", new Enchant("bulldozer", "Бульдозер", "Копает область 3×3 вокруг блока.", "I–II", "55E7FF",
+                Set.of(Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE, Material.GOLDEN_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE)));
+        enchants.put("magnet", new Enchant("magnet", "Магнит", "Притягивает добытые предметы к владельцу.", "I", "65D6A6", Set.of(Material.values())));
+        enchants.put("autosmelt", new Enchant("autosmelt", "Автоплавка", "Автоматически переплавляет добытые руды.", "I", "FF9B55",
+                Set.of(Material.WOODEN_PICKAXE, Material.STONE_PICKAXE, Material.IRON_PICKAXE, Material.GOLDEN_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE)));
+        enchants.put("lumberjack", new Enchant("lumberjack", "Дровосек", "Срубает соединённое дерево целиком.", "I", "B4E36D",
+                Set.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE, Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE)));
+        enchants.put("pinger", new Enchant("pinger", "Пингер", "Предупреждает о низкой прочности инструмента.", "I", "D6A7FF", Set.of(Material.values())));
+    }
+
+    public Collection<Enchant> all() { return Collections.unmodifiableCollection(enchants.values()); }
+
+    public int level(ItemStack item, String id) {
+        if (item == null || !item.hasItemMeta()) return 0;
+        String raw = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        if (raw == null) return 0;
+        for (String part : raw.split(",")) {
+            String[] pair = part.split(":", 2);
+            if (pair.length == 2 && pair[0].equalsIgnoreCase(id)) {
+                try { return Integer.parseInt(pair[1]); } catch (NumberFormatException ignored) { return 0; }
+            }
+        }
+        return 0;
+    }
+
+    public boolean apply(Player player, String id) {
+        Enchant enchant = enchants.get(id);
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (enchant == null || item.getType().isAir()) return false;
+        if (!enchant.tools().contains(Material.values()[item.getType().ordinal()]) && !enchant.tools().contains(item.getType())) return false;
+        if (id.equals("bulldozer") && item.getType().name().contains("PICKAXE") == false) return false;
+        if (id.equals("autosmelt") && !item.getType().name().endsWith("PICKAXE")) return false;
+        if (id.equals("lumberjack") && !item.getType().name().endsWith("AXE")) return false;
+        int max = id.equals("bulldozer") ? 2 : 1;
+        if (level(item, id) >= max) {
+            player.sendMessage("§cЭто зачарование уже имеет максимальный уровень.");
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        Map<String, Integer> current = new LinkedHashMap<>();
+        String raw = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        if (raw != null) for (String part : raw.split(",")) {
+            String[] pair = part.split(":", 2);
+            if (pair.length == 2) try { current.put(pair[0], Integer.parseInt(pair[1])); } catch (NumberFormatException ignored) {}
+        }
+        current.put(id, current.getOrDefault(id, 0) + 1);
+        StringJoiner joined = new StringJoiner(",");
+        current.forEach((name, lvl) -> joined.add(name + ":" + lvl));
+        meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, joined.toString());
+        List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+        lore.removeIf(line -> line.startsWith("§8✦ "));
+        for (Map.Entry<String, Integer> entry : current.entrySet()) {
+            Enchant e = enchants.get(entry.getKey());
+            if (e != null) lore.add(TextUtil.gradient("✦ " + e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
+        }
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        player.sendMessage("§aДобавлено зачарование: " + TextUtil.gradient(enchant.name(), 0x55E7FF, 0xA56BFF) + " §7" + roman(current.get(id)));
+        return true;
+    }
+
+    public boolean supports(String id, Material material) {
+        Enchant e = enchants.get(id);
+        if (e == null) return false;
+        if (id.equals("magnet") || id.equals("pinger")) return material.name().endsWith("PICKAXE") || material.name().endsWith("AXE") || material.name().endsWith("SHOVEL");
+        return e.tools().contains(material);
+    }
+
+    private String roman(int level) { return level == 2 ? "II" : "I"; }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        UUID uuid = player.getUniqueId();
+        if (processing.contains(uuid)) return;
+
+        int bulldozer = level(tool, "bulldozer");
+        if (bulldozer > 0 && tool.getType().name().endsWith("PICKAXE") && !event.getBlock().getType().isAir()) {
+            event.setCancelled(true);
+            processing.add(uuid);
+            try {
+                Block center = event.getBlock();
+                Vector direction = player.getEyeLocation().getDirection();
+                boolean verticalPlane = Math.abs(direction.getY()) > 0.65;
+                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+                    if (bulldozer == 1 && (Math.abs(a) + Math.abs(b) > 2)) continue;
+                    Block target = verticalPlane ? center.getRelative(a, 0, b)
+                            : Math.abs(direction.getX()) > Math.abs(direction.getZ())
+                            ? center.getRelative(0, a, b) : center.getRelative(a, b, 0);
+                    if (target.getType().isAir() || target.isLiquid() || target.getType().getHardness() < 0) continue;
+                    if (target.getType() == Material.BEDROCK || target.getType() == Material.END_PORTAL_FRAME) continue;
+                    target.breakNaturally(tool);
+                }
+            } finally { processing.remove(uuid); }
+            return;
+        }
+
+        if (level(tool, "autosmelt") > 0 && tool.getType().name().endsWith("PICKAXE")) {
+            Material result = smelted(event.getBlock().getType());
+            if (result != null) {
+                event.setDropItems(false);
+                for (ItemStack drop : event.getBlock().getDrops(tool, player)) {
+                    int amount = drop.getAmount();
+                    if (drop.getType() == Material.RAW_IRON || drop.getType() == Material.RAW_GOLD || drop.getType() == Material.RAW_COPPER
+                            || drop.getType() == Material.COPPER_ORE || drop.getType() == Material.IRON_ORE || drop.getType() == Material.GOLD_ORE
+                            || drop.getType() == Material.DEEPSLATE_IRON_ORE || drop.getType() == Material.DEEPSLATE_GOLD_ORE
+                            || drop.getType() == Material.DEEPSLATE_COPPER_ORE) {
+                        event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), new ItemStack(result, amount));
+                    } else event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), drop);
+                }
+            }
+        }
+    }
+
+    private Material smelted(Material block) {
+        return switch (block) {
+            case IRON_ORE, DEEPSLATE_IRON_ORE -> Material.IRON_INGOT;
+            case GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE -> Material.GOLD_INGOT;
+            case COPPER_ORE, DEEPSLATE_COPPER_ORE -> Material.COPPER_INGOT;
+            case ANCIENT_DEBRIS -> Material.NETHERITE_SCRAP;
+            case SAND, RED_SAND -> Material.GLASS;
+            case COBBLESTONE -> Material.STONE;
+            case STONE -> Material.SMOOTH_STONE;
+            case CLAY -> Material.TERRACOTTA;
+            default -> null;
+        };
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDrops(BlockDropItemEvent event) {
+        Player player = event.getPlayer();
+        if (level(player.getInventory().getItemInMainHand(), "magnet") <= 0) return;
+        for (Item item : event.getItems()) {
+            Vector pull = player.getLocation().add(0, 0.8, 0).toVector().subtract(item.getLocation().toVector());
+            if (pull.lengthSquared() > 0.01) item.setVelocity(pull.normalize().multiply(0.45));
+        }
+    }
+}
