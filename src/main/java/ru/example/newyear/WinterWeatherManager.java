@@ -13,6 +13,7 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class WinterWeatherManager {
     private final NewYearPlugin plugin;
@@ -20,6 +21,7 @@ public class WinterWeatherManager {
     private BukkitTask snowfallTask;
     private BukkitTask snowCoverTask;
     private final Queue<Chunk> snowChunks = new ArrayDeque<>();
+    private final Queue<Chunk> snowfallChunks = new ArrayDeque<>();
 
     public WinterWeatherManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -34,6 +36,7 @@ public class WinterWeatherManager {
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::updateWinter, 1L, interval);
         snowfallTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnSnowfall, 1L, 10L);
         snowChunks.clear();
+        snowfallChunks.clear();
         snowCoverTask = Bukkit.getScheduler().runTaskTimer(plugin, this::processSnowCover, 1L, 1L);
         updateWeather();
     }
@@ -52,6 +55,7 @@ public class WinterWeatherManager {
             snowCoverTask = null;
         }
         snowChunks.clear();
+        snowfallChunks.clear();
     }
 
     private List<String> getWorldNames() {
@@ -102,11 +106,30 @@ public class WinterWeatherManager {
         if (!settings.getBoolean("winter.enabled", true)
                 || !settings.getBoolean("winter.snow.enabled", true)) return;
 
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            World world = player.getWorld();
-            if (!isWinterWorld(world)) continue;
-            world.spawnParticle(Particle.SNOWFLAKE, player.getLocation().add(0, 3, 0),
-                    8, 4.0, 2.0, 4.0, 0.01);
+        // Refill from all loaded chunks in winter worlds, not from player positions.
+        if (snowfallChunks.isEmpty()) {
+            for (World world : Bukkit.getWorlds()) {
+                if (!isWinterWorld(world)) continue;
+                for (Chunk chunk : world.getLoadedChunks()) {
+                    snowfallChunks.add(chunk);
+                }
+            }
+        }
+
+        // Process a bounded batch each run to keep particle generation lightweight.
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int i = 0; i < 16; i++) {
+            Chunk chunk = snowfallChunks.poll();
+            if (chunk == null) break;
+            if (!chunk.isLoaded()) continue;
+
+            World world = chunk.getWorld();
+            int x = (chunk.getX() << 4) + random.nextInt(16);
+            int z = (chunk.getZ() << 4) + random.nextInt(16);
+            int groundY = world.getHighestBlockYAt(x, z);
+            int y = Math.min(world.getMaxHeight() - 2, groundY + random.nextInt(5, 11));
+            world.spawnParticle(Particle.SNOWFLAKE, x + 0.5, y, z + 0.5,
+                    5, 3.5, 2.5, 3.5, 0.01);
         }
     }
 
