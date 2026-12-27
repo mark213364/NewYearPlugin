@@ -34,6 +34,7 @@ public class CustomEnchantmentManager implements Listener {
 
     private final NewYearPlugin plugin;
     private final NamespacedKey key;
+    private final NamespacedKey specialToolKey;
     private final Set<UUID> processing = new HashSet<>();
     private final Map<String, Enchant> enchants = new LinkedHashMap<>();
     private final Map<UUID, Long> pingerCooldown = new ConcurrentHashMap<>();
@@ -42,6 +43,7 @@ public class CustomEnchantmentManager implements Listener {
     public CustomEnchantmentManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "custom_enchants");
+        this.specialToolKey = new NamespacedKey(plugin, "special_tool");
         registerDefaults();
         pingerTask = Bukkit.getScheduler().runTaskTimer(plugin, this::checkPingers, 20L, 20L);
     }
@@ -55,6 +57,33 @@ public class CustomEnchantmentManager implements Listener {
         enchants.put("lumberjack", new Enchant("lumberjack", "Дровосек", "Срубает соединённое дерево целиком.", "I", "B4E36D",
                 Set.of(Material.WOODEN_AXE, Material.STONE_AXE, Material.IRON_AXE, Material.GOLDEN_AXE, Material.DIAMOND_AXE, Material.NETHERITE_AXE)));
         enchants.put("pinger", new Enchant("pinger", "Пингер", "Предупреждает о низкой прочности инструмента.", "I", "D6A7FF", Set.of(Material.values())));
+    }
+
+    public ItemStack createMegaBulldozer() {
+        ItemStack item = new ItemStack(Material.NETHERITE_PICKAXE);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName("§6§lМега-Бульдозер");
+        meta.setLore(List.of("§8✦ §6Мега-Бульдозер", "§7Вскапывает область 9×9×5.", "§cНе разрушает бедрок.", "§7Починка: незеритовые слитки.", "§cПочинка несовместима с этим предметом."));
+        meta.getPersistentDataContainer().set(specialToolKey, PersistentDataType.STRING, "mega_bulldozer");
+        meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, "mega_bulldozer:1");
+        meta.setUnbreakable(false);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public ItemStack createGodsTouch() {
+        ItemStack item = new ItemStack(Material.GOLDEN_PICKAXE);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName("§d§lБожье Касание");
+        meta.setLore(List.of("§8✦ §dБожье Касание", "§7Позволяет добыть один спавнер.", "§cПосле добычи спавнера кирка исчезнет.", "§cНе может разрушать бедрок."));
+        meta.getPersistentDataContainer().set(specialToolKey, PersistentDataType.STRING, "gods_touch");
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private String specialTool(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return "";
+        return item.getItemMeta().getPersistentDataContainer().getOrDefault(specialToolKey, PersistentDataType.STRING, "");
     }
 
     public Collection<Enchant> all() { return Collections.unmodifiableCollection(enchants.values()); }
@@ -309,12 +338,45 @@ public class CustomEnchantmentManager implements Listener {
         UUID uuid = player.getUniqueId();
         if (processing.contains(uuid)) return;
 
-        int bulldozer = plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.bulldozer.enabled", true) ? level(tool, "bulldozer") : 0;
-        if (bulldozer > 0 && tool.getType().name().endsWith("PICKAXE") && !event.getBlock().getType().isAir()) {
+        String special = specialTool(tool);
+        Block center = event.getBlock();
+        if (special.equals("gods_touch")) {
+            if (!(center.getState() instanceof org.bukkit.block.CreatureSpawner)) {
+                event.setCancelled(true);
+                player.sendMessage("§cБожье Касание может добыть только спавнер.");
+                return;
+            }
+            event.setCancelled(true);
+            center.setType(Material.AIR, false);
+            center.getWorld().dropItemNaturally(center.getLocation(), new ItemStack(Material.SPAWNER));
+            tool.setAmount(0);
+            player.sendMessage("§d✦ Божье Касание использовано. Кирка исчезла.");
+            return;
+        }
+        if (special.equals("mega_bulldozer") && tool.getType() == Material.NETHERITE_PICKAXE) {
             event.setCancelled(true);
             processing.add(uuid);
             try {
-                Block center = event.getBlock();
+                Vector direction = player.getEyeLocation().getDirection();
+                boolean verticalPlane = Math.abs(direction.getY()) > 0.65;
+                for (int depth = -2; depth <= 2; depth++) {
+                    for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) {
+                        Block target = verticalPlane ? center.getRelative(a, depth, b)
+                                : Math.abs(direction.getX()) > Math.abs(direction.getZ())
+                                ? center.getRelative(depth, a, b) : center.getRelative(a, b, depth);
+                        if (!isSafeToMine(target)) continue;
+                        target.breakNaturally(tool);
+                    }
+                }
+            } finally { processing.remove(uuid); }
+            return;
+        }
+
+        int bulldozer = plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.bulldozer.enabled", true) ? level(tool, "bulldozer") : 0;
+        if (bulldozer > 0 && tool.getType().name().endsWith("PICKAXE") && !center.getType().isAir()) {
+            event.setCancelled(true);
+            processing.add(uuid);
+            try {
                 Vector direction = player.getEyeLocation().getDirection();
                 boolean verticalPlane = Math.abs(direction.getY()) > 0.65;
                 int radius = bulldozer == 1 ? 1 : 2;
@@ -322,8 +384,7 @@ public class CustomEnchantmentManager implements Listener {
                     Block target = verticalPlane ? center.getRelative(a, 0, b)
                             : Math.abs(direction.getX()) > Math.abs(direction.getZ())
                             ? center.getRelative(0, a, b) : center.getRelative(a, b, 0);
-                    if (target.getType().isAir() || target.isLiquid() || target.getType().getHardness() < 0) continue;
-                    if (target.getType() == Material.BEDROCK || target.getType() == Material.END_PORTAL_FRAME) continue;
+                    if (!isSafeToMine(target)) continue;
                     target.breakNaturally(tool);
                 }
             } finally { processing.remove(uuid); }
@@ -348,7 +409,7 @@ public class CustomEnchantmentManager implements Listener {
         }
     }
 
-    private Material smelted(Material block) {
+    private boolean isSafeToMine(Block block) {\n        Material type = block.getType();\n        return !type.isAir() && !block.isLiquid() && type.getHardness() >= 0\n                && type != Material.BEDROCK && type != Material.END_PORTAL_FRAME\n                && type != Material.END_PORTAL && type != Material.NETHER_PORTAL\n                && type != Material.REINFORCED_DEEPSLATE;\n    }\n\n    private Material smelted(Material block) {
         return switch (block) {
             case IRON_ORE, DEEPSLATE_IRON_ORE -> Material.IRON_INGOT;
             case GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE -> Material.GOLD_INGOT;
