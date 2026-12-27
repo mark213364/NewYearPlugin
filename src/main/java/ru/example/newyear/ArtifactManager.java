@@ -221,6 +221,8 @@ public class ArtifactManager {
                 Artifact offhand = artifactIn(player.getInventory().getItemInOffHand(), Kind.TALISMAN);
                 apply(player, head);
                 apply(player, offhand);
+                if (head != null) plugin.getProgressManager().recordArtifactUse(player, head.id());
+                if (offhand != null) plugin.getProgressManager().recordArtifactUse(player, offhand.id());
             }
         }, 1L, 20L);
     }
