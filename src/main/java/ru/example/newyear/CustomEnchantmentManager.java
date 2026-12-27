@@ -13,6 +13,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -110,6 +111,59 @@ public class CustomEnchantmentManager implements Listener {
         if (e == null) return false;
         if (id.equals("magnet") || id.equals("pinger")) return material.name().endsWith("PICKAXE") || material.name().endsWith("AXE") || material.name().endsWith("SHOVEL");
         return e.tools().contains(material);
+    }
+
+
+    @EventHandler(ignoreCancelled = true)
+    public void onEnchantTable(EnchantItemEvent event) {
+        if (!plugin.getEnchantmentsConfig().getBoolean("enabled", true)
+                || !plugin.getEnchantmentsConfig().getBoolean("table-drops.enabled", true)) return;
+        ItemStack item = event.getItem();
+        if (item == null || item.getType().isAir()) return;
+
+        List<String> obtained = new ArrayList<>();
+        for (Enchant enchant : enchants.values()) {
+            String id = enchant.id();
+            // These exceptional enchantments are deliberately never table drops.
+            if (id.equals("mega_bulldozer") || id.equals("gods_touch")) continue;
+            if (!plugin.getEnchantmentsConfig().getBoolean("enchants." + id + ".enabled", true)
+                    || !supports(id, item.getType()) || level(item, id) > 0) continue;
+            double chance = plugin.getEnchantmentsConfig().getDouble("enchants." + id + ".chance", 0.10);
+            chance = Math.max(0.0, Math.min(0.20, chance));
+            if (chance <= 0.0 || Math.random() >= chance) continue;
+
+            int maxLevel = Math.max(1, plugin.getEnchantmentsConfig().getInt(
+                    "enchants." + id + ".max-level", id.equals("bulldozer") ? 2 : 1));
+            int rolledLevel = maxLevel > 1 && Math.random() < 0.20 ? 2 : 1;
+            addRolledEnchant(item, id, rolledLevel);
+            obtained.add(enchant.name() + " " + roman(rolledLevel));
+        }
+        if (!obtained.isEmpty()) {
+            event.getEnchanter().sendMessage("§d✦ Особые зачарования со стола: §f" + String.join("§7, §f", obtained));
+        }
+    }
+
+    private void addRolledEnchant(ItemStack item, String id, int rolledLevel) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return;
+        Map<String, Integer> current = new LinkedHashMap<>();
+        String raw = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        if (raw != null) for (String part : raw.split(",")) {
+            String[] pair = part.split(":", 2);
+            if (pair.length == 2) try { current.put(pair[0], Integer.parseInt(pair[1])); } catch (NumberFormatException ignored) {}
+        }
+        current.put(id, Math.min(rolledLevel, Math.max(1, plugin.getEnchantmentsConfig().getInt("enchants." + id + ".max-level", 1))));
+        StringJoiner joined = new StringJoiner(",");
+        current.forEach((name, lvl) -> joined.add(name + ":" + lvl));
+        meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, joined.toString());
+        List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+        lore.removeIf(line -> line.startsWith("§8✦ "));
+        for (Map.Entry<String, Integer> entry : current.entrySet()) {
+            Enchant e = enchants.get(entry.getKey());
+            if (e != null) lore.add(TextUtil.gradient("✦ " + e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
+        }
+        meta.setLore(lore);
+        item.setItemMeta(meta);
     }
 
     private String roman(int level) { return level == 2 ? "II" : "I"; }
