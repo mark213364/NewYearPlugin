@@ -142,6 +142,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (progressManager != null) progressManager.save();
         if (snowCoinManager != null) snowCoinManager.save();
         if (sidebarManager != null) sidebarManager.stop();
+        if (winterConsumablesManager != null) winterConsumablesManager.shutdown();
     }
 
     public ConfigManager getConfigManager() { return configManager; }
