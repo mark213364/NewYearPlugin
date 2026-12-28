@@ -1135,11 +1135,11 @@ grinch:
           amount-min: 1
           amount-max: 1
   rewards:
-    # Награды за участие и бонус за нанесённый урон увеличены в 4 раза.
-    emerald-base: 4
-    emerald-percentage: 32
-    emerald-min: 4
-    emerald-max: 36
+    # Небольшая награда за участие и вклад в урон.
+    emerald-base: 2
+    emerald-percentage: 10
+    emerald-min: 2
+    emerald-max: 12
     experience-base: 4
     experience-percentage: 12
     experience-max: 16
