@@ -102,8 +102,12 @@ public class NewYearPassManager {
 
     public String rewardName(int level, boolean premium) {
         List<ItemStack> rewards = createRewards(level, premium);
-        return rewards.stream().map(item -> item.getAmount() + "× " + item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' '))
-                .reduce((a, b) -> a + ", " + b).orElse("Награда");
+        return rewards.stream().map(item -> {
+            String name = item.hasItemMeta() && item.getItemMeta().hasDisplayName()
+                    ? item.getItemMeta().getDisplayName()
+                    : item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+            return item.getAmount() + "× " + name;
+        }).reduce((a, b) -> a + ", " + b).orElse("Награда");
     }
 
     private List<ItemStack> createRewards(int level, boolean premium) {
