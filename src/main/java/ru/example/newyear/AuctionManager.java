@@ -79,12 +79,14 @@ public final class AuctionManager implements Listener {
             display.setItemMeta(meta);
             inv.setItem(ITEM_SLOTS[i], display);
         }
-        inv.setItem(45, button(Material.SPECTRAL_ARROW, "§eПредыдущая страница", "§7Страница " + Math.max(1, page)));
+        int pages = Math.max(1, (ids.size() + ITEM_SLOTS.length - 1) / ITEM_SLOTS.length);
+        inv.setItem(45, button(Material.SPECTRAL_ARROW, "§eПредыдущая страница", "§7" + (page > 0 ? "Перейти назад" : "Вы уже на первой странице")));
+        inv.setItem(47, button(Material.PAPER, "§fСтраница §e" + (page + 1) + "§7/§e" + pages, "§7Лотов найдено: §f" + ids.size()));
         inv.setItem(48, button(Material.COMPASS, "§bКатегория: §f" + category,
                 "§eЛКМ — следующая категория", "§eПКМ — предыдущая категория"));
         inv.setItem(49, button(Material.ENDER_PEARL, "§aОбновить", "§7Обновить текущую страницу"));
         inv.setItem(50, button(Material.CHEST, "§bМои лоты", "§7Предметы, выставленные вами"));
-        inv.setItem(53, button(Material.SPECTRAL_ARROW, "§eСледующая страница", "§7Страница " + (page + 2)));
+        inv.setItem(53, button(Material.SPECTRAL_ARROW, "§eСледующая страница", "§7Перейти вперёд"));
         player.openInventory(inv);
     }
 
@@ -106,9 +108,11 @@ public final class AuctionManager implements Listener {
             meta.setLore(lore); display.setItemMeta(meta);
             inv.setItem(ITEM_SLOTS[i], display);
         }
+        int pages = Math.max(1, (ids.size() + ITEM_SLOTS.length - 1) / ITEM_SLOTS.length);
         inv.setItem(45, button(Material.SPECTRAL_ARROW, "§eПредыдущая страница"));
+        inv.setItem(47, button(Material.PAPER, "§fСтраница §e" + (page + 1) + "§7/§e" + pages, "§7Ваших лотов: §f" + ids.size()));
         inv.setItem(49, button(Material.ENDER_PEARL, "§aОбновить", "§7Обновить мои лоты"));
-        inv.setItem(50, button(Material.EMERALD, "§bК аукциону", "§7Вернуться"));
+        inv.setItem(50, button(Material.CHEST, "§bК аукциону", "§7Вернуться"));
         inv.setItem(53, button(Material.SPECTRAL_ARROW, "§eСледующая страница"));
         player.openInventory(inv);
     }
@@ -130,11 +134,15 @@ public final class AuctionManager implements Listener {
         if (event.getClickedInventory() != event.getView().getTopInventory()) return;
         int slot = event.getRawSlot();
         if (slot == 45) {
-            if (view.mine) openMine(player, Math.max(0, view.page - 1));
-            else open(player, Math.max(0, view.page - 1), view.category, view.search);
+            if (view.page <= 0) return;
+            if (view.mine) openMine(player, view.page - 1);
+            else open(player, view.page - 1, view.category, view.search);
             return;
         }
         if (slot == 53) {
+            int count = view.mine ? getPlayerListings(player.getUniqueId()).size() : filtered(view.category, view.search).size();
+            int lastPage = Math.max(0, (count - 1) / ITEM_SLOTS.length);
+            if (view.page >= lastPage) return;
             if (view.mine) openMine(player, view.page + 1);
             else open(player, view.page + 1, view.category, view.search);
             return;
