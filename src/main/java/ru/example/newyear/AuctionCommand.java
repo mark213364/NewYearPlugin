@@ -23,14 +23,21 @@ public final class AuctionCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args[0].equalsIgnoreCase("mine")) { plugin.getAuctionManager().openMine(player, 0); return true; }
+        if (args[0].equalsIgnoreCase("search") && args.length >= 2) {
+            String query = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)).trim();
+            if (query.isBlank()) player.sendMessage("§eИспользование: /ah search <название предмета>");
+            else plugin.getAuctionManager().openSearch(player, 0, query);
+            return true;
+        }
         player.sendMessage("§e/ah — открыть аукцион");
         player.sendMessage("§e/ah sell <цена> — выставить предмет из основной руки");
         player.sendMessage("§e/ah mine — мои лоты");
+        player.sendMessage("§e/ah search <название> — поиск по русскому названию предмета");
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        return args.length == 1 ? List.of("sell", "mine") : List.of();
+        return args.length == 1 ? List.of("sell", "mine", "search") : List.of();
     }
 }
