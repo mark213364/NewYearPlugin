@@ -32,6 +32,7 @@ public class ProgressManager {
         achievements.put("secret_night_owl", "§8Полуночник");
         achievements.put("secret_hoarder", "§6Тайный кладовщик");
         achievements.put("secret_archivist", "§5Хранитель коллекции");
+        achievements.put("secret_flawless_boss", "§bНесломленный герой");
         achievements.put("slayer_10", "§cОхотник");
         achievements.put("slayer_50", "§4Истребитель");
         achievements.put("treasure_1", "§bИскатель сокровищ");
@@ -156,6 +157,9 @@ public class ProgressManager {
         int tree = getStat(uuid, "cursed_tree_kills");
         int golem = getStat(uuid, "snow_golem_kills");
         if (krampus + tree + golem >= 1) unlockSecretAchievement(player, "secret_first_boss", 10);
+        long worldTime = player.getWorld().getTime();
+        if (krampus + tree + golem >= 1 && worldTime >= 13000 && worldTime <= 23000)
+            unlockSecretAchievement(player, "secret_night_owl", 20);
         if (krampus >= 1 && tree >= 1 && golem >= 1) unlockSecretAchievement(player, "secret_boss_trio", 35);
         if (getStat(uuid, "treasures") >= 100) unlockSecretAchievement(player, "secret_hoarder", 25);
         if (getStat(uuid, "artifact_uses") >= 13 && getStat(uuid, "enchants_applied") >= 50)
