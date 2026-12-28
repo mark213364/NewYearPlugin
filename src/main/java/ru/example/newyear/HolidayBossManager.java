@@ -67,13 +67,16 @@ public class HolidayBossManager implements Listener {
         entity.setPersistent(true);
         if (entity instanceof Mob mob) mob.setRemoveWhenFarAway(false);
         entity.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, id.toLowerCase(Locale.ROOT));
+        var bossSettings = plugin.getConfigManager().getSettings();
+        double configuredHealth = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".health", spec.health));
+        double configuredDamage = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".attack-damage", spec.damage));
         var maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
-        if (maxHealth != null) maxHealth.setBaseValue(spec.health);
+        if (maxHealth != null) maxHealth.setBaseValue(configuredHealth);
         var attack = entity.getAttribute(Attribute.ATTACK_DAMAGE);
-        if (attack != null) attack.setBaseValue(spec.damage);
+        if (attack != null) attack.setBaseValue(configuredDamage);
         var speed = entity.getAttribute(Attribute.MOVEMENT_SPEED);
         if (speed != null) speed.setBaseValue(id.equals("golem") ? 0.28 : 0.32);
-        entity.setHealth(spec.health);
+        entity.setHealth(configuredHealth);
 
         if (id.equals("tree") && entity.getEquipment() != null) {
             entity.getEquipment().setHelmet(new ItemStack(Material.OAK_LEAVES));
@@ -114,6 +117,15 @@ public class HolidayBossManager implements Listener {
                 .toList();
         if (nearby.isEmpty()) return;
 
+        double healthRatio = state.entity.getHealth() / max;
+        if (healthRatio <= 0.50 && state.phase < 2) {
+            state.phase = 2;
+            Bukkit.broadcastMessage("§c" + spec.name + " входит во вторую фазу!");
+        }
+        if (healthRatio <= 0.25 && state.phase < 3) {
+            state.phase = 3;
+            Bukkit.broadcastMessage("§4" + spec.name + " впадает в ярость!");
+        }
         if (state.id.equals("krampus")) krampusAttack(state, nearby);
         else if (state.id.equals("tree")) treeAttack(state, nearby);
         else snowGolemAttack(state, nearby);
@@ -295,7 +307,7 @@ public class HolidayBossManager implements Listener {
         private final BossBar bar;
         private final Map<UUID, Double> damage;
         private BukkitTask task;
-        private int ticks;
+        private int ticks;\n        private int phase = 1;
 
         private BossState(String id, LivingEntity entity, BossBar bar, Map<UUID, Double> damage) {
             this.id = id;
