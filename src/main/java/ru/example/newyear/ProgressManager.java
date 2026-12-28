@@ -283,6 +283,7 @@ public class ProgressManager {
         String name = getTitleDisplayName(id);
         String color = switch (id) {
             case "veteran", "snow_fighter" -> "§b";
+            case "snow_golem_slayer" -> "§f";
             case "grinch_hunter", "tree_savior" -> "§2";
             case "frost_lord", "snow_king" -> "§3";
             case "holiday_absolute", "secret_keeper" -> "§d";
@@ -294,9 +295,9 @@ public class ProgressManager {
     }
 
     public List<String> getTitleIds() {
-        return List.of("veteran", "grinch_hunter", "winter_legend", "frost_lord",
+        return List.of("veteran", "grinch_hunter", "winter_legend", "winter_master", "frost_lord",
                 "holiday_absolute", "treasure_seeker", "snow_fighter", "snow_king",
-                "secret_keeper", "krampus_slayer", "tree_savior");
+                "secret_keeper", "krampus_slayer", "tree_savior", "snow_golem_slayer");
     }
 
     public String getTitleDisplayName(String id) {
@@ -304,6 +305,7 @@ public class ProgressManager {
             case "veteran" -> "Ветеран";
             case "grinch_hunter" -> "Гроза Гринча";
             case "winter_legend" -> "Легенда зимы";
+            case "winter_master" -> "Повелитель зимы";
             case "frost_lord" -> "Ледяной властелин";
             case "holiday_absolute" -> "Абсолют праздника";
             case "treasure_seeker" -> "Искатель сокровищ";
@@ -312,6 +314,7 @@ public class ProgressManager {
             case "secret_keeper" -> "Хранитель тайн";
             case "krampus_slayer" -> "Победитель Крампуса";
             case "tree_savior" -> "Спаситель ёлки";
+            case "snow_golem_slayer" -> "Покоритель снегов";
             default -> "Неизвестный титул";
         };
     }
@@ -321,6 +324,7 @@ public class ProgressManager {
             case "veteran" -> "Совершить 50 убийств";
             case "grinch_hunter" -> "Победить Гринча хотя бы 1 раз";
             case "winter_legend" -> "Получить престиж 3";
+            case "winter_master" -> "Получить престиж 4";
             case "frost_lord" -> "Получить престиж 5";
             case "holiday_absolute" -> "Получить престиж 6";
             case "treasure_seeker" -> "Открыть 10 праздничных сундуков";
@@ -329,6 +333,7 @@ public class ProgressManager {
             case "secret_keeper" -> "Открыть 5 секретных достижений";
             case "krampus_slayer" -> "Победить Крампуса";
             case "tree_savior" -> "Победить Проклятую ёлку";
+            case "snow_golem_slayer" -> "Победить Снежного голема";
             default -> "Условие не задано";
         };
     }
@@ -339,6 +344,7 @@ public class ProgressManager {
             case "veteran" -> getStat(uuid, "kills") >= 50;
             case "grinch_hunter" -> getStat(uuid, "grinch_kills") >= 1;
             case "winter_legend" -> getPrestige(uuid) >= 3;
+            case "winter_master" -> getPrestige(uuid) >= 4;
             case "frost_lord" -> getPrestige(uuid) >= 5;
             case "holiday_absolute" -> getPrestige(uuid) >= 6;
             case "treasure_seeker" -> getStat(uuid, "treasures") >= 10;
@@ -347,6 +353,7 @@ public class ProgressManager {
             case "secret_keeper" -> getUnlockedSecretAchievementCount(uuid) >= 5;
             case "krampus_slayer" -> getStat(uuid, "krampus_kills") >= 1;
             case "tree_savior" -> getStat(uuid, "cursed_tree_kills") >= 1;
+            case "snow_golem_slayer" -> getStat(uuid, "snow_golem_kills") >= 1;
             default -> false;
         };
     }
