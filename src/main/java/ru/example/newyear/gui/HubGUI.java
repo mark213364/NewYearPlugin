@@ -199,7 +199,7 @@ public class HubGUI {
         }
         if (view.equals("prestige")) {
             if (slot == 49) { openMain(player); return; }
-            int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22};
+            int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
             var ids = plugin.getProgressManager().getTitleIds();
             for (int i = 0; i < slots.length && i < ids.size(); i++) {
                 if (slots[i] != slot) continue;
