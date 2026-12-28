@@ -528,10 +528,8 @@ public class GrinchManager implements Listener {
             if (item == null || item.getType() == Material.BARRIER) continue;
             var meta = item.getItemMeta();
             if (meta != null) {
-                List<String> lore = meta.hasLore() && meta.getLore() != null
-                        ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-                lore.add("§7Добыча с Гринча");
-                meta.setLore(lore);
+                // Не добавляем персональный lore к обычным ресурсам:
+                // различающийся ItemMeta мешает складывать одинаковые предметы в стак.
                 item.setItemMeta(meta);
             }
             location.getWorld().dropItemNaturally(location, item);
