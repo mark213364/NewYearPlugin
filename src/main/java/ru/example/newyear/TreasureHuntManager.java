@@ -461,6 +461,11 @@ public class TreasureHuntManager {
         } else if (type.equals("gift")) {
             item = plugin.getGiftManager().createGift();
             item.setAmount(Math.min(amount, item.getMaxStackSize()));
+        } else if (type.equals("golden-gift")) {
+            item = plugin.getGoldenGiftManager().createGift();
+        } else if (type.equals("artifact")) {
+            item = plugin.getArtifactManager().createItem(settings.getString(path + ".artifact-id", ""));
+            if (item == null || item.getType() == Material.BARRIER) return null;
         } else {
             Material material = Material.matchMaterial(settings.getString(path + ".material", ""));
             if (material == null) return null;
