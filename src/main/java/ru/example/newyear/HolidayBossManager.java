@@ -1,0 +1,289 @@
+package ru.example.newyear;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
+import org.bukkit.entity.*;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
+
+import java.util.*;
+
+public class HolidayBossManager implements Listener {
+    private final NewYearPlugin plugin;
+    private final NamespacedKey bossKey;
+    private final Map<String, BossState> active = new HashMap<>();
+
+    private static final Map<String, BossSpec> SPECS = Map.of(
+            "krampus", new BossSpec("Крампус", EntityType.ZOMBIE, 600.0, 10.0, BarColor.RED),
+            "tree", new BossSpec("Проклятая ёлка", EntityType.RAVAGER, 800.0, 8.0, BarColor.PURPLE),
+            "golem", new BossSpec("Снежный голем", EntityType.SNOW_GOLEM, 450.0, 6.0, BarColor.BLUE)
+    );
+
+    public HolidayBossManager(NewYearPlugin plugin) {
+        this.plugin = plugin;
+        this.bossKey = new NamespacedKey(plugin, "holiday_boss");
+    }
+
+    public Set<String> getBossIds() {
+        return SPECS.keySet();
+    }
+
+    public boolean isActive(String id) {
+        BossState state = active.get(id);
+        return state != null && state.entity != null && !state.entity.isDead();
+    }
+
+    public boolean isBoss(Entity entity) {
+        return entity != null && entity.getPersistentDataContainer().has(bossKey, PersistentDataType.STRING);
+    }
+
+    public void startBoss(String id, Location location) {
+        BossSpec spec = SPECS.get(id.toLowerCase(Locale.ROOT));
+        if (spec == null) throw new IllegalArgumentException("Unknown boss: " + id);
+        if (isActive(id)) {
+            Bukkit.broadcastMessage("§c" + spec.name + " уже находится в мире.");
+            return;
+        }
+        if (location == null || location.getWorld() == null) return;
+
+        LivingEntity entity = (LivingEntity) location.getWorld().spawnEntity(location, spec.type);
+        entity.setCustomName("§l§d" + spec.name);
+        entity.setCustomNameVisible(true);
+        entity.setPersistent(true);
+        if (entity instanceof Mob mob) mob.setRemoveWhenFarAway(false);
+        entity.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, id.toLowerCase(Locale.ROOT));
+        var maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
+        if (maxHealth != null) maxHealth.setBaseValue(spec.health);
+        var attack = entity.getAttribute(Attribute.ATTACK_DAMAGE);
+        if (attack != null) attack.setBaseValue(spec.damage);
+        var speed = entity.getAttribute(Attribute.MOVEMENT_SPEED);
+        if (speed != null) speed.setBaseValue(id.equals("golem") ? 0.28 : 0.32);
+        entity.setHealth(spec.health);
+
+        if (id.equals("tree") && entity.getEquipment() != null) {
+            entity.getEquipment().setHelmet(new ItemStack(Material.OAK_LEAVES));
+            entity.getEquipment().setChestplate(new ItemStack(Material.DARK_OAK_LOG));
+        }
+        if (id.equals("krampus") && entity.getEquipment() != null) {
+            entity.getEquipment().setHelmet(new ItemStack(Material.CARVED_PUMPKIN));
+            entity.getEquipment().setItemInMainHand(new ItemStack(Material.CHAIN));
+        }
+        if (id.equals("golem") && entity instanceof Snowman snowman) {
+            snowman.setDerp(true);
+        }
+
+        BossBar bar = Bukkit.createBossBar("§d" + spec.name + " §c" + (int) spec.health + " / " + (int) spec.health + " HP",
+                spec.color, BarStyle.SEGMENTED_10);
+        bar.setVisible(true);
+        for (Player player : Bukkit.getOnlinePlayers()) bar.addPlayer(player);
+        BossState state = new BossState(id, entity, bar, new HashMap<>());
+        active.put(id, state);
+        state.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(state), 40L, 40L);
+        Bukkit.broadcastMessage("§6✦ §dПоявился босс: §f" + spec.name + "§d! §7Координаты: "
+                + location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ());
+    }
+
+    private void tick(BossState state) {
+        if (state.entity == null || state.entity.isDead() || !state.entity.isValid()) {
+            cleanup(state.id);
+            return;
+        }
+        BossSpec spec = SPECS.get(state.id);
+        double max = Objects.requireNonNull(state.entity.getAttribute(Attribute.MAX_HEALTH)).getValue();
+        state.bar.setProgress(Math.max(0.0, Math.min(1.0, state.entity.getHealth() / max)));
+        state.bar.setTitle("§d" + spec.name + " §c" + (int) state.entity.getHealth() + " / " + (int) max + " HP");
+
+        state.ticks += 40;
+        List<Player> nearby = state.entity.getWorld().getPlayers().stream()
+                .filter(p -> p.getLocation().distanceSquared(state.entity.getLocation()) <= 24 * 24)
+                .toList();
+        if (nearby.isEmpty()) return;
+
+        if (state.id.equals("krampus")) krampusAttack(state, nearby);
+        else if (state.id.equals("tree")) treeAttack(state, nearby);
+        else snowGolemAttack(state, nearby);
+    }
+
+    private void krampusAttack(BossState state, List<Player> nearby) {
+        Player target = nearest(state.entity, nearby);
+        if (state.ticks % 120 == 0) {
+            target.damage(14.0, state.entity);
+            target.setFireTicks(60);
+            target.setVelocity(target.getLocation().toVector().subtract(state.entity.getLocation().toVector())
+                    .normalize().multiply(1.1).setY(0.45));
+            target.sendMessage("§cКрампус ударил цепью и поджёг вас!");
+        } else if (state.ticks % 80 == 0) {
+            Vector pull = state.entity.getLocation().toVector().subtract(target.getLocation().toVector()).normalize().multiply(0.9);
+            target.setVelocity(pull.setY(0.25));
+            target.damage(8.0, state.entity);
+            target.sendMessage("§4Крампус притянул вас цепью!");
+        }
+        if (state.ticks % 240 == 0) {
+            for (int i = 0; i < 3; i++) {
+                Zombie minion = (Zombie) state.entity.getWorld().spawnEntity(
+                        state.entity.getLocation().add(Math.cos(i * 2.1) * 2, 0, Math.sin(i * 2.1) * 2), EntityType.ZOMBIE);
+                minion.setCustomName("§2Прислужник Крампуса");
+                minion.setCustomNameVisible(true);
+                minion.setTarget(target);
+            }
+        }
+        if (state.entity.getHealth() <= state.entity.getAttribute(Attribute.MAX_HEALTH).getValue() * 0.30) {
+            if (state.ticks % 40 == 0) target.damage(16.0, state.entity);
+        }
+    }
+
+    private void treeAttack(BossState state, List<Player> nearby) {
+        if (state.ticks % 80 == 0) {
+            for (Player player : nearby) {
+                if (player.getLocation().distanceSquared(state.entity.getLocation()) <= 9 * 9) {
+                    player.damage(10.0, state.entity);
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 2));
+                    player.sendMessage("§5Корни проклятой ёлки опутали ваши ноги!");
+                }
+            }
+        }
+        if (state.ticks % 160 == 0) {
+            Location center = state.entity.getLocation();
+            for (int i = 0; i < 5; i++) {
+                double angle = i * Math.PI * 2 / 5;
+                Location point = center.clone().add(Math.cos(angle) * 4, 0, Math.sin(angle) * 4);
+                center.getWorld().createExplosion(point, 1.4f, false, false, state.entity);
+            }
+        }
+        if (state.ticks % 240 == 0) {
+            Player target = nearest(state.entity, nearby);
+            for (int i = 0; i < 2; i++) {
+                Vex vex = (Vex) state.entity.getWorld().spawnEntity(state.entity.getLocation(), EntityType.VEX);
+                vex.setCustomName("§5Проклятая игрушка");
+                vex.setTarget(target);
+            }
+        }
+    }
+
+    private void snowGolemAttack(BossState state, List<Player> nearby) {
+        Player target = nearest(state.entity, nearby);
+        if (state.ticks % 80 == 0) {
+            for (int i = 0; i < 3; i++) {
+                Snowball ball = state.entity.launchProjectile(Snowball.class);
+                Vector direction = target.getEyeLocation().toVector().subtract(state.entity.getEyeLocation().toVector())
+                        .normalize().add(new Vector((i - 1) * 0.10, 0, 0)).normalize();
+                ball.setVelocity(direction.multiply(1.35));
+                ball.setCustomName("holiday_golem_blast");
+            }
+        }
+        if (state.ticks % 160 == 0) {
+            for (Player player : nearby) {
+                if (player.getLocation().distanceSquared(state.entity.getLocation()) <= 7 * 7) {
+                    player.damage(12.0, state.entity);
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 1));
+                    player.sendMessage("§bЛедяная волна снежного голема накрыла вас!");
+                }
+            }
+        }
+        if (state.ticks % 240 == 0) {
+            for (int i = 0; i < 2; i++) {
+                Snowman minion = (Snowman) state.entity.getWorld().spawnEntity(state.entity.getLocation(), EntityType.SNOW_GOLEM);
+                minion.setCustomName("§fМалый снежный голем");
+            }
+        }
+    }
+
+    private Player nearest(Entity boss, List<Player> players) {
+        return players.stream().min(Comparator.comparingDouble(p -> p.getLocation().distanceSquared(boss.getLocation())))
+                .orElseThrow();
+    }
+
+    @EventHandler
+    public void onBossDamage(EntityDamageByEntityEvent event) {
+        if (!isBoss(event.getEntity())) return;
+        Player attacker = null;
+        if (event.getDamager() instanceof Player player) attacker = player;
+        else if (event.getDamager() instanceof Projectile projectile
+                && projectile.getShooter() instanceof Player player) attacker = player;
+        if (attacker == null) return;
+        String id = event.getEntity().getPersistentDataContainer().get(bossKey, PersistentDataType.STRING);
+        BossState state = active.get(id);
+        if (state != null) state.damage.merge(attacker.getUniqueId(), event.getFinalDamage(), Double::sum);
+        if (state != null) {
+            double max = Objects.requireNonNull(state.entity.getAttribute(Attribute.MAX_HEALTH)).getValue();
+            double remaining = Math.max(0.0, state.entity.getHealth() - event.getFinalDamage());
+            state.bar.setProgress(Math.max(0.0, Math.min(1.0, remaining / max)));
+        }
+    }
+
+    @EventHandler
+    public void onBossDeath(EntityDeathEvent event) {
+        if (!isBoss(event.getEntity())) return;
+        String id = event.getEntity().getPersistentDataContainer().get(bossKey, PersistentDataType.STRING);
+        BossState state = active.get(id);
+        event.getDrops().clear();
+        if (state != null) {
+            for (UUID uuid : state.damage.keySet()) {
+                Player player = Bukkit.getPlayer(uuid);
+                if (player == null) continue;
+                String stat = switch (id) {
+                    case "krampus" -> "krampus_kills";
+                    case "tree" -> "cursed_tree_kills";
+                    default -> "snow_golem_kills";
+                };
+                plugin.getProgressManager().addStat(player, stat, 1);
+                player.getInventory().addItem(new ItemStack(Material.EMERALD, 8));
+                player.getInventory().addItem(new ItemStack(id.equals("krampus") ? Material.CRYING_OBSIDIAN
+                        : id.equals("tree") ? Material.DARK_OAK_SAPLING : Material.BLUE_ICE, 2));
+                player.sendMessage("§aВы получили награду за участие в победе над боссом!");
+            }
+        }
+        Bukkit.broadcastMessage("§6✦ §aБосс " + SPECS.get(id).name + " повержен!");
+        cleanup(id);
+    }
+
+    private void cleanup(String id) {
+        BossState state = active.remove(id);
+        if (state == null) return;
+        if (state.task != null) state.task.cancel();
+        state.bar.removeAll();
+    }
+
+    public void stopBoss(String id) {
+        BossState state = active.get(id);
+        if (state == null) return;
+        if (state.entity != null && !state.entity.isDead()) state.entity.remove();
+        cleanup(id);
+    }
+
+    public void shutdown() {
+        for (String id : new ArrayList<>(active.keySet())) stopBoss(id);
+    }
+
+    private record BossSpec(String name, EntityType type, double health, double damage, BarColor color) { }
+
+    private static final class BossState {
+        private final String id;
+        private final LivingEntity entity;
+        private final BossBar bar;
+        private final Map<UUID, Double> damage;
+        private BukkitTask task;
+        private int ticks;
+
+        private BossState(String id, LivingEntity entity, BossBar bar, Map<UUID, Double> damage) {
+            this.id = id;
+            this.entity = entity;
+            this.bar = bar;
+            this.damage = damage;
+        }
+    }
+}
