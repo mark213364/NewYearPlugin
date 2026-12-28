@@ -22,10 +22,7 @@ public class MobListener implements Listener {
     public void onDeath(EntityDeathEvent e) {
         Player killer = e.getEntity().getKiller();
         if (killer == null) return;
-        if (plugin.getGrinchManager().isBoss(e.getEntity())) {
-            plugin.getSnowCoinManager().rewardPlayer(killer, plugin.getSnowCoinManager().reward("bosses.grinch"), "победа над Гринчем");
-            return;
-        }
+        if (plugin.getGrinchManager().isBoss(e.getEntity())) return;
         if (plugin.getHolidayBossManager().isBoss(e.getEntity())) return;
         if (e.getEntity() instanceof Monster) {
             plugin.getSnowCoinManager().rewardPlayer(killer,
