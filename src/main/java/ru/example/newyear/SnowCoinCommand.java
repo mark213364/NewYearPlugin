@@ -46,7 +46,15 @@ public final class SnowCoinCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args[0].equalsIgnoreCase("top")) {
-            sender.sendMessage("§eТоп балансов будет доступен в меню экономики.");
+            sender.sendMessage("§6✦ Топ Снегокоинов ✦");
+            int rank = 1;
+            for (var row : plugin.getSnowCoinManager().getTopBalances(10)) {
+                String name;
+                try { name = Bukkit.getOfflinePlayer(java.util.UUID.fromString(row.getKey())).getName(); }
+                catch (IllegalArgumentException ex) { name = "Неизвестно"; }
+                sender.sendMessage("§e#" + rank++ + " §f" + (name == null ? "Неизвестно" : name)
+                        + " §7— §b" + format(row.getValue()) + " ❄");
+            }
             return true;
         }
         if (sender.hasPermission("newyear.admin") && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("take") || args[0].equalsIgnoreCase("set")) && args.length == 3) {
