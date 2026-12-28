@@ -35,6 +35,10 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 if (sender instanceof Player player) plugin.getEnchantmentGUI().open(player);
                 else sender.sendMessage("§cТолько для игроков.");
             }
+            case "pass" -> {
+                if (sender instanceof Player player) plugin.getHubGUI().openPass(player);
+                else sender.sendMessage("§cТолько для игроков.");
+            }
             case "menu" -> {
                 if (sender instanceof Player player) plugin.getHubGUI().openMain(player);
                 else sender.sendMessage("§cТолько для игроков.");
@@ -112,10 +116,13 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 sender.sendMessage("§eГринч: §f" + (plugin.getGrinchManager().isActive() ? "активен" : "не активен"));
                 sender.sendMessage("§eОхота: §f" + (plugin.getTreasureHuntManager().isActive() ? "активна" : "не активна"));
                 sender.sendMessage("§eСнежный бой: §f" + (plugin.getSnowFightManager().isActive() ? "активен" : "не активен"));
+                sender.sendMessage("§eКрампус: §f" + (plugin.getHolidayBossManager().isActive("krampus") ? "активен" : "не активен"));
+                sender.sendMessage("§eПроклятая ёлка: §f" + (plugin.getHolidayBossManager().isActive("tree") ? "активна" : "не активна"));
+                sender.sendMessage("§eСнежный голем: §f" + (plugin.getHolidayBossManager().isActive("golem") ? "активен" : "не активен"));
             }
             case "start", "stop" -> {
                 if (args.length != 3) {
-                    sender.sendMessage("§eИспользование: /" + label + " admin " + args[1] + " <grinch|hunt|snow>");
+                    sender.sendMessage("§eИспользование: /" + label + " admin " + args[1] + " <grinch|hunt|snow|krampus|tree|golem>");
                     return;
                 }
                 boolean start = args[1].equalsIgnoreCase("start");
@@ -131,6 +138,12 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     case "snow" -> {
                         if (start) plugin.getSnowFightManager().startNow();
                         else plugin.getSnowFightManager().stop();
+                    }
+                    case "krampus", "tree", "golem" -> {
+                        if (start) {
+                            if (sender instanceof Player player) plugin.getHolidayBossManager().startBoss(args[2], player.getLocation());
+                            else sender.sendMessage("§cДля запуска босса укажите точку из игры: /ny admin start " + args[2]);
+                        } else plugin.getHolidayBossManager().stopBoss(args[2].toLowerCase());
                     }
                     default -> sender.sendMessage("§cНеизвестное событие.");
                 }
@@ -238,7 +251,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         if (sender.hasPermission(ADMIN)) {
             sender.sendMessage("§6Администрирование:");
             sender.sendMessage("§e/ny admin status");
-            sender.sendMessage("§e/ny admin start|stop <grinch|hunt|snow>");
+            sender.sendMessage("§e/ny admin start|stop <grinch|hunt|snow|krampus|tree|golem>");
             sender.sendMessage("§e/ny admin grinch <редкость|stop>");
             sender.sendMessage("§e/ny admin hunt <редкость|status|stop>");
             sender.sendMessage("§e/ny admin reload");
@@ -262,7 +275,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         List<String> out = new ArrayList<>();
         boolean admin = sender.hasPermission(ADMIN);
         if (args.length == 1) {
-            out.addAll(List.of("menu", "enchants", "artifacts", "stats", "top", "event", "snow"));
+            out.addAll(List.of("menu", "enchants", "artifacts", "stats", "top", "event", "snow", "pass"));
             if (admin) out.add("admin");
             return filter(out, args[0]);
         }
@@ -275,7 +288,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return filter(out, args[1]);
         }
         if (args[0].equalsIgnoreCase("event") && args.length == 3 && args[1].equalsIgnoreCase("gps")) {
-            out.addAll(List.of("grinch", "hunt", "snow"));
+            out.addAll(List.of("grinch", "hunt", "snow", "krampus", "tree", "golem"));
             return filter(out, args[2]);
         }
         if (args[0].equalsIgnoreCase("stats") && args.length == 2) {
