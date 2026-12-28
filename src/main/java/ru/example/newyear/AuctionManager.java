@@ -48,7 +48,7 @@ public final class AuctionManager implements Listener {
         data.set("listings." + id + ".created", System.currentTimeMillis());
         data.set("listings." + id + ".item", hand.clone());
         player.getInventory().setItemInMainHand(null);
-        if (!save()) { player.getInventory().setItemInMainHand(hand); player.sendMessage("§cНе удалось сохранить лот. Предмет возвращён."); return false; }
+        if (!save()) { data.set("listings." + id, null); player.getInventory().setItemInMainHand(hand); player.sendMessage("§cНе удалось сохранить лот. Предмет возвращён."); return false; }
         player.sendMessage("§aПредмет выставлен на аукцион за §b" + format(price) + " ❄");
         return true;
     }
@@ -147,21 +147,23 @@ public final class AuctionManager implements Listener {
             if (index >= 0 && at < ids.size()) {
                 String id = ids.get(at);
                 ItemStack item = data.getItemStack("listings." + id + ".item");
+                long oldPrice = data.getLong("listings." + id + ".price");
+                long oldCreated = data.getLong("listings." + id + ".created");
                 data.set("listings." + id, null);
-                if (!save()) { data.set("listings." + id + ".owner", player.getUniqueId().toString()); data.set("listings." + id + ".owner-name", player.getName()); data.set("listings." + id + ".item", item); player.sendMessage("§cНе удалось сохранить снятие лота."); return; }
+                if (!save()) { data.set("listings." + id + ".owner", player.getUniqueId().toString()); data.set("listings." + id + ".owner-name", player.getName()); data.set("listings." + id + ".price", oldPrice); data.set("listings." + id + ".created", oldCreated); data.set("listings." + id + ".item", item); player.sendMessage("§cНе удалось сохранить снятие лота."); return; }
                 if (item != null) give(player, item);
                 openMine(player, view.page);
             }
             return;
         }
-        if (slot == 49) { open(player, view.page, view.category); return; }
+        if (slot == 49) { open(player, view.page, view.category, view.search); return; }
         if (slot == 50) { openMine(player, 0); return; }
         if (slot < CATEGORIES.size()) {
             open(player, 0, CATEGORIES.get(slot));
             return;
         }
         int index = indexOfSlot(slot);
-        List<String> ids = filtered(view.category);
+        List<String> ids = filtered(view.category, view.search);
         int at = view.page * ITEM_SLOTS.length + index;
         if (index < 0 || at >= ids.size()) return;
         String id = ids.get(at);
