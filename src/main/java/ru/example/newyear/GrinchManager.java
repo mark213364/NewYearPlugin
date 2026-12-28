@@ -355,8 +355,8 @@ public class GrinchManager implements Listener {
             double share = total <= 0 ? 0 : entry.getValue() / total;
             var rewards = plugin.getConfigManager().getSettings();
             String rewardPath = "grinch.rewards.";
-            int emeraldMin = Math.min(12, Math.max(1, rewards.getInt(rewardPath + "emerald-min", 2)));
-            int emeraldMax = Math.max(emeraldMin, Math.min(12,
+            int emeraldMin = Math.max(1, Math.min(64, rewards.getInt(rewardPath + "emerald-min", 2)));
+            int emeraldMax = Math.max(emeraldMin, Math.min(64,
                     rewards.getInt(rewardPath + "emerald-max", 12)));
             int emeralds = Math.max(emeraldMin,
                     Math.min(emeraldMax,
