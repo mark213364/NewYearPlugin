@@ -1,198 +1,150 @@
-# Объединение одинаковых зелий в инвентаре.
+# Стакаемые особые PvP-зелья по предоставленным скриншотам FunTime.
 enabled: true
 max-stack-size: 64
 
-# Собственные зелья NewYear. Длительность в секундах, amplifier начинается с 0.
-# material: POTION, SPLASH_POTION или LINGERING_POTION.
 custom-potions:
-  frost_rage:
+  firecracker:
     enabled: true
-    name: "§b§lЭликсир ледяной ярости"
+    name: "§d§l✦ Хлопушка"
     material: SPLASH_POTION
-    color: "35C9E8"
+    color: "F044A6"
     particles: true
     lore:
       - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Небольшой боевой импульс."
-      - "§bСкорость I §7— 60 сек."
-      - "§cСила I §7— 30 сек."
+      - "§cЗамедление X §7— 10 сек."
+      - "§9Скорость V §7— 20 сек."
+      - "§cСлепота X §7— 5 сек."
+      - "§9Свечение §7— 3 мин."
       - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§dПри применении:"
+      - "§cСкорость: -150%"
+      - "§9Скорость: +100%"
     effects:
-      SPEED: {duration-seconds: 60, amplifier: 0}
-      STRENGTH: {duration-seconds: 30, amplifier: 0}
+      SLOWNESS: {duration-seconds: 10, amplifier: 9}
+      SPEED: {duration-seconds: 20, amplifier: 4}
+      BLINDNESS: {duration-seconds: 5, amplifier: 9}
+      GLOWING: {duration-seconds: 180, amplifier: 0}
 
-  winter_guard:
+  paladin:
     enabled: true
-    name: "§f§lНастой зимнего стража"
+    name: "§a§l✦ Зелье Паладина"
     material: POTION
-    color: "A6E7FF"
+    color: "49BDEB"
     particles: true
     lore:
       - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Краткая защита от опасностей."
-      - "§bСопротивление I §7— 45 сек."
-      - "§6Огнестойкость §7— 90 сек."
+      - "§9Сопротивление §7— 10 мин."
+      - "§9Огнестойкость §7— 10 мин."
+      - "§9Прилив здоровья III §7— 1 мин."
+      - "§9Невидимость §7— 15 мин."
       - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§dПри применении:"
+      - "§9+12 Максимальное здоровье"
+      - "§cДальность передачи маркера: -100%"
     effects:
-      RESISTANCE: {duration-seconds: 45, amplifier: 0}
-      FIRE_RESISTANCE: {duration-seconds: 90, amplifier: 0}
+      RESISTANCE: {duration-seconds: 600, amplifier: 0}
+      FIRE_RESISTANCE: {duration-seconds: 600, amplifier: 0}
+      HEALTH_BOOST: {duration-seconds: 60, amplifier: 2}
+      INVISIBILITY: {duration-seconds: 900, amplifier: 0}
 
-  hunter_focus:
+  anger:
     enabled: true
-    name: "§a§lЗелье охотничьего фокуса"
+    name: "§c§l✦ Зелье Гнева"
     material: POTION
-    color: "65D66E"
+    color: "C52A35"
     particles: true
     lore:
       - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Помогает при добыче и исследовании."
-      - "§eСпешка I §7— 90 сек."
-      - "§bНочное зрение §7— 120 сек."
+      - "§9Сила V §7— 30 сек."
+      - "§cЗамедление IV §7— 30 сек."
       - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§dПри применении:"
+      - "§9+15 Урон при атаке"
+      - "§cСкорость: -60%"
     effects:
-      HASTE: {duration-seconds: 90, amplifier: 0}
-      NIGHT_VISION: {duration-seconds: 120, amplifier: 0}
+      STRENGTH: {duration-seconds: 30, amplifier: 4}
+      SLOWNESS: {duration-seconds: 30, amplifier: 3}
 
-  swift_wind:
+  holy_water:
     enabled: true
-    name: "§b§lНастой быстрого ветра"
-    material: SPLASH_POTION
-    color: "8DEBFF"
-    particles: true
-    lore:
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Лёгкость и подвижность."
-      - "§bСкорость II §7— 35 сек."
-      - "§aПрыгучесть I §7— 45 сек."
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-    effects:
-      SPEED: {duration-seconds: 35, amplifier: 1}
-      JUMP_BOOST: {duration-seconds: 45, amplifier: 0}
-
-  miner_blessing:
-    enabled: true
-    name: "§e§lБлагословение шахтёра"
+    name: "§e§l✦ Святая вода"
     material: POTION
-    color: "D8B45A"
+    color: "E5E8FF"
     particles: true
     lore:
       - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Умеренно ускоряет добычу."
-      - "§eСпешка I §7— 150 сек."
-      - "§6Удача I §7— 60 сек."
+      - "§9Регенерация II §7— 45 сек."
+      - "§9Невидимость II §7— 10 мин."
+      - "§9Исцеление II"
       - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§cДальность передачи маркера: -200%"
     effects:
-      HASTE: {duration-seconds: 150, amplifier: 0}
-      LUCK: {duration-seconds: 60, amplifier: 0}
+      REGENERATION: {duration-seconds: 45, amplifier: 1}
+      INVISIBILITY: {duration-seconds: 600, amplifier: 1}
+      INSTANT_HEALTH: {duration-seconds: 1, amplifier: 1}
 
-  deep_breath:
+  assassin:
     enabled: true
-    name: "§3§lДыхание глубин"
+    name: "§5§l✦ Зелье Ассасина"
     material: POTION
-    color: "287E9B"
+    color: "3D237F"
     particles: true
     lore:
       - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Для путешествий под водой."
-      - "§3Подводное дыхание §7— 120 сек."
-      - "§bПодводная скорость §7— 45 сек."
+      - "§9Сила IV §7— 1 мин."
+      - "§9Скорость III §7— 5 мин."
+      - "§9Спешка §7— 1 мин."
+      - "§cМоментальный урон II"
       - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§dПри применении:"
+      - "§9+12 Урон при атаке"
+      - "§9Скорость: +60%"
+      - "§9Скорость атаки: +10%"
     effects:
-      WATER_BREATHING: {duration-seconds: 120, amplifier: 0}
-      DOLPHINS_GRACE: {duration-seconds: 45, amplifier: 0}
+      STRENGTH: {duration-seconds: 60, amplifier: 3}
+      SPEED: {duration-seconds: 300, amplifier: 2}
+      HASTE: {duration-seconds: 60, amplifier: 0}
+      INSTANT_DAMAGE: {duration-seconds: 1, amplifier: 1}
 
-  healing_mist:
+  ramashin:
     enabled: true
-    name: "§d§lЦелебный туман"
-    material: SPLASH_POTION
-    color: "F09BCB"
-    particles: true
-    lore:
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Небольшое восстановление здоровья."
-      - "§dМгновенное лечение I"
-      - "§aРегенерация I §7— 6 сек."
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-    effects:
-      INSTANT_HEALTH: {duration-seconds: 1, amplifier: 0}
-      REGENERATION: {duration-seconds: 6, amplifier: 0}
-
-  snow_runner:
-    enabled: true
-    name: "§f§lЭликсир снежного следопыта"
+    name: "§e§l✦ Зелье Рамашин"
     material: POTION
-    color: "D7F5FF"
+    color: "36A66A"
     particles: true
     lore:
       - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Помогает быстро преодолевать препятствия."
-      - "§bСкорость I §7— 75 сек."
-      - "§fПлавное падение §7— 30 сек."
+      - "§cОтравление II §7— 1 мин."
+      - "§cИссушение II §7— 1 мин."
+      - "§cЗамедление III §7— 1 мин. 30 сек."
+      - "§cГолод V §7— 1 мин."
+      - "§9Свечение §7— 2 мин."
       - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§cСкорость: -45%"
     effects:
-      SPEED: {duration-seconds: 75, amplifier: 0}
-      SLOW_FALLING: {duration-seconds: 30, amplifier: 0}
+      POISON: {duration-seconds: 60, amplifier: 1}
+      WITHER: {duration-seconds: 60, amplifier: 1}
+      SLOWNESS: {duration-seconds: 90, amplifier: 2}
+      HUNGER: {duration-seconds: 60, amplifier: 4}
+      GLOWING: {duration-seconds: 120, amplifier: 0}
 
-  guardian_ward:
+  sleeping:
     enabled: true
-    name: "§9§lОберег хранителя"
+    name: "§5§l✦ Снотворное"
     material: POTION
-    color: "6688DD"
+    color: "273A9B"
     particles: true
     lore:
       - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Даёт небольшой запас прочности."
-      - "§bПоглощение I §7— 45 сек."
-      - "§bСопротивление I §7— 25 сек."
+      - "§cСлабость II §7— 1 мин. 30 сек."
+      - "§cУтомление II §7— 10 сек."
+      - "§cИссушение III §7— 1 мин. 30 сек."
+      - "§cСлепота §7— 10 сек."
       - "§8━━━━━━━━━━━━━━━━━━━━"
+      - "§c-3 Урон при атаке"
+      - "§cСкорость атаки: -20%"
     effects:
-      ABSORPTION: {duration-seconds: 45, amplifier: 0}
-      RESISTANCE: {duration-seconds: 25, amplifier: 0}
-
-  lucky_harvest:
-    enabled: true
-    name: "§6§lНастой удачной добычи"
-    material: POTION
-    color: "E6C45B"
-    particles: true
-    lore:
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Немного повышает удачу."
-      - "§6Удача I §7— 120 сек."
-      - "§eСпешка I §7— 45 сек."
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-    effects:
-      LUCK: {duration-seconds: 120, amplifier: 0}
-      HASTE: {duration-seconds: 45, amplifier: 0}
-
-  ember_resolve:
-    enabled: true
-    name: "§c§lРешимость углей"
-    material: SPLASH_POTION
-    color: "E8753D"
-    particles: true
-    lore:
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Краткая поддержка в бою."
-      - "§6Огнестойкость §7— 75 сек."
-      - "§dРегенерация I §7— 8 сек."
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-    effects:
-      FIRE_RESISTANCE: {duration-seconds: 75, amplifier: 0}
-      REGENERATION: {duration-seconds: 8, amplifier: 0}
-
-  night_scout:
-    enabled: true
-    name: "§5§lЗелье ночного разведчика"
-    material: POTION
-    color: "6557A8"
-    particles: true
-    lore:
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-      - "§7Для скрытного исследования тёмных мест."
-      - "§bНочное зрение §7— 180 сек."
-      - "§aПрыгучесть I §7— 30 сек."
-      - "§8━━━━━━━━━━━━━━━━━━━━"
-    effects:
-      NIGHT_VISION: {duration-seconds: 180, amplifier: 0}
-      JUMP_BOOST: {duration-seconds: 30, amplifier: 0}
+      WEAKNESS: {duration-seconds: 90, amplifier: 1}
+      NAUSEA: {duration-seconds: 10, amplifier: 1}
+      WITHER: {duration-seconds: 90, amplifier: 2}
+      BLINDNESS: {duration-seconds: 10, amplifier: 0}
