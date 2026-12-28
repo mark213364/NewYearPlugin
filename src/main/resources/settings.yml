@@ -294,7 +294,7 @@ treasure-hunt:
       loot-rolls-max: 36
       opening-minutes: 5
 
-  # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
+  # Веса относительные; итоговый шанс зависит от редкости события и доступных пулов.
   loot:
     winter_ice_trap:
       type: winter-consumable
