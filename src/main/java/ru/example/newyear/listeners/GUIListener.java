@@ -69,7 +69,7 @@ public class GUIListener implements Listener {
         if (plugin.getHubGUI().isInventory(top)) {
             e.setCancelled(true);
             if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
-                plugin.getHubGUI().handleClick(player, top, e.getRawSlot());
+                plugin.getHubGUI().handleClick(player, top, e.getRawSlot(), e.getClick() == ClickType.RIGHT);
             }
             return;
         }
