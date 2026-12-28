@@ -147,7 +147,6 @@ public class GUIListener implements Listener {
         if (event.getEntity().getKiller() != null && !plugin.getGrinchManager().isBoss(event.getEntity())
                 && !plugin.getHolidayBossManager().isBoss(event.getEntity())) {
             plugin.getProgressManager().addStat(event.getEntity().getKiller(), "kills", 1);
-            plugin.getNewYearPassManager().addXp(event.getEntity().getKiller(), 5, "убийство моба");
         }
     }
 }
