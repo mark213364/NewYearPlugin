@@ -8,6 +8,8 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -37,6 +39,8 @@ public final class WinterConsumablesManager implements Listener {
     private final NewYearPlugin plugin;
     private final NamespacedKey itemKey;
     private final Set<Location> temporaryWallBlocks = new HashSet<>();
+    private final Map<Location, BlockState> iceTrapOriginals = new LinkedHashMap<>();
+    private final Set<Location> iceTrapBlocks = new HashSet<>();
 
     public WinterConsumablesManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -101,18 +105,66 @@ public final class WinterConsumablesManager implements Listener {
     }
 
     private boolean useIceTrap(Player player) {
-        Location center = player.getLocation();
-        int affected = 0;
-        for (LivingEntity entity : center.getWorld().getNearbyLivingEntities(center, 5, 3, 5)) {
+        Location origin = player.getLocation();
+        LivingEntity target = null;
+        double bestDistance = 25.0;
+        for (LivingEntity entity : origin.getWorld().getNearbyLivingEntities(origin, 5, 3, 5)) {
             if (entity == player || entity.isDead() || (!(entity instanceof Monster) && !(entity instanceof Player))) continue;
-            entity.setFreezeTicks(Math.max(entity.getFreezeTicks(), 300));
-            entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 300, 3, true, true, true));
-            affected++;
+            double distance = entity.getLocation().distanceSquared(origin);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                target = entity;
+            }
         }
-        center.getWorld().spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1, 0), 90, 4, 1.2, 4, 0.08);
-        center.getWorld().playSound(center, Sound.BLOCK_GLASS_BREAK, 1.5f, 0.6f);
-        player.sendMessage("§b❄ Ледяная ловушка сработала! §7Задето целей: §f" + affected);
+        if (target == null) {
+            player.sendMessage("§cРядом нет противника для ледяной ловушки.");
+            return false;
+        }
+
+        Location feet = target.getLocation().getBlock().getLocation();
+        List<Location> placed = new ArrayList<>();
+        // Клетка 5x5x4: четыре стены и крыша. Существующие блоки не заменяем.
+        for (int y = 0; y <= 3; y++) {
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    boolean perimeter = Math.abs(x) == 2 || Math.abs(z) == 2;
+                    boolean roof = y == 3;
+                    if (!perimeter && !roof) continue;
+                    Location location = feet.clone().add(x, y, z).getBlock().getLocation();
+                    if (iceTrapBlocks.contains(location) || !location.getBlock().isEmpty()) continue;
+                    Block block = location.getBlock();
+                    BlockState original = block.getState();
+                    iceTrapOriginals.put(location, original);
+                    iceTrapBlocks.add(location);
+                    block.setType(Material.BLUE_ICE, false);
+                    placed.add(location);
+                }
+            }
+        }
+        if (placed.isEmpty()) {
+            player.sendMessage("§cНе удалось поставить ловушку: вокруг цели нет свободного места.");
+            return false;
+        }
+
+        Location effectLocation = target.getLocation();
+        effectLocation.getWorld().spawnParticle(Particle.SNOWFLAKE, effectLocation.clone().add(0, 1, 0), 110, 2, 1.5, 2, 0.06);
+        effectLocation.getWorld().playSound(effectLocation, Sound.BLOCK_GLASS_PLACE, 1.5f, 0.65f);
+        player.sendMessage("§b❄ Противник заключён в ледяную ловушку на 15 секунд!");
+        if (target instanceof Player trapped) trapped.sendMessage("§b❄ Вас поймали в ледяную ловушку на 15 секунд!");
+
+        Bukkit.getScheduler().runTaskLater(plugin, () -> restoreIceTrap(placed), 300L);
         return true;
+    }
+
+    private void restoreIceTrap(List<Location> locations) {
+        for (Location location : locations) {
+            BlockState original = iceTrapOriginals.remove(location);
+            iceTrapBlocks.remove(location);
+            if (original == null) continue;
+            Block current = location.getBlock();
+            // Не затираем изменения, если блок был изменён внешним плагином.
+            if (current.getType() == Material.BLUE_ICE) original.update(true, false);
+        }
     }
 
     private boolean useNorthWind(Player player) {
@@ -174,10 +226,22 @@ public final class WinterConsumablesManager implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onTemporaryWallBreak(BlockBreakEvent event) {
-        if (temporaryWallBlocks.contains(event.getBlock().getLocation())) event.setCancelled(true);
+        Location location = event.getBlock().getLocation();
+        if (temporaryWallBlocks.contains(location) || iceTrapBlocks.contains(location)) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTemporaryStructurePlace(BlockPlaceEvent event) {
+        if (iceTrapBlocks.contains(event.getBlock().getLocation())) event.setCancelled(true);
     }
 
     public void shutdown() {
+        Map<Location, BlockState> trapSnapshot = new LinkedHashMap<>(iceTrapOriginals);
+        for (Map.Entry<Location, BlockState> entry : trapSnapshot.entrySet()) {
+            if (entry.getKey().getBlock().getType() == Material.BLUE_ICE) entry.getValue().update(true, false);
+        }
+        iceTrapOriginals.clear();
+        iceTrapBlocks.clear();
         for (Location location : new HashSet<>(temporaryWallBlocks)) {
             Block block = location.getBlock();
             if (block.getType() == Material.SNOW_BLOCK) block.setType(Material.AIR, false);
