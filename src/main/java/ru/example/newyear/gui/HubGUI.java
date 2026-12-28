@@ -140,8 +140,8 @@ public class HubGUI {
             Material icon = freeClaimed && (!pass.isPremium(player.getUniqueId()) || premiumClaimed)
                     ? Material.NETHER_STAR : reached ? Material.EMERALD_BLOCK : Material.GRAY_STAINED_GLASS_PANE;
             inv.setItem(levelSlots[i], item(icon, (reached ? "§a" : "§7") + "Уровень " + tier,
-                    "§aБесплатно: " + (freeClaimed ? "получено" : "2+" + tier / 2 + " изумрудов"),
-                    "§dПремиум: " + (premiumClaimed ? "получено" : "золото / алмазы"),
+                    "§aБесплатно: " + (freeClaimed ? "получено" : pass.rewardName(tier, false)),
+                    "§dПремиум: " + (premiumClaimed ? "получено" : pass.rewardName(tier, true)),
                     reached ? "§eЛКМ — забрать бесплатно" : "§cУровень ещё закрыт",
                     pass.isPremium(player.getUniqueId()) ? "§eПКМ — забрать премиум" : "§8Премиум закрыт"));
         }
