@@ -88,6 +88,10 @@ public class GrinchManager implements Listener {
         return entity != null && entity.getPersistentDataContainer().has(key, PersistentDataType.BYTE);
     }
 
+    public boolean isMinion(Entity entity) {
+        return entity != null && minionIds.contains(entity.getUniqueId());
+    }
+
     public void spawn(Location location) {
         spawn(location, null);
     }
