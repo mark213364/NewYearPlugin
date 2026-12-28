@@ -104,7 +104,7 @@ public final class WinterConsumablesManager implements Listener {
         Location center = player.getLocation();
         int affected = 0;
         for (LivingEntity entity : center.getWorld().getNearbyLivingEntities(center, 5, 3, 5)) {
-            if (entity == player || entity.isDead()) continue;
+            if (entity == player || entity.isDead() || (!(entity instanceof Monster) && !(entity instanceof Player))) continue;
             entity.setFreezeTicks(Math.max(entity.getFreezeTicks(), 100));
             entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 3, true, true, true));
             affected++;
