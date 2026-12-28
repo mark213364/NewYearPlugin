@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -104,6 +105,12 @@ public final class AuctionManager implements Listener {
         inv.setItem(49, button(Material.EMERALD, "§bК аукциону", "§7Вернуться"));
         inv.setItem(53, button(Material.ARROW, "§eВперёд", "§7Следующая страница"));
         player.openInventory(inv);
+    }
+
+    @EventHandler
+    public void onDrag(InventoryDragEvent event) {
+        String title = event.getView().getTitle();
+        if (title.equals(TITLE) || title.equals("§b❄ Мои лоты")) event.setCancelled(true);
     }
 
     @EventHandler
