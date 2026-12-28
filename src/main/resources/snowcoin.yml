@@ -1,0 +1,39 @@
+currency:
+  name: "Снегокоины"
+  symbol: "❄"
+
+transfer-fee: 0
+
+rewards:
+  mobs:
+    default:
+      min: 5
+      max: 15
+    ZOMBIE:
+      min: 10
+      max: 30
+    SKELETON:
+      min: 15
+      max: 35
+    CREEPER:
+      min: 20
+      max: 45
+    ENDERMAN:
+      min: 35
+      max: 75
+  bosses:
+    grinch:
+      min: 100000
+      max: 200000
+    krampus:
+      min: 200000
+      max: 350000
+    tree:
+      min: 300000
+      max: 500000
+    golem:
+      min: 75000
+      max: 150000
+
+balances: {}
+history: {}
