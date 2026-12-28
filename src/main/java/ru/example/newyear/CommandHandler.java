@@ -153,7 +153,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 if (sender instanceof Player player) plugin.getAdminItemsGUI().open(player, 0);
                 else sender.sendMessage("§cКоманда доступна только из игры.");
             }
-            case "boss", "bosses" -> handleAdminBoss(sender, label, args);
             case "trader" -> handleAdminTrader(sender, label, args);
             case "status" -> {
                 sender.sendMessage("§6--- Состояние новогодних событий ---");
@@ -222,54 +221,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             }
             default -> sender.sendMessage("§e/ny admin status|start|stop|reload|hunt|boss|trader|pass|items");
         }
-    }
-
-    private void handleAdminBoss(CommandSender sender, String label, String[] args) {
-        if (args.length < 3) {
-            sender.sendMessage("§e/ny admin boss spawn|stop|status <krampus|tree|golem> [игрок]");
-            return;
-        }
-        String action = args[2].toLowerCase();
-        if (action.equals("status")) {
-            if (args.length == 3) {
-                for (String id : List.of("krampus", "tree", "golem")) {
-                    sender.sendMessage("§e" + id + ": §f" + (plugin.getHolidayBossManager().isActive(id) ? "активен" : "не активен"));
-                }
-                return;
-            }
-            if (args.length == 4 && List.of("krampus", "tree", "golem").contains(args[3].toLowerCase())) {
-                String id = args[3].toLowerCase();
-                Location location = plugin.getHolidayBossManager().getBossLocation(id);
-                if (location == null) sender.sendMessage("§cБосс сейчас не активен.");
-                else sender.sendMessage("§aБосс активен: §f" + location.getWorld().getName() + " "
-                        + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ());
-                return;
-            }
-            sender.sendMessage("§e/ny admin boss status [krampus|tree|golem]");
-            return;
-        }
-        if (args.length < 4 || !List.of("krampus", "tree", "golem").contains(args[3].toLowerCase())) {
-            sender.sendMessage("§e/ny admin boss spawn|stop <krampus|tree|golem> [игрок]");
-            return;
-        }
-        String id = args[3].toLowerCase();
-        if (action.equals("stop")) {
-            plugin.getHolidayBossManager().stopBoss(id);
-            sender.sendMessage("§cБосс " + id + " остановлен.");
-            return;
-        }
-        if (!action.equals("spawn") && !action.equals("start")) {
-            sender.sendMessage("§eДействия: spawn, stop, status");
-            return;
-        }
-        Player target = sender instanceof Player player ? player : null;
-        if (args.length >= 5) target = Bukkit.getPlayerExact(args[4]);
-        if (target == null) {
-            sender.sendMessage("§cДля спавна из консоли укажите онлайн-игрока: /ny admin boss spawn " + id + " <игрок>");
-            return;
-        }
-        plugin.getHolidayBossManager().startBoss(id, target.getLocation());
-        sender.sendMessage("§aЗапрошен спавн босса §e" + id + "§a возле §e" + target.getName());
     }
 
     private void handleAdminTrader(CommandSender sender, String label, String[] args) {
@@ -357,7 +308,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             sender.sendMessage("§6Администрирование:");
             sender.sendMessage("§e/ny admin status");
             sender.sendMessage("§e/ny admin start|stop <grinch|hunt|snow|krampus|tree|golem>");
-            sender.sendMessage("§e/ny admin boss spawn|stop|status <krampus|tree|golem> [игрок]");
             sender.sendMessage("§e/ny admin trader spawn|stop|status");
             sender.sendMessage("§e/ny admin hunt <редкость|status|stop>");
             sender.sendMessage("§e/ny admin reload");
@@ -427,19 +377,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         if (args.length == 3 && (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("stop"))) {
             out.addAll(List.of("grinch", "hunt", "snow", "krampus", "tree", "golem"));
             return filter(out, args[2]);
-        }
-        if (args.length == 3 && args[1].equalsIgnoreCase("boss")) {
-            out.addAll(List.of("spawn", "stop", "status"));
-            return filter(out, args[2]);
-        }
-        if (args.length == 4 && args[1].equalsIgnoreCase("boss")) {
-            out.addAll(List.of("krampus", "tree", "golem"));
-            return filter(out, args[3]);
-        }
-        if (args.length == 5 && args[1].equalsIgnoreCase("boss")
-                && (args[2].equalsIgnoreCase("spawn") || args[2].equalsIgnoreCase("start"))) {
-            for (Player player : Bukkit.getOnlinePlayers()) out.add(player.getName());
-            return filter(out, args[4]);
         }
         if (args.length == 3 && args[1].equalsIgnoreCase("trader")) {
             out.addAll(List.of("spawn", "stop", "status"));
