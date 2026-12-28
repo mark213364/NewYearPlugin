@@ -102,6 +102,8 @@ public class ConfigManager {
                 }
             }
             mergeArtifactLootDefaults(defaults);
+            // Ice Trap must never remain in the common Grinch pool on upgraded servers.
+            settings.set("grinch.drops.common.items.ice_trap", null);
         } catch (java.io.IOException ex) {
             plugin.getLogger().warning("Не удалось загрузить встроенные настройки зимних расходников: " + ex.getMessage());
         }
