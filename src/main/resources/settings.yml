@@ -67,174 +67,174 @@ roulette:
     netherite_ingot:
       material: NETHERITE_INGOT
       amount: 1
-      weight: 5
+      weight: 50
     diamonds_2:
       material: DIAMOND
       amount: 2
-      weight: 1
+      weight: 10
     golden_apples_2:
       material: GOLDEN_APPLE
       amount: 2
-      weight: 1
+      weight: 10
     enchanted_golden_apple:
       material: ENCHANTED_GOLDEN_APPLE
       amount: 1
-      weight: 0 # ВНИМАНИЕ: вес должен быть целым положительным числом; см. примечание ниже.
+      weight: 2 # ВНИМАНИЕ: вес должен быть целым положительным числом; см. примечание ниже.
     diamond_block:
       material: DIAMOND_BLOCK
       amount: 1
-      weight: 1
+      weight: 8
     emerald_blocks:
       material: EMERALD_BLOCK
       amount: 2
-      weight: 1
+      weight: 10
     ancient_debris:
       material: ANCIENT_DEBRIS
       amount: 2
-      weight: 1
+      weight: 10
 
     diamonds:
       material: DIAMOND
       amount: 1
-      weight: 3
+      weight: 30
     gold_ingots:
       material: GOLD_INGOT
       amount: 8
-      weight: 3
+      weight: 30
     iron_blocks:
       material: IRON_BLOCK
       amount: 4
-      weight: 3
+      weight: 30
     emeralds:
       material: EMERALD
       amount: 8
-      weight: 3
+      weight: 30
     golden_apple:
       material: GOLDEN_APPLE
       amount: 1
-      weight: 2
+      weight: 20
     totem:
       material: TOTEM_OF_UNDYING
       amount: 1
-      weight: 1
+      weight: 5
     experience_bottles_10:
       material: EXPERIENCE_BOTTLE
       amount: 10
-      weight: 2
+      weight: 20
     diamond_pickaxe:
       material: DIAMOND_PICKAXE
       amount: 1
-      weight: 1
+      weight: 10
     diamond_sword:
       material: DIAMOND_SWORD
       amount: 1
-      weight: 1
+      weight: 10
     diamond_chestplate:
       material: DIAMOND_CHESTPLATE
       amount: 1
-      weight: 1
+      weight: 10
     healing_potions:
       material: POTION
       amount: 2
-      weight: 2
+      weight: 20
     fire_resistance_potions:
       material: POTION
       amount: 2
-      weight: 2
+      weight: 20
     enchanted_book:
       material: ENCHANTED_BOOK
       amount: 1
-      weight: 2
+      weight: 15
 
     iron_ingots:
       material: IRON_INGOT
       amount: 16
-      weight: 5
+      weight: 50
     gold_16:
       material: GOLD_INGOT
       amount: 16
-      weight: 4
+      weight: 40
     coal:
       material: COAL
       amount: 32
-      weight: 4
+      weight: 40
     redstone:
       material: REDSTONE
       amount: 32
-      weight: 3
+      weight: 30
     lapis:
       material: LAPIS_LAZULI
       amount: 32
-      weight: 3
+      weight: 30
     emeralds_3:
       material: EMERALD
       amount: 3
-      weight: 3
+      weight: 30
     cooked_beef:
       material: COOKED_BEEF
       amount: 16
-      weight: 3
+      weight: 30
     arrows:
       material: ARROW
       amount: 32
-      weight: 2
+      weight: 20
     torches:
       material: TORCH
       amount: 32
-      weight: 2
+      weight: 20
     experience_bottles_5:
       material: EXPERIENCE_BOTTLE
       amount: 5
-      weight: 2
+      weight: 20
     ender_pearls:
       material: ENDER_PEARL
       amount: 4
-      weight: 2
+      weight: 20
     obsidian:
       material: OBSIDIAN
       amount: 8
-      weight: 2
+      weight: 20
 
     iron_ingots_8:
       material: IRON_INGOT
       amount: 8
-      weight: 5
+      weight: 50
     coal_16:
       material: COAL
       amount: 16
-      weight: 4
+      weight: 40
     bread:
       material: BREAD
       amount: 16
-      weight: 4
+      weight: 40
     arrows_16:
       material: ARROW
       amount: 16
-      weight: 3
+      weight: 30
     oak_logs:
       material: OAK_LOG
       amount: 16
-      weight: 3
+      weight: 30
     stone:
       material: STONE
       amount: 32
-      weight: 3
+      weight: 30
     gold_4:
       material: GOLD_INGOT
       amount: 4
-      weight: 3
+      weight: 30
     carrots:
       material: CARROT
       amount: 16
-      weight: 2
+      weight: 20
     potatoes:
       material: POTATO
       amount: 16
-      weight: 2
+      weight: 20
     leather:
       material: LEATHER
       amount: 8
-      weight: 1
+      weight: 10
 
   modes:
     single:
