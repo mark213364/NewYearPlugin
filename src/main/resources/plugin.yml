@@ -10,6 +10,14 @@ commands:
     description: Новогодние команды
     aliases: [ny]
     permission: newyear.use
+  ah:
+    description: Новогодний аукцион
+    aliases: [auc, auction]
+    permission: newyear.use
+  snowcoin:
+    description: Валюта Снегокоины
+    aliases: [sc]
+    permission: newyear.use
 
 permissions:
   newyear.use:
