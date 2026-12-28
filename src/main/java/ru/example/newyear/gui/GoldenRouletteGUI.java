@@ -76,16 +76,37 @@ public class GoldenRouletteGUI {
     private String rollReward() {
         var settings = plugin.getConfigManager().getSettings();
         var section = settings.getConfigurationSection("golden-roulette.rewards");
-        if (section == null) return "diamond";
-        int total = 0;
-        for (String key : section.getKeys(false)) total += Math.max(0, section.getInt(key + ".weight", 0));
+        Map<String, Integer> weights = new LinkedHashMap<>();
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                int weight = Math.max(0, settings.getInt("golden-roulette.rewards." + key + ".weight", 0));
+                if (weight > 0) weights.put(key, weight);
+            }
+        }
+        // Keep artifact rewards available even when an older settings.yml has not been updated.
+        Map<String, Integer> defaultArtifacts = Map.ofEntries(
+                Map.entry("artifact_frost", 1), Map.entry("artifact_snow_spirit", 2),
+                Map.entry("artifact_wind", 2), Map.entry("artifact_quartz", 3),
+                Map.entry("artifact_moon", 3), Map.entry("artifact_pure_energy", 2),
+                Map.entry("artifact_pearl", 1), Map.entry("artifact_ice_heart", 1),
+                Map.entry("artifact_golem", 1), Map.entry("artifact_ember_talisman", 3),
+                Map.entry("artifact_swift_talisman", 2), Map.entry("artifact_guardian_talisman", 1),
+                Map.entry("artifact_fortune_talisman", 3)
+        );
+        defaultArtifacts.forEach(weights::putIfAbsent);
+        int total = weights.values().stream().mapToInt(Integer::intValue).sum();
         if (total <= 0) return "diamond";
         int roll = ThreadLocalRandom.current().nextInt(total);
-        for (String key : section.getKeys(false)) {
-            roll -= Math.max(0, section.getInt(key + ".weight", 0));
-            if (roll < 0) return key;
+        for (Map.Entry<String, Integer> entry : weights.entrySet()) {
+            roll -= entry.getValue();
+            if (roll < 0) return entry.getKey();
         }
         return "diamond";
+    }
+
+    private String artifactId(String rewardId) {
+        if (!rewardId.startsWith("artifact_")) return "";
+        return rewardId.substring("artifact_".length());
     }
 
     private ItemStack createRewardPreview(String rewardId) {
@@ -94,8 +115,9 @@ public class GoldenRouletteGUI {
         String type = settings.getString(path + ".type", "").toLowerCase(Locale.ROOT);
         String potionId = settings.getString(path + ".potion-id", "");
         ItemStack preview = null;
-        if (type.equals("artifact")) {
-            preview = plugin.getArtifactManager().createItem(settings.getString(path + ".artifact-id", ""));
+        if (type.equals("artifact") || rewardId.startsWith("artifact_")) {
+            String id = settings.getString(path + ".artifact-id", artifactId(rewardId));
+            preview = plugin.getArtifactManager().createItem(id);
         } else if (type.equals("special-item")) {
             String id = settings.getString(path + ".item-id", "");
             if (id.equals("mega_bulldozer")) preview = plugin.getCustomEnchantmentManager().createMegaBulldozer();
@@ -117,6 +139,19 @@ public class GoldenRouletteGUI {
 
     private String russianRewardName(String id) {
         return switch (id) {
+            case "artifact_frost" -> "Сфера вечной стужи";
+            case "artifact_snow_spirit" -> "Сфера снежного духа";
+            case "artifact_wind" -> "Сфера ветрового странника";
+            case "artifact_quartz" -> "Сфера кварцевой стойкости";
+            case "artifact_moon" -> "Сфера лунного света";
+            case "artifact_pure_energy" -> "Сфера чистой энергии";
+            case "artifact_pearl" -> "Сфера древней жемчужины";
+            case "artifact_ice_heart" -> "Сфера ледяного сердца";
+            case "artifact_golem" -> "Сфера каменного голема";
+            case "artifact_ember_talisman" -> "Талисман тлеющего угля";
+            case "artifact_swift_talisman" -> "Талисман быстрого шага";
+            case "artifact_guardian_talisman" -> "Талисман хранителя";
+            case "artifact_fortune_talisman" -> "Талисман удачи";
             case "nether_star" -> "Звезда Незера";
             case "trident" -> "Трезубец";
             case "netherite_ingot" -> "Незеритовый слиток";
@@ -168,9 +203,9 @@ public class GoldenRouletteGUI {
         String rewardType = plugin.getConfigManager().getSettings().getString(path + ".type", "").toLowerCase(java.util.Locale.ROOT);
         String potionId = plugin.getConfigManager().getSettings().getString(path + ".potion-id", "");
         ItemStack item;
-        if (rewardType.equals("artifact")) {
-            String artifactId = plugin.getConfigManager().getSettings().getString(path + ".artifact-id", "");
-            item = plugin.getArtifactManager().createItem(artifactId);
+        if (rewardType.equals("artifact") || rewardId.startsWith("artifact_")) {
+            String id = plugin.getConfigManager().getSettings().getString(path + ".artifact-id", artifactId(rewardId));
+            item = plugin.getArtifactManager().createItem(id);
         } else if (rewardType.equals("tier-tnt")) {
             String tier = plugin.getConfigManager().getSettings().getString(path + ".tier", "white");
             item = plugin.getTierTntManager().createItem(tier, getRewardAmount(rewardId));
