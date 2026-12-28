@@ -31,6 +31,7 @@ public class GUIListener implements Listener {
         if (plugin.getEnchantmentGUI().isInventory(top)
                 || plugin.getArtifactGUI().isInventory(top)
                 || plugin.getHubGUI().isInventory(top)
+                || plugin.getAdminItemsGUI().isInventory(top)
                 || plugin.getGoldenRouletteGUI().isInventory(top)
                 || plugin.getExchangeGUI().isExchangeInventory(top)
                 || plugin.getRouletteGUI().isRouletteInventory(top)) {
@@ -63,6 +64,13 @@ public class GUIListener implements Listener {
             e.setCancelled(true);
             if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
                 plugin.getArtifactGUI().handleClick(player, top, e.getRawSlot());
+            }
+            return;
+        }
+        if (plugin.getAdminItemsGUI().isInventory(top)) {
+            e.setCancelled(true);
+            if (e.getWhoClicked() instanceof Player player && e.getClickedInventory() == top) {
+                plugin.getAdminItemsGUI().handleClick(player, top, e.getRawSlot());
             }
             return;
         }
