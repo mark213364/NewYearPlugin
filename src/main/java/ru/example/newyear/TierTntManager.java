@@ -1,0 +1,116 @@
+package ru.example.newyear;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.PrimedTNT;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.TNTPrimeEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+public final class TierTntManager implements Listener {
+    private final NewYearPlugin plugin;
+    private final NamespacedKey itemTierKey;
+    private final NamespacedKey entityTierKey;
+    private final Map<String, String> placedTnt = new HashMap<>();
+
+    public TierTntManager(NewYearPlugin plugin) {
+        this.plugin = plugin;
+        this.itemTierKey = new NamespacedKey(plugin, "tier_tnt_item");
+        this.entityTierKey = new NamespacedKey(plugin, "tier_tnt_entity");
+    }
+
+    public ItemStack createItem(String tier, int amount) {
+        String normalized = tier == null ? "" : tier.toLowerCase(Locale.ROOT);
+        if (!normalized.equals("white") && !normalized.equals("black")) return null;
+        ItemStack item = new ItemStack(Material.TNT, Math.max(1, Math.min(64, amount)));
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(normalized.equals("white") ? "§f§lTNT TIER WHITE" : "§0§lTNT TIER BLACK");
+        meta.setLore(normalized.equals("white")
+                ? java.util.List.of("§7Особый динамит повышенной мощности.", "§eПоставьте и подожгите как обычный TNT.")
+                : java.util.List.of("§7Мощнейший особый динамит.", "§cРазрушает даже обсидиан.", "§eПоставьте и подожгите как обычный TNT."));
+        meta.getPersistentDataContainer().set(itemTierKey, PersistentDataType.STRING, normalized);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        if (event.getBlockPlaced().getType() != Material.TNT) return;
+        ItemMeta meta = event.getItemInHand().getItemMeta();
+        if (meta == null) return;
+        String tier = meta.getPersistentDataContainer().get(itemTierKey, PersistentDataType.STRING);
+        if (tier != null) placedTnt.put(key(event.getBlockPlaced()), tier);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        placedTnt.remove(key(event.getBlock()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPrime(TNTPrimeEvent event) {
+        String tier = placedTnt.remove(key(event.getBlock()));
+        if (tier == null) return;
+        event.setCancelled(true);
+        Location location = event.getBlock().getLocation().add(0.5, 0.5, 0.5);
+        event.getBlock().setType(Material.AIR, false);
+        PrimedTNT primed = location.getWorld().spawn(location, PrimedTNT.class);
+        primed.setFuseTicks(80);
+        primed.getPersistentDataContainer().set(entityTierKey, PersistentDataType.STRING, tier);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTierExplosion(EntityExplodeEvent event) {
+        if (!(event.getEntity() instanceof PrimedTNT primed)) return;
+        String tier = primed.getPersistentDataContainer().get(entityTierKey, PersistentDataType.STRING);
+        if (tier == null) return;
+
+        // Re-run the explosion at the tier's power after removing the marker to avoid recursion.
+        primed.getPersistentDataContainer().remove(entityTierKey);
+        event.setCancelled(true);
+        Location center = primed.getLocation().clone();
+        World world = center.getWorld();
+        float power = tier.equals("black") ? 8.0f : 5.5f;
+        primed.remove();
+        world.createExplosion(center, power, false, true);
+
+        if (tier.equals("black")) {
+            int radius = 8;
+            int cx = center.getBlockX(), cy = center.getBlockY(), cz = center.getBlockZ();
+            for (int x = -radius; x <= radius; x++) {
+                for (int y = -radius; y <= radius; y++) {
+                    for (int z = -radius; z <= radius; z++) {
+                        if (x*x + y*y + z*z > radius*radius) continue;
+                        Block block = world.getBlockAt(cx + x, cy + y, cz + z);
+                        if (block.getType() == Material.OBSIDIAN || block.getType() == Material.CRYING_OBSIDIAN) {
+                            Location dropAt = block.getLocation().add(0.5, 0.5, 0.5);
+                            Material drop = block.getType();
+                            block.setType(Material.AIR, false);
+                            world.dropItemNaturally(dropAt, new ItemStack(drop));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private String key(Block block) {
+        return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
+    }
+}
