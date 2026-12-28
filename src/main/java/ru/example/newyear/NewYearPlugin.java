@@ -33,6 +33,7 @@ public class NewYearPlugin extends JavaPlugin {
     private EnchantmentGUI enchantmentGUI;
     private PotionStackManager potionStackManager;
     private PotionManager potionManager;
+    private TierTntManager tierTntManager;
 
     @Override
     public void onEnable() {
@@ -58,6 +59,7 @@ public class NewYearPlugin extends JavaPlugin {
         customEnchantmentManager = new CustomEnchantmentManager(this);
         enchantmentGUI = new EnchantmentGUI(this);
         potionStackManager = new PotionStackManager(this);
+        tierTntManager = new TierTntManager(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
@@ -69,6 +71,7 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(customEnchantmentManager, this);
         getServer().getPluginManager().registerEvents(new AdvancedEnchantmentListener(this), this);
         getServer().getPluginManager().registerEvents(potionStackManager, this);
+        getServer().getPluginManager().registerEvents(tierTntManager, this);
 
         CommandHandler cmd = new CommandHandler(this);
         getCommand("newyear").setExecutor(cmd);
@@ -110,6 +113,7 @@ public class NewYearPlugin extends JavaPlugin {
     public org.bukkit.configuration.file.FileConfiguration getEnchantmentsConfig() { return configManager.getEnchantments(); }
     public org.bukkit.configuration.file.FileConfiguration getPotionsConfig() { return configManager.getPotions(); }
     public PotionManager getPotionManager() { return potionManager; }
+    public TierTntManager getTierTntManager() { return tierTntManager; }
     public GiftManager getGiftManager() { return giftManager; }
     public SantaBagManager getSantaBagManager() { return santaBagManager; }
     public PlayerDataManager getPlayerDataManager() { return playerDataManager; }
