@@ -6,6 +6,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -15,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
-public class GoldenGiftManager {
+public class GoldenGiftManager implements Listener {
     private static final String GIFT_TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmNhYWQ4NmM3MDhlYjI3NzczYTY0ZjkzNDc5ZTM5ZjA0NDJhNWNlMDg2YjYzMjk2YzdiN2QxY2Y1MTE2MDk1NiJ9fX0=";
 
     private final NamespacedKey key;
@@ -44,6 +47,14 @@ public class GoldenGiftManager {
         meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onGiftPlace(BlockPlaceEvent event) {
+        if (isGift(event.getItemInHand())) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cЗолотой подарок нельзя ставить на землю. Используй ПКМ, чтобы открыть его.");
+        }
     }
 
     public boolean isGift(ItemStack item) {
