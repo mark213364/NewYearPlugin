@@ -10,6 +10,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.World;
+import org.bukkit.Chunk;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.CreatureSpawner;
@@ -52,6 +53,7 @@ public class TreasureHuntManager {
     private long openingEndsAt;
     private boolean openingCompleted;
     private Location activeChest;
+    private Location activeCenter;
     private final List<Location> activeChests = new ArrayList<>();
     private Inventory sharedTreasureInventory;
     private Location openingChest;
@@ -123,11 +125,15 @@ public class TreasureHuntManager {
         };
         List<Location> locations = findGroupSpawnLocations(chestCount);
         if (locations.isEmpty()) {
+            activeCenter = null;
             plugin.getLogger().warning("Treasure Hunt: could not find a safe flat location for the chest group.");
             return;
         }
 
         activeChests.clear();
+        if (eventRarity.equals("epic") || eventRarity.equals("legendary")) {
+            placeRareHuntLandmark();
+        }
         for (Location location : locations) {
             Block block = location.getBlock();
             block.setType(Material.ENDER_CHEST, false);
@@ -240,7 +246,10 @@ public class TreasureHuntManager {
                 }
                 result.add(chestLoc);
             }
-            if (valid) return result;
+            if (valid) {
+                activeCenter = center.clone();
+                return result;
+            }
         }
         return List.of();
     }
@@ -276,12 +285,28 @@ public class TreasureHuntManager {
         int maxRadius = Math.max(minRadius + 1, Math.min(5000, plugin.getConfigManager().getSettings()
                 .getInt("treasure-hunt.max-radius", 1200)));
 
-        for (int attempt = 0; attempt < 80; attempt++) {
-            World world = worlds.get(ThreadLocalRandom.current().nextInt(worlds.size()));
-            double angle = ThreadLocalRandom.current().nextDouble(0, Math.PI * 2);
-            int radius = ThreadLocalRandom.current().nextInt(minRadius, Math.min(5000, maxRadius) + 1);
-            int x = (int) Math.round(Math.cos(angle) * radius);
-            int z = (int) Math.round(Math.sin(angle) * radius);
+        // Ищем только в уже загруженных чанках: getChunkAt/load здесь не вызываются,
+        // поэтому команда не запускает генерацию мира на основном потоке.
+        List<Chunk> candidates = new ArrayList<>();
+        for (World world : worlds) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                int x = (chunk.getX() << 4) + 8;
+                int z = (chunk.getZ() << 4) + 8;
+                int radiusSquared = x * x + z * z;
+                if (radiusSquared >= minRadius * minRadius && radiusSquared <= maxRadius * maxRadius) {
+                    candidates.add(chunk);
+                }
+            }
+        }
+        if (candidates.isEmpty()) return null;
+
+        Collections.shuffle(candidates);
+        int checks = Math.min(80, candidates.size() * 2);
+        for (int attempt = 0; attempt < checks; attempt++) {
+            Chunk chunk = candidates.get(attempt % candidates.size());
+            World world = chunk.getWorld();
+            int x = (chunk.getX() << 4) + ThreadLocalRandom.current().nextInt(16);
+            int z = (chunk.getZ() << 4) + ThreadLocalRandom.current().nextInt(16);
             Block ground = world.getHighestBlockAt(x, z);
             Location candidate = ground.getLocation().add(0, 1, 0);
             Material groundType = ground.getType();
@@ -301,6 +326,50 @@ public class TreasureHuntManager {
             return candidate;
         }
         return null;
+    }
+
+    private void placeRareHuntLandmark() {
+        if (activeCenter == null || activeCenter.getWorld() == null) return;
+        World world = activeCenter.getWorld();
+        int x = activeCenter.getBlockX();
+        int y = activeCenter.getBlockY();
+        int z = activeCenter.getBlockZ();
+
+        // Площадка 3x3 под сундуками; маяк стоит в центре над ней.
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                world.getBlockAt(x + dx, y - 1, z + dz).setType(Material.DIAMOND_BLOCK, false);
+            }
+        }
+        world.getBlockAt(x, y, z).setType(Material.BEACON, false);
+    }
+
+    public boolean isProtectedStructureBlock(Block block) {
+        if (block == null || activeCenter == null || !block.getWorld().equals(activeCenter.getWorld())) return false;
+        int dx = block.getX() - activeCenter.getBlockX();
+        int dy = block.getY() - activeCenter.getBlockY();
+        int dz = block.getZ() - activeCenter.getBlockZ();
+        return (dy == -1 && Math.abs(dx) <= 1 && Math.abs(dz) <= 1)
+                || (dx == 0 && dy == 0 && dz == 0
+                    && (block.getType() == Material.BEACON || block.getType() == Material.AIR));
+    }
+
+    private void removeRareHuntLandmark() {
+        if (activeCenter == null || activeCenter.getWorld() == null) return;
+        World world = activeCenter.getWorld();
+        int x = activeCenter.getBlockX();
+        int y = activeCenter.getBlockY();
+        int z = activeCenter.getBlockZ();
+        if (world.getBlockAt(x, y, z).getType() == Material.BEACON) {
+            world.getBlockAt(x, y, z).setType(Material.AIR, false);
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                Block block = world.getBlockAt(x + dx, y - 1, z + dz);
+                if (block.getType() == Material.DIAMOND_BLOCK) block.setType(Material.AIR, false);
+            }
+        }
+        activeCenter = null;
     }
 
     private boolean hasAdjacentChest(Location location) {
@@ -808,6 +877,7 @@ public class TreasureHuntManager {
             openedChestTask.cancel();
             openedChestTask = null;
         }
+        removeRareHuntLandmark();
         for (Location location : new ArrayList<>(activeChests)) {
             Block block = location.getBlock();
             if (isTreasureChest(block)) block.setType(Material.AIR, false);
@@ -819,6 +889,7 @@ public class TreasureHuntManager {
             if (isTreasureChest(legacyBlock)) legacyBlock.setType(Material.AIR, false);
         }
         activeChest = null;
+        activeCenter = null;
         openingChest = null;
         cancelExpiry();
         cancelParticleTask();
@@ -865,6 +936,11 @@ public class TreasureHuntManager {
             savedState.set("x", activeChest.getBlockX());
             savedState.set("y", activeChest.getBlockY());
             savedState.set("z", activeChest.getBlockZ());
+            if (activeCenter != null) {
+                savedState.set("center-x", activeCenter.getBlockX());
+                savedState.set("center-y", activeCenter.getBlockY());
+                savedState.set("center-z", activeCenter.getBlockZ());
+            }
             List<String> chestCoords = new ArrayList<>();
             for (Location location : activeChests) {
                 chestCoords.add(location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ());
@@ -918,6 +994,9 @@ public class TreasureHuntManager {
             return;
         }
         activeChest = activeChests.get(0).clone();
+        if (savedState.contains("center-x")) {
+            activeCenter = new Location(world, savedState.getInt("center-x"), savedState.getInt("center-y"), savedState.getInt("center-z"));
+        }
         sharedTreasureInventory = Bukkit.createInventory(null, 54, "§b❄ Сундук охоты");
         List<?> storedItems = savedState.getList("shared-inventory");
         if (storedItems != null) {
