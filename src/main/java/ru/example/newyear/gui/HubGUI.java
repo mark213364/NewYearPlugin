@@ -48,6 +48,7 @@ public class HubGUI {
         inv.setItem(12, item(Material.WRITABLE_BOOK, TextUtil.gradient("✧ Достижения"), "§7Ваш прогресс и награды"));
         inv.setItem(14, item(Material.GOLDEN_HELMET, TextUtil.gradient("✧ Престиж и титулы"), "§7Ваш ранг и путь развития"));
         inv.setItem(16, item(Material.NETHER_STAR, TextUtil.gradient("✧ Глобальные рекорды"), "§7Лучшие игроки сервера"));
+        inv.setItem(20, item(Material.WRITABLE_BOOK, TextUtil.gradient("✧ Новогодний пропуск"), "§730 уровней наград", "§eНажмите, чтобы открыть"));
         inv.setItem(29, item(Material.SNOWBALL, TextUtil.gradient("✧ События"), "§7Снежный бой, охота за сокровищами", "§7и битва с Гринчем"));
         inv.setItem(31, item(Material.GOLD_BLOCK, TextUtil.gradient("✧ Золотая рулетка"), "§7Используйте золотой подарок Гринча"));
         inv.setItem(33, item(Material.CHEST, TextUtil.gradient("✧ Мешок Санты"), "§7Открыть обмен обычных подарков"));
@@ -118,6 +119,24 @@ public class HubGUI {
         player.openInventory(inv);
     }
 
+    public void openPass(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 27, "§0✧ Новогодний пропуск");
+        register(inv, "pass");
+        var pass = plugin.getNewYearPassManager();
+        int level = pass.getLevel(player.getUniqueId());
+        int progress = pass.getProgressXp(player.getUniqueId());
+        int next = level >= 30 ? 0 : pass.xpForNextLevel(level);
+        inv.setItem(4, item(Material.NETHER_STAR, "§6Уровень пропуска: §e" + level + "/30",
+                "§7Опыт: §b" + progress + "§7/§b" + next,
+                "§7Бесплатная ветка доступна всем.",
+                "§dПремиум-ветка: " + (pass.isPremium(player.getUniqueId()) ? "§aоткрыта" : "§cзакрыта")));
+        inv.setItem(11, item(Material.EMERALD, "§aЗабрать бесплатные награды", "§7Забрать все доступные уровни"));
+        inv.setItem(15, item(Material.DIAMOND, "§dЗабрать премиум-награды",
+                pass.isPremium(player.getUniqueId()) ? "§7Забрать все доступные уровни" : "§cПремиум-ветка не открыта"));
+        inv.setItem(22, item(Material.ARROW, "§eНазад"));
+        player.openInventory(inv);
+    }
+
     public void openRecords(Player player) {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Глобальные рекорды");
         register(inv, "records");
@@ -176,6 +195,20 @@ public class HubGUI {
             }
             return;
         }
+        if (view.equals("pass")) {
+            if (slot == 22) { openMain(player); return; }
+            var pass = plugin.getNewYearPassManager();
+            if (slot == 11 || slot == 15) {
+                boolean premium = slot == 15;
+                int level = pass.getLevel(player.getUniqueId());
+                int claimed = 0;
+                for (int i = 1; i <= level; i++) if (pass.claim(player, i, premium)) claimed++;
+                if (claimed == 0) player.sendMessage("§cНет доступных наград в этой ветке.");
+                else player.sendMessage("§aПолучено наград: " + claimed);
+                openPass(player);
+            }
+            return;
+        }
         if (slot == 49 || (view.equals("events") && slot == 22)) {
             openMain(player);
             return;
@@ -186,6 +219,7 @@ public class HubGUI {
             case 12 -> openAchievements(player);
             case 14 -> openPrestige(player);
             case 16 -> openRecords(player);
+            case 20 -> openPass(player);
             case 29 -> openEvents(player);
             case 31 -> plugin.getGoldenRouletteGUI().open(player);
             case 33 -> plugin.getExchangeGUI().open(player);
