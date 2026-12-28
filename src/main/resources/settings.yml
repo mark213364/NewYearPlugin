@@ -1244,6 +1244,8 @@ grinch:
   custom-potion-drop-chance: 0.0
   mega-bulldozer-drop-chance: 0.03
   gods-touch-drop-chance: 0.03
+  drop-rolls-min: 4
+  drop-rolls-max: 10
   # Редкость назначается самому ивенту при спавне и определяет силу босса и пул наград.
   event-rarity-weights:
     common: 400
