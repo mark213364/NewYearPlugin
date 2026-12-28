@@ -294,7 +294,13 @@ public class HolidayBossManager implements Listener {
                 give(player, new ItemStack(Material.EMERALD, 8));
                 give(player, new ItemStack(id.equals("krampus") ? Material.CRYING_OBSIDIAN
                         : id.equals("tree") ? Material.DARK_OAK_SAPLING : Material.BLUE_ICE, 2));
-                player.sendMessage("§aВы получили награду за участие в победе над боссом!");
+                String consumableId = switch (java.util.concurrent.ThreadLocalRandom.current().nextInt(3)) {
+                    case 0 -> WinterConsumablesManager.ICE_TRAP;
+                    case 1 -> WinterConsumablesManager.NORTH_WIND;
+                    default -> WinterConsumablesManager.SNOW_WALL;
+                };
+                give(player, plugin.getWinterConsumablesManager().createItem(consumableId));
+                player.sendMessage("§aВы получили награду за участие в победе над боссом! §bВам также выдан новогодний расходник.");
             }
         }
         Bukkit.broadcastMessage("§6✦ §aБосс " + SPECS.get(id).name + " повержен!");
