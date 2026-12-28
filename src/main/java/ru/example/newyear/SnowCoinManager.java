@@ -7,6 +7,9 @@ import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class SnowCoinManager {
@@ -39,29 +42,50 @@ public final class SnowCoinManager {
         if (amount <= 0) return false;
         long current = getBalance(uuid);
         if (Long.MAX_VALUE - current < amount) return false;
+        List<String> oldHistory = config.getStringList("history." + uuid);
         config.set("balances." + uuid, current + amount);
         record(uuid, "income", amount, reason);
-        save();
+        if (!persist()) { config.set("balances." + uuid, current); config.set("history." + uuid, oldHistory); return false; }
         return true;
     }
 
     public boolean withdraw(java.util.UUID uuid, long amount, String reason) {
         if (amount <= 0 || getBalance(uuid) < amount) return false;
-        config.set("balances." + uuid, getBalance(uuid) - amount);
+        long current = getBalance(uuid);
+        List<String> oldHistory = config.getStringList("history." + uuid);
+        config.set("balances." + uuid, current - amount);
         record(uuid, "expense", amount, reason);
-        save();
+        if (!persist()) { config.set("balances." + uuid, current); config.set("history." + uuid, oldHistory); return false; }
         return true;
     }
 
     public boolean transfer(Player from, Player to, long amount) {
-        if (from.equals(to) || amount <= 0 || getBalance(from.getUniqueId()) < amount) return false;
+        if (from.equals(to) || amount <= 0) return false;
         long fee = Math.max(0L, plugin.getConfigManager().getSettings().getLong("snowcoin.transfer-fee", 0L));
-        if (amount > Long.MAX_VALUE - fee || getBalance(from.getUniqueId()) < amount + fee) return false;
-        config.set("balances." + from.getUniqueId(), getBalance(from.getUniqueId()) - amount - fee);
-        config.set("balances." + to.getUniqueId(), getBalance(to.getUniqueId()) + amount);
-        record(from.getUniqueId(), "transfer-out", amount + fee, "перевод игроку " + to.getName());
-        record(to.getUniqueId(), "transfer-in", amount, "перевод от " + from.getName());
-        save();
+        return transferWithFee(from.getUniqueId(), to.getUniqueId(), amount, fee,
+                "перевод игроку " + to.getName(), "перевод от " + from.getName());
+    }
+
+    public boolean transferBetween(java.util.UUID from, java.util.UUID to, long amount, String reason) {
+        return transferWithFee(from, to, amount, 0L, reason, reason);
+    }
+
+    private boolean transferWithFee(java.util.UUID from, java.util.UUID to, long amount, long fee,
+                                    String fromReason, String toReason) {
+        if (from.equals(to) || amount <= 0 || fee < 0 || amount > Long.MAX_VALUE - fee) return false;
+        long senderBalance = getBalance(from), recipientBalance = getBalance(to), total = amount + fee;
+        if (senderBalance < total || Long.MAX_VALUE - recipientBalance < amount) return false;
+        List<String> senderHistory = config.getStringList("history." + from);
+        List<String> recipientHistory = config.getStringList("history." + to);
+        config.set("balances." + from, senderBalance - total);
+        config.set("balances." + to, recipientBalance + amount);
+        record(from, "transfer-out", total, fromReason);
+        record(to, "transfer-in", amount, toReason);
+        if (!persist()) {
+            config.set("balances." + from, senderBalance); config.set("balances." + to, recipientBalance);
+            config.set("history." + from, senderHistory); config.set("history." + to, recipientHistory);
+            return false;
+        }
         return true;
     }
 
@@ -91,11 +115,20 @@ public final class SnowCoinManager {
         player.sendMessage("§b+" + String.format("%,d", amount) + " ❄ Снегокоинов §7(" + reason + ")");
     }
 
-    public void save() {
+    public void save() { persist(); }
+
+    private boolean persist() {
+        File temp = new File(file.getParentFile(), file.getName() + ".tmp");
         try {
-            config.save(file);
+            Files.createDirectories(file.getParentFile().toPath());
+            config.save(temp);
+            try { Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+            catch (AtomicMoveNotSupportedException ex) { Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+            return true;
         } catch (IOException ex) {
             plugin.getLogger().severe("Не удалось сохранить snowcoin.yml: " + ex.getMessage());
+            try { Files.deleteIfExists(temp.toPath()); } catch (IOException ignored) { }
+            return false;
         }
     }
 
