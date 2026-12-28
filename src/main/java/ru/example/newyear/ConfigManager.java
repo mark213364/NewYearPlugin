@@ -28,6 +28,9 @@ public class ConfigManager {
         plugin.reloadConfig();
         config = plugin.getConfig();
 
+        saveBundledConfigIfMissing("settings.yml");
+        saveBundledConfigIfMissing("enchantments.yml");
+        saveBundledConfigIfMissing("potions.yml");
         settings = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "settings.yml"));
         mergeWinterLootDefaults();
         enchantments = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "enchantments.yml"));
@@ -44,6 +47,11 @@ public class ConfigManager {
         for (String path : legacyPaths) {
             if (!settings.isSet(path) && config.isSet(path)) settings.set(path, config.get(path));
         }
+    }
+
+    private void saveBundledConfigIfMissing(String name) {
+        File target = new File(plugin.getDataFolder(), name);
+        if (!target.exists()) plugin.saveResource(name, false);
     }
 
     private void mergeWinterLootDefaults() {
