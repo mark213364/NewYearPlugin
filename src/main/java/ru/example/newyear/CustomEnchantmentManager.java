@@ -472,7 +472,7 @@ public class CustomEnchantmentManager implements Listener {
         }
 
         int bulldozer = plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.bulldozer.enabled", true) ? level(tool, "bulldozer") : 0;
-        if (bulldozer > 0 && tool.getType().name().endsWith("PICKAXE") && !center.getType().isAir()) {
+        if (bulldozer > 0 && level(tool, "web") <= 0 && tool.getType().name().endsWith("PICKAXE") && !center.getType().isAir()) {
             event.setCancelled(true);
             processing.add(uuid);
             try {
