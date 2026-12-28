@@ -83,7 +83,7 @@ public class HubGUI {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Достижения");
         register(inv, "achievements");
         int slot = 10;
-        for (String id : plugin.getProgressManager().getAchievementIds()) {
+        for (String id : plugin.getProgressManager().getVisibleAchievementIds(player.getUniqueId())) {
             boolean done = plugin.getProgressManager().hasAchievement(player.getUniqueId(), id);
             inv.setItem(slot, item(done ? Material.ENCHANTED_BOOK : Material.BOOK,
                     (done ? "§a✔ " : "§7○ ") + plugin.getProgressManager().getAchievementName(id),
