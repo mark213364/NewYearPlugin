@@ -119,6 +119,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             case "pass" -> {
                 if (args.length != 4 || !args[2].equalsIgnoreCase("premium")) {
                     sender.sendMessage("§e/ny admin pass premium <игрок>");
+            sender.sendMessage("§e/ny admin items §7— каталог всех особых предметов");
                     return;
                 }
                 var target = Bukkit.getOfflinePlayer(args[3]);
@@ -288,6 +289,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             sender.sendMessage("§e/ny admin hunt <редкость|status|stop>");
             sender.sendMessage("§e/ny admin reload");
             sender.sendMessage("§e/ny admin pass premium <игрок>");
+            sender.sendMessage("§e/ny admin items §7— каталог особых предметов");
         }
     }
 
