@@ -84,7 +84,7 @@ public class ConfigManager {
                     "treasure-hunt.loot.winter_ice_trap",
                     "treasure-hunt.loot.winter_north_wind",
                     "treasure-hunt.loot.winter_snow_wall",
-                    "grinch.drops.common.items.ice_trap",
+                    "grinch.drops.rare.items.ice_trap",
                     "grinch.drops.uncommon.items.north_wind",
                     "grinch.drops.rare.items.snow_wall",
                     "grinch.drops.epic.items.ice_trap",
