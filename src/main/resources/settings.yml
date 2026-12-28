@@ -734,154 +734,184 @@ treasure-hunt:
       pool: rare
 
 
-# Магические артефакты. Атрибуты указаны в единицах Minecraft.
-# Допустимые ключи: MOVEMENT_SPEED, MAX_HEALTH, ARMOR, ARMOR_TOUGHNESS,
-# KNOCKBACK_RESISTANCE, JUMP_STRENGTH, ATTACK_SPEED, ATTACK_DAMAGE, LUCK,
-# MINING_EFFICIENCY, BLOCK_INTERACTION_RANGE, ENTITY_INTERACTION_RANGE.
-# Эффект — имя PotionEffectType (например NIGHT_VISION, SPEED, RESISTANCE).
+# Классические сферы и талисманы FunTime 2023.
 artifacts:
   definitions:
-    frost:
-      name: "Сфера вечной стужи"
+    athena:
+      name: "Сфера Афина"
       rarity: "Легендарная"
       slot: "Любая рука"
-      description: "Холод древних времён застыл внутри этой сферы."
+      description: "Классический артефакт FunTime 2023 года."
       attributes:
-        MOVEMENT_SPEED: 0.04
-        ARMOR: 1
-        KNOCKBACK_RESISTANCE: 0.05
-      effect: SLOW_FALLING
-      amplifier: 0
-    snow_spirit:
-      name: "Сфера снежного духа"
+        MOVEMENT_SPEED: 0.15
+        ATTACK_SPEED: 0.15
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: -2
+    abanta:
+      name: "Сфера Абанты"
       rarity: "Эпическая"
       slot: "Любая рука"
-      description: "Лёгкая, как первый снег, и полная зимней энергии."
-      attributes:
-        MOVEMENT_SPEED: 0.06
-        MAX_HEALTH: 2
-      effect: NIGHT_VISION
-      amplifier: 0
-    wind:
-      name: "Сфера ветрового странника"
-      rarity: "Эпическая"
-      slot: "Любая рука"
-      description: "Ветер помогает своему владельцу двигаться быстрее."
-      attributes:
-        MOVEMENT_SPEED: 0.08
-        JUMP_STRENGTH: 0.05
-        ATTACK_SPEED: 1.0
-        ATTACK_DAMAGE: 1.5
-      effect: SPEED
-      amplifier: 0
-    quartz:
-      name: "Сфера кварцевой стойкости"
-      rarity: "Редкая"
-      slot: "Любая рука"
-      description: "Кварцевая оболочка укрепляет защиту владельца."
-      attributes:
-        ARMOR: 2
-        ARMOR_TOUGHNESS: 1
-      effect: RESISTANCE
-      amplifier: 0
-    moon:
-      name: "Сфера лунного света"
-      rarity: "Редкая"
-      slot: "Любая рука"
-      description: "Свет луны помогает видеть даже в глубокой темноте."
-      attributes:
-        MOVEMENT_SPEED: 0.03
-        ARMOR: 1
-        MAX_HEALTH: 1
-      effect: NIGHT_VISION
-      amplifier: 0
-    pure_energy:
-      name: "Сфера чистой энергии"
-      rarity: "Эпическая"
-      slot: "Любая рука"
-      description: "Чистая энергия поддерживает жизненные силы."
-      attributes:
-        MAX_HEALTH: 2
-        MOVEMENT_SPEED: 0.03
-      effect: REGENERATION
-      amplifier: 0
-    pearl:
-      name: "Сфера древней жемчужины"
-      rarity: "Легендарная"
-      slot: "Любая рука"
-      description: "Древняя жемчужина хранит силу глубин."
-      attributes:
-        ARMOR: 1
-        ARMOR_TOUGHNESS: 1
-        KNOCKBACK_RESISTANCE: 0.05
-      effect: WATER_BREATHING
-      amplifier: 0
-    ice_heart:
-      name: "Сфера ледяного сердца"
-      rarity: "Легендарная"
-      slot: "Любая рука"
-      description: "Непоколебимое ледяное сердце защищает от опасностей."
-      attributes:
-        MAX_HEALTH: 2
-        ARMOR: 1
-      effect: RESISTANCE
-      amplifier: 0
-    golem:
-      name: "Сфера каменного голема"
-      rarity: "Легендарная"
-      slot: "Любая рука"
-      description: "Тяжёлая сила камня делает владельца почти незыблемым."
-      attributes:
-        ARMOR: 3
-        ARMOR_TOUGHNESS: 2
-        KNOCKBACK_RESISTANCE: 0.10
-        MOVEMENT_SPEED: -0.03
-        ATTACK_DAMAGE: 2.5
-      effect: SLOWNESS
-      amplifier: 0
-    ember_talisman:
-      name: "Талисман тлеющего угля"
-      rarity: "Редкий"
-      slot: "Любая рука"
-      description: "Тёплый оберег защищает от пламени."
-      attributes:
-        MAX_HEALTH: 1
-        ARMOR: 1
-      effect: FIRE_RESISTANCE
-      amplifier: 0
-    swift_talisman:
-      name: "Талисман быстрого шага"
-      rarity: "Эпический"
-      slot: "Любая рука"
-      description: "Оберег ветра ускоряет движения."
-      attributes:
-        MOVEMENT_SPEED: 0.05
-        JUMP_STRENGTH: 0.03
-      effect: SPEED
-      amplifier: 0
-    guardian_talisman:
-      name: "Талисман хранителя"
-      rarity: "Легендарный"
-      slot: "Любая рука"
-      description: "Древний знак усиливает защиту."
-      attributes:
-        ARMOR: 2
-        KNOCKBACK_RESISTANCE: 0.08
-        ATTACK_DAMAGE: 2.0
-      effect: RESISTANCE
-      amplifier: 0
-    fortune_talisman:
-      name: "Талисман удачи"
-      rarity: "Редкий"
-      slot: "Любая рука"
-      description: "Небольшой оберег, наполненный удачей."
+      description: "Классический артефакт FunTime 2023 года."
       attributes:
         LUCK: 1
-        MAX_HEALTH: 1
-      effect: LUCK
-      amplifier: 0
-
-
+        MAX_HEALTH: 2
+    skifa:
+      name: "Сфера Скифа"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        MOVEMENT_SPEED: 0.1
+        ATTACK_SPEED: 0.1
+        ARMOR: -2
+    iaso:
+      name: "Сфера Иасо"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 1
+        ARMOR_TOUGHNESS: 1
+    epiona:
+      name: "Сфера Эпиона"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        ARMOR: -2
+    sorana:
+      name: "Сфера Сорана"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: 2
+        ARMOR: -3
+    filona:
+      name: "Сфера Филона"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        MAX_HEALTH: 2
+        ATTACK_SPEED: 0.2
+    panakeia:
+      name: "Сфера Панакея"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 4
+        MAX_HEALTH: -2
+    magma:
+      name: "Сфера Магмы"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 3
+        ARMOR_TOUGHNESS: 3
+        MOVEMENT_SPEED: -0.1
+    theurgy:
+      name: "Сфера Теургия"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 4
+        MAX_HEALTH: 4
+        ATTACK_SPEED: -0.15
+    healer:
+      name: "Талисман Лекаря"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        MAX_HEALTH: 6
+        ARMOR: -4
+    manes:
+      name: "Талисман Манеса"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_SPEED: 0.3
+        ATTACK_DAMAGE: -2
+    krait:
+      name: "Талисман Крайта"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        ARMOR: 2
+        ARMOR_TOUGHNESS: 2
+        ATTACK_SPEED: -0.25
+    hephaestus:
+      name: "Талисман Гефеста"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: 2
+        ATTACK_SPEED: 0.2
+        MOVEMENT_SPEED: -0.5
+    fugu:
+      name: "Талисман Фугу"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 6
+        MAX_HEALTH: -2
+        ARMOR: -4
+        ARMOR_TOUGHNESS: -4
+    aegis:
+      name: "Талисман Эгида"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 2
+        ARMOR_TOUGHNESS: 2
+    dionysus:
+      name: "Талисман Диониса"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 2
+        MOVEMENT_SPEED: 0.1
+        ATTACK_SPEED: 0.15
+    hauberka:
+      name: "Талисман Хауберка"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 5
+        ATTACK_SPEED: -0.15
+    cobra:
+      name: "Талисман Кобры"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 5
+        MAX_HEALTH: -4
+    crusher:
+      name: "Талисман Крушителя"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 2
+        ARMOR_TOUGHNESS: 2
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: 4
 
 # Настройки босса Гринча
 # Все координаты спавна выбираются случайно в пределах spawn-radius от 0,0.
@@ -1120,173 +1150,160 @@ grinch:
     experience-max: 16
     first-place-diamonds: 8
 
-# Золотая рулетка. Вес награды определяет её относительную вероятность.
+# Золотая рулетка: только новые зелья, артефакты и незеритовые комплекты.
 golden-roulette:
   title: "&6✦ Золотая рулетка ✦"
   spin-steps: 22
   spin-delay-ticks: 3
   rewards:
-    nether_star:
-      material: NETHER_STAR
-      weight: 5
-      amount: 1
-    trident:
-      material: TRIDENT
-      weight: 8
-      amount: 1
-    netherite_ingot:
-      material: NETHERITE_INGOT
-      weight: 12
-      amount: 2
-    enchanted_golden_apple:
-      material: ENCHANTED_GOLDEN_APPLE
-      weight: 13
-      amount: 1
-    diamond_block:
-      material: DIAMOND_BLOCK
-      weight: 15
-      amount: 1
-    totem:
-      material: TOTEM_OF_UNDYING
-      weight: 15
-      amount: 1
-    emerald_block:
-      material: EMERALD_BLOCK
-      weight: 15
-      amount: 1
-    diamond:
-      material: DIAMOND
-      weight: 17
-      amount: 16
     firecracker_potion:
       material: SPLASH_POTION
       potion-id: firecracker
       weight: 5
-      amount: 1
     paladin_potion:
       material: POTION
       potion-id: paladin
-      weight: 4
-      amount: 1
+      weight: 5
     anger_potion:
       material: POTION
       potion-id: anger
       weight: 5
-      amount: 1
     holy_water_potion:
       material: POTION
       potion-id: holy_water
-      weight: 4
-      amount: 1
+      weight: 5
     assassin_potion:
       material: POTION
       potion-id: assassin
-      weight: 4
-      amount: 1
+      weight: 5
     ramashin_potion:
       material: POTION
       potion-id: ramashin
-      weight: 3
-      amount: 1
+      weight: 5
     sleeping_potion:
       material: POTION
       potion-id: sleeping
+      weight: 5
+    sphere_athena:
+      type: artifact
+      artifact-id: athena
+      material: PLAYER_HEAD
       weight: 3
-      amount: 1
-    mega_bulldozer:
-      material: NETHERITE_PICKAXE
-      type: special-item
-      item-id: mega_bulldozer
-      weight: 2
-      amount: 1
-    gods_touch:
-      material: GOLDEN_PICKAXE
-      type: special-item
-      item-id: gods_touch
-      weight: 2
-      amount: 1
-
-    artifact_frost:
+    sphere_abanta:
       type: artifact
-      artifact-id: frost
-      weight: 1
-      amount: 1
-    artifact_snow_spirit:
-      type: artifact
-      artifact-id: snow_spirit
-      weight: 2
-      amount: 1
-    artifact_wind:
-      type: artifact
-      artifact-id: wind
-      weight: 2
-      amount: 1
-    artifact_quartz:
-      type: artifact
-      artifact-id: quartz
+      artifact-id: abanta
+      material: PLAYER_HEAD
       weight: 3
-      amount: 1
-    artifact_moon:
+    sphere_skifa:
       type: artifact
-      artifact-id: moon
+      artifact-id: skifa
+      material: PLAYER_HEAD
       weight: 3
-      amount: 1
-    artifact_pure_energy:
+    sphere_iaso:
       type: artifact
-      artifact-id: pure_energy
-      weight: 2
-      amount: 1
-    artifact_pearl:
-      type: artifact
-      artifact-id: pearl
-      weight: 1
-      amount: 1
-    artifact_ice_heart:
-      type: artifact
-      artifact-id: ice_heart
-      weight: 1
-      amount: 1
-    artifact_golem:
-      type: artifact
-      artifact-id: golem
-      weight: 1
-      amount: 1
-    artifact_ember_talisman:
-      type: artifact
-      artifact-id: ember_talisman
+      artifact-id: iaso
+      material: PLAYER_HEAD
       weight: 3
-      amount: 1
-    artifact_swift_talisman:
+    sphere_epiona:
       type: artifact
-      artifact-id: swift_talisman
-      weight: 2
-      amount: 1
-    artifact_guardian_talisman:
-      type: artifact
-      artifact-id: guardian_talisman
-      weight: 1
-      amount: 1
-    artifact_fortune_talisman:
-      type: artifact
-      artifact-id: fortune_talisman
+      artifact-id: epiona
+      material: PLAYER_HEAD
       weight: 3
-      amount: 1
-
-    tnt_tier_white:
-      material: TNT
-      type: tier-tnt
-      tier: white
+    sphere_sorana:
+      type: artifact
+      artifact-id: sorana
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_filona:
+      type: artifact
+      artifact-id: filona
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_panakeia:
+      type: artifact
+      artifact-id: panakeia
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_magma:
+      type: artifact
+      artifact-id: magma
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_theurgy:
+      type: artifact
+      artifact-id: theurgy
+      material: PLAYER_HEAD
+      weight: 3
+    talisman_healer:
+      type: artifact
+      artifact-id: healer
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_manes:
+      type: artifact
+      artifact-id: manes
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_krait:
+      type: artifact
+      artifact-id: krait
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_hephaestus:
+      type: artifact
+      artifact-id: hephaestus
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_fugu:
+      type: artifact
+      artifact-id: fugu
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_aegis:
+      type: artifact
+      artifact-id: aegis
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_dionysus:
+      type: artifact
+      artifact-id: dionysus
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_hauberka:
+      type: artifact
+      artifact-id: hauberka
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_cobra:
+      type: artifact
+      artifact-id: cobra
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_crusher:
+      type: artifact
+      artifact-id: crusher
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    netherite_armor_set:
+      type: package
+      package: armor
+      material: BLACK_SHULKER_BOX
       weight: 4
+    netherite_tools_set:
+      type: package
+      package: tools
+      material: BLACK_SHULKER_BOX
+      weight: 4
+    netherite_ingots:
+      material: NETHERITE_INGOT
+      amount-min: 6
+      amount-max: 12
+      weight: 5
+    netherite_blocks:
+      material: NETHERITE_BLOCK
       amount-min: 2
-      amount-max: 4
-    tnt_tier_black:
-      material: TNT
-      type: tier-tnt
-      tier: black
-      weight: 2
-      amount-min: 1
-      amount-max: 2
-
+      amount-max: 3
+      weight: 3
 
 # Награды за достижения (количество изумрудов).
 progress:
