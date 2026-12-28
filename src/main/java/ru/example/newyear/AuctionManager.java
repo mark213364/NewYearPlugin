@@ -41,6 +41,7 @@ public final class AuctionManager implements Listener {
         data.set("listings." + id + ".owner", player.getUniqueId().toString());
         data.set("listings." + id + ".owner-name", player.getName());
         data.set("listings." + id + ".price", price);
+        data.set("listings." + id + ".created", System.currentTimeMillis());
         data.set("listings." + id + ".item", hand.clone());
         player.getInventory().setItemInMainHand(null);
         save();
@@ -193,8 +194,8 @@ public final class AuctionManager implements Listener {
 
     private String categoryOf(Material material) {
         String n = material.name();
-        if (material.isBlock()) return "Блоки";
         if (n.contains("ORE") || n.contains("INGOT") || n.contains("GEM") || n.contains("RAW_")) return "Руды";
+        if (material.isBlock()) return "Блоки";
         if (n.contains("SWORD") || n.contains("BOW") || n.contains("CROSSBOW") || n.contains("ARMOR") || n.contains("HELMET") || n.contains("CHESTPLATE") || n.contains("LEGGINGS") || n.contains("BOOTS") || n.contains("SHIELD")) return "Оружие и броня";
         if (n.contains("PICKAXE") || n.contains("AXE") || n.contains("SHOVEL") || n.contains("HOE") || n.contains("SHEARS") || n.contains("FISHING_ROD")) return "Инструменты";
         if (n.contains("POTION") || n.contains("TIPPED_ARROW")) return "Зелья";
