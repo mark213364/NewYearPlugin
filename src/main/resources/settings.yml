@@ -1256,6 +1256,72 @@ golden-roulette:
       weight: 2
       amount: 1
 
+    artifact_frost:
+      type: artifact
+      artifact-id: frost
+      weight: 1
+      amount: 1
+    artifact_snow_spirit:
+      type: artifact
+      artifact-id: snow_spirit
+      weight: 2
+      amount: 1
+    artifact_wind:
+      type: artifact
+      artifact-id: wind
+      weight: 2
+      amount: 1
+    artifact_quartz:
+      type: artifact
+      artifact-id: quartz
+      weight: 3
+      amount: 1
+    artifact_moon:
+      type: artifact
+      artifact-id: moon
+      weight: 3
+      amount: 1
+    artifact_pure_energy:
+      type: artifact
+      artifact-id: pure_energy
+      weight: 2
+      amount: 1
+    artifact_pearl:
+      type: artifact
+      artifact-id: pearl
+      weight: 1
+      amount: 1
+    artifact_ice_heart:
+      type: artifact
+      artifact-id: ice_heart
+      weight: 1
+      amount: 1
+    artifact_golem:
+      type: artifact
+      artifact-id: golem
+      weight: 1
+      amount: 1
+    artifact_ember_talisman:
+      type: artifact
+      artifact-id: ember_talisman
+      weight: 3
+      amount: 1
+    artifact_swift_talisman:
+      type: artifact
+      artifact-id: swift_talisman
+      weight: 2
+      amount: 1
+    artifact_guardian_talisman:
+      type: artifact
+      artifact-id: guardian_talisman
+      weight: 1
+      amount: 1
+    artifact_fortune_talisman:
+      type: artifact
+      artifact-id: fortune_talisman
+      weight: 3
+      amount: 1
+
     tnt_tier_white:
       material: TNT
       type: tier-tnt
