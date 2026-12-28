@@ -7,6 +7,11 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class NewYearPassManager {
@@ -78,24 +83,124 @@ public class NewYearPassManager {
         if (level < 1 || level > 30 || getLevel(uuid) < level) return false;
         if (premium && !isPremium(uuid)) return false;
         if (isClaimed(uuid, level, premium)) return false;
-        data.set(base(uuid) + "claimed." + (premium ? "premium." : "free.") + level, true);
-        int count = premium ? 1 + level / 10 : 2 + level / 2;
-        ItemStack reward = premium
-                ? new ItemStack(level % 10 == 0 ? Material.DIAMOND : Material.GOLD_INGOT, count)
-                : new ItemStack(level % 5 == 0 ? Material.DIAMOND : Material.EMERALD, count);
-        player.getInventory().addItem(reward).values().forEach(item ->
-                player.getWorld().dropItemNaturally(player.getLocation(), item));
+        String claimPath = base(uuid) + "claimed." + (premium ? "premium." : "free.") + level;
+        List<ItemStack> rewards = createRewards(level, premium);
+        if (rewards.isEmpty()) return false;
+        data.set(claimPath, true);
+        if (!save()) {
+            data.set(claimPath, null);
+            return false;
+        }
+        for (ItemStack reward : rewards) {
+            player.getInventory().addItem(reward).values().forEach(item ->
+                    player.getWorld().dropItemNaturally(player.getLocation(), item));
+        }
         player.sendMessage("§aНаграда " + (premium ? "премиум" : "бесплатной") + " ветки за уровень " + level + " получена!");
-        save();
         return true;
     }
 
-    public void save() {
+    public String rewardName(int level, boolean premium) {
+        List<ItemStack> rewards = createRewards(level, premium);
+        return rewards.stream().map(item -> item.getAmount() + "× " + item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' '))
+                .reduce((a, b) -> a + ", " + b).orElse("Награда");
+    }
+
+    private List<ItemStack> createRewards(int level, boolean premium) {
+        List<ItemStack> out = new ArrayList<>();
+        if (premium) {
+            String potion = switch (level) {
+                case 2 -> "firecracker"; case 5 -> "paladin"; case 8 -> "anger";
+                case 12 -> "holy_water"; case 16 -> "assassin"; case 20 -> "ramashin";
+                case 24 -> "sleeping"; case 27 -> "paladin"; default -> null;
+            };
+            if (potion != null) {
+                ItemStack custom = plugin.getPotionManager().createPotion(potion);
+                if (custom != null) { custom.setAmount(level == 20 ? 2 : 1); out.add(custom); }
+            }
+            switch (level) {
+                case 1 -> add(out, Material.DIAMOND, 8);
+                case 3 -> add(out, Material.DIAMOND_HELMET, 1);
+                case 4 -> add(out, Material.DIAMOND_CHESTPLATE, 1);
+                case 6 -> add(out, Material.DIAMOND_LEGGINGS, 1);
+                case 7 -> add(out, Material.DIAMOND_BOOTS, 1);
+                case 9 -> add(out, Material.DIAMOND_PICKAXE, 1);
+                case 10 -> add(out, Material.DIAMOND_SWORD, 1);
+                case 11 -> add(out, Material.GOLD_BLOCK, 4);
+                case 13 -> add(out, Material.DIAMOND_AXE, 1);
+                case 14 -> add(out, Material.DIAMOND_SHOVEL, 1);
+                case 15 -> add(out, Material.NETHERITE_SCRAP, 4);
+                case 17 -> add(out, Material.DIAMOND, 16);
+                case 18 -> add(out, Material.ENCHANTED_GOLDEN_APPLE, 2);
+                case 19 -> add(out, Material.ANCIENT_DEBRIS, 6);
+                case 21 -> add(out, Material.NETHERITE_INGOT, 1);
+                case 22 -> add(out, Material.TOTEM_OF_UNDYING, 1);
+                case 23 -> add(out, Material.DIAMOND_BLOCK, 3);
+                case 25 -> add(out, Material.NETHERITE_SCRAP, 10);
+                case 26 -> add(out, Material.GOLDEN_APPLE, 8);
+                case 28 -> add(out, Material.NETHERITE_INGOT, 2);
+                case 29 -> add(out, Material.DIAMOND_BLOCK, 5);
+                case 30 -> {
+                    add(out, Material.NETHERITE_HELMET, 1);
+                    add(out, Material.NETHERITE_CHESTPLATE, 1);
+                    add(out, Material.NETHERITE_LEGGINGS, 1);
+                    add(out, Material.NETHERITE_BOOTS, 1);
+                }
+                default -> { if (out.isEmpty()) add(out, Material.GOLD_INGOT, 24 + level); }
+            }
+        } else {
+            switch (level) {
+                case 1 -> add(out, Material.IRON_INGOT, 24);
+                case 2 -> add(out, Material.GOLD_INGOT, 16);
+                case 3 -> add(out, Material.DIAMOND, 4);
+                case 4 -> add(out, Material.IRON_HELMET, 1);
+                case 5 -> add(out, Material.IRON_CHESTPLATE, 1);
+                case 6 -> add(out, Material.IRON_LEGGINGS, 1);
+                case 7 -> add(out, Material.IRON_BOOTS, 1);
+                case 8 -> add(out, Material.IRON_PICKAXE, 1);
+                case 9 -> add(out, Material.IRON_SWORD, 1);
+                case 10 -> add(out, Material.EMERALD, 16);
+                case 11 -> add(out, Material.DIAMOND, 8);
+                case 12 -> add(out, Material.DIAMOND_HELMET, 1);
+                case 13 -> add(out, Material.DIAMOND_CHESTPLATE, 1);
+                case 14 -> add(out, Material.DIAMOND_LEGGINGS, 1);
+                case 15 -> add(out, Material.DIAMOND_BOOTS, 1);
+                case 16 -> add(out, Material.DIAMOND_PICKAXE, 1);
+                case 17 -> add(out, Material.DIAMOND_SWORD, 1);
+                case 18 -> add(out, Material.GOLD_INGOT, 32);
+                case 19 -> add(out, Material.IRON_BLOCK, 8);
+                case 20 -> add(out, Material.NETHERITE_SCRAP, 3);
+                case 21 -> add(out, Material.DIAMOND, 12);
+                case 22 -> add(out, Material.DIAMOND_AXE, 1);
+                case 23 -> add(out, Material.DIAMOND_SHOVEL, 1);
+                case 24 -> add(out, Material.ANCIENT_DEBRIS, 3);
+                case 25 -> add(out, Material.GOLD_BLOCK, 4);
+                case 26 -> add(out, Material.EMERALD_BLOCK, 3);
+                case 27 -> add(out, Material.ENCHANTED_GOLDEN_APPLE, 1);
+                case 28 -> add(out, Material.NETHERITE_SCRAP, 6);
+                case 29 -> add(out, Material.DIAMOND_BLOCK, 2);
+                case 30 -> { add(out, Material.TOTEM_OF_UNDYING, 1); add(out, Material.DIAMOND, 16); }
+                default -> { }
+            }
+        }
+        return out;
+    }
+
+    private void add(List<ItemStack> rewards, Material material, int amount) {
+        rewards.add(new ItemStack(material, amount));
+    }
+
+    public boolean save() {
+        File temp = new File(file.getParentFile(), file.getName() + ".tmp");
         try {
-            if (!file.getParentFile().exists()) file.getParentFile().mkdirs();
-            data.save(file);
+            Files.createDirectories(file.getParentFile().toPath());
+            data.save(temp);
+            try { Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+            catch (AtomicMoveNotSupportedException ex) { Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+            return true;
         } catch (IOException ex) {
             plugin.getLogger().severe("Не удалось сохранить new-year-pass.yml: " + ex.getMessage());
+            try { Files.deleteIfExists(temp.toPath()); } catch (IOException ignored) { }
+            return false;
         }
     }
 }
