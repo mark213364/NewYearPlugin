@@ -81,9 +81,10 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                     case "hunt" -> plugin.getTreasureHuntManager().getActiveChest();
                     case "snow" -> plugin.getSnowFightManager().isActive()
                             ? plugin.getSnowFightManager().getEventLocation() : null;
+                    case "krampus", "tree", "golem" -> plugin.getHolidayBossManager().getBossLocation(args[2].toLowerCase());
                     default -> null;
                 };
-                if (!List.of("grinch", "hunt", "snow").contains(args[2].toLowerCase())) {
+                if (!List.of("grinch", "hunt", "snow", "krampus", "tree", "golem").contains(args[2].toLowerCase())) {
                     sender.sendMessage("§cНеизвестное событие. Используйте grinch, hunt или snow.");
                 } else if (location == null) {
                     sender.sendMessage("§cЭто событие сейчас не активно или его координаты недоступны.");
@@ -262,6 +263,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/ny event delay §7— время до следующих событий");
         sender.sendMessage("§e/ny event gps <grinch|hunt|snow> §7— координаты активного события");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену снежного боя");
+        sender.sendMessage("§e/ny pass §7— новогодний пропуск");
         if (sender.hasPermission(ADMIN)) {
             sender.sendMessage("§6Администрирование:");
             sender.sendMessage("§e/ny admin status");
@@ -269,7 +271,6 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             sender.sendMessage("§e/ny admin grinch <редкость|stop>");
             sender.sendMessage("§e/ny admin hunt <редкость|status|stop>");
             sender.sendMessage("§e/ny admin reload");
-            sender.sendMessage("§e/ny admin pass premium <игрок>");
             sender.sendMessage("§e/ny admin pass premium <игрок>");
         }
     }
@@ -321,7 +322,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return filter(out, args[1]);
         }
         if (args.length == 3 && (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("stop"))) {
-            out.addAll(List.of("grinch", "hunt", "snow"));
+            out.addAll(List.of("grinch", "hunt", "snow", "krampus", "tree", "golem"));
             return filter(out, args[2]);
         }
         if (args.length == 3 && args[1].equalsIgnoreCase("pass")) {
