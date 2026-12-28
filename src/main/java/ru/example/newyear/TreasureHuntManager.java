@@ -353,18 +353,21 @@ public class TreasureHuntManager {
         int inserted = 0;
         for (int i = 0; i < rolls; i++) {
             ItemStack item = rollLoot(eventRarity);
-            if (item == null) continue;
+            if (item == null) {
+                plugin.getLogger().warning("Treasure Hunt: loot roll " + (i + 1)
+                        + " returned no item for tier " + eventRarity + ".");
+                continue;
+            }
             Map<Integer, ItemStack> leftovers = inventory.addItem(item);
             if (leftovers.isEmpty()) inserted++;
-            else {
-                inserted += 1;
-                leftovers.values().forEach(leftover -> plugin.getLogger().warning(
-                        "Treasure Hunt: chest inventory rejected leftover item " + leftover.getType()));
-            }
+            else leftovers.values().forEach(leftover -> plugin.getLogger().warning(
+                    "Treasure Hunt: chest inventory rejected leftover item " + leftover.getType()));
         }
         if (inserted == 0) {
-            plugin.getLogger().severe("Treasure Hunt: generated zero items for " + eventRarity
-                    + " chest. Check treasure-hunt.loot pools and material names in settings.yml.");
+            // Never leave an event chest empty if a custom loot entry is malformed.
+            inventory.setItem(0, new ItemStack(Material.EMERALD, 3));
+            plugin.getLogger().severe("Treasure Hunt: configured loot generated no items for " + eventRarity
+                    + " chest; inserted emergency emerald fallback. Check treasure-hunt.loot in settings.yml.");
         }
     }
 
