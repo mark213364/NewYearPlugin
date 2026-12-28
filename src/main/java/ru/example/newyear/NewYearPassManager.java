@@ -166,7 +166,6 @@ public class NewYearPassManager {
                 case 6 -> add(out, Material.IRON_LEGGINGS, 1);
                 case 7 -> add(out, Material.IRON_BOOTS, 1);
                 case 8 -> { add(out, Material.IRON_PICKAXE, 1); out.add(plugin.getWinterConsumablesManager().createItem(WinterConsumablesManager.ICE_TRAP)); }
-                case 8 -> add(out, Material.IRON_PICKAXE, 1);
                 case 9 -> add(out, Material.IRON_SWORD, 1);
                 case 10 -> add(out, Material.EMERALD, 16);
                 case 11 -> add(out, Material.DIAMOND, 8);
