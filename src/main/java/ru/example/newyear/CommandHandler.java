@@ -107,10 +107,24 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 2) {
-            sender.sendMessage("§e/ny admin status|start|stop|reload|grinch|hunt");
+            sender.sendMessage("§e/ny admin status|start|stop|reload|grinch|hunt|pass");
             return;
         }
         switch (args[1].toLowerCase()) {
+            case "pass" -> {
+                if (args.length != 4 || !args[2].equalsIgnoreCase("premium")) {
+                    sender.sendMessage("§e/ny admin pass premium <игрок>");
+                    return;
+                }
+                var target = Bukkit.getOfflinePlayer(args[3]);
+                if (!target.hasPlayedBefore() && !target.isOnline()) {
+                    sender.sendMessage("§cИгрок не найден.");
+                    return;
+                }
+                plugin.getNewYearPassManager().setPremium(target.getUniqueId(), true);
+                sender.sendMessage("§aПремиум-ветка пропуска открыта игроку §e" + target.getName());
+                if (target.isOnline()) target.getPlayer().sendMessage("§dВам открыта премиум-ветка новогоднего пропуска!");
+            }
             case "status" -> {
                 sender.sendMessage("§6--- Состояние новогодних событий ---");
                 sender.sendMessage("§eГринч: §f" + (plugin.getGrinchManager().isActive() ? "активен" : "не активен"));
@@ -255,6 +269,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             sender.sendMessage("§e/ny admin grinch <редкость|stop>");
             sender.sendMessage("§e/ny admin hunt <редкость|status|stop>");
             sender.sendMessage("§e/ny admin reload");
+            sender.sendMessage("§e/ny admin pass premium <игрок>");
         }
     }
 
@@ -301,12 +316,20 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
         if (!admin || !args[0].equalsIgnoreCase("admin")) return out;
         if (args.length == 2) {
-            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt"));
+            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt", "pass"));
             return filter(out, args[1]);
         }
         if (args.length == 3 && (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("stop"))) {
             out.addAll(List.of("grinch", "hunt", "snow"));
             return filter(out, args[2]);
+        }
+        if (args.length == 3 && args[1].equalsIgnoreCase("pass")) {
+            out.add("premium");
+            return filter(out, args[2]);
+        }
+        if (args.length == 4 && args[1].equalsIgnoreCase("pass") && args[2].equalsIgnoreCase("premium")) {
+            for (Player player : Bukkit.getOnlinePlayers()) out.add(player.getName());
+            return filter(out, args[3]);
         }
         if (args.length == 3 && args[1].equalsIgnoreCase("grinch")) {
             out.addAll(List.of("random", "common", "uncommon", "rare", "epic", "legendary", "stop"));
