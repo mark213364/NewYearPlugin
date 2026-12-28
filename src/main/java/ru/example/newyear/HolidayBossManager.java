@@ -235,9 +235,9 @@ public class HolidayBossManager implements Listener {
                 .orElseThrow();
     }
 
-    @EventHandler
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void onBossDamage(EntityDamageByEntityEvent event) {
-        if (!isBoss(event.getEntity())) return;
+        if (!isBoss(event.getEntity()) || event.getFinalDamage() <= 0.0) return;
         Player attacker = null;
         if (event.getDamager() instanceof Player player) attacker = player;
         else if (event.getDamager() instanceof Projectile projectile
@@ -268,6 +268,7 @@ public class HolidayBossManager implements Listener {
     public void onBossDeath(EntityDeathEvent event) {
         if (!isBoss(event.getEntity())) return;
         String id = event.getEntity().getPersistentDataContainer().get(bossKey, PersistentDataType.STRING);
+        if (id == null || !SPECS.containsKey(id)) return;
         BossState state = active.get(id);
         event.getDrops().clear();
         if (state != null) {
