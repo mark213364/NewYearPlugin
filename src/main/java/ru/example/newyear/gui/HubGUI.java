@@ -52,7 +52,6 @@ public class HubGUI {
         inv.setItem(29, item(Material.SNOWBALL, TextUtil.gradient("✧ События"), "§7Снежный бой, охота за сокровищами", "§7и битва с Гринчем"));
         inv.setItem(31, item(Material.GOLD_BLOCK, TextUtil.gradient("✧ Золотая рулетка"), "§7Используйте золотой подарок Гринча"));
         inv.setItem(33, item(Material.CHEST, TextUtil.gradient("✧ Мешок Санты"), "§7Открыть обмен обычных подарков"));
-        inv.setItem(35, item(Material.SNOW_BLOCK, TextUtil.gradient("✧ Зимний кампус"), "§7NPC, задания, магазин и активности", "§eНажмите, чтобы телепортироваться"));
         inv.setItem(49, item(Material.BARRIER, "§cЗакрыть"));
         player.openInventory(inv);
         animate(player, inv);
