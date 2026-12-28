@@ -65,7 +65,7 @@ public class GoldenRouletteGUI {
                 spinInventories.remove(player.getUniqueId());
                 if (current != null) current.cancel();
                 giveReward(player, selected[0]);
-                player.sendTitle("§6ЗОЛОТАЯ РУЛЕТКА", "§eВаша награда: " + selected[0], 5, 50, 15);
+                player.sendTitle("§6ЗОЛОТАЯ РУЛЕТКА", "§eВаша награда: " + russianRewardName(selected[0]), 5, 50, 15);
                 player.playSound(player.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
             }
         }, 0L, Math.max(1L, plugin.getConfigManager().getSettings().getLong("golden-roulette.spin-delay-ticks", 3L)));
