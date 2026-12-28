@@ -55,7 +55,7 @@ public final class WinterConsumablesManager implements Listener {
             case ICE_TRAP -> {
                 material = Material.BLUE_ICE;
                 name = "§b§lЛедяная ловушка";
-                lore = List.of("§7Расходник • PvP-трапка", "§fПКМ — заключить противника в ледяную клетку", "§8Ледяная клетка существует 15 секунд");
+                lore = List.of("§7Расходник • PvP-трапка", "§fПКМ — заключить себя в ледяную клетку", "§8Ледяная клетка существует 15 секунд");
             }
             case NORTH_WIND -> {
                 material = Material.ECHO_SHARD;
@@ -105,52 +105,45 @@ public final class WinterConsumablesManager implements Listener {
     }
 
     private boolean useIceTrap(Player player) {
-        Location origin = player.getLocation();
-        LivingEntity target = null;
-        double bestDistance = 25.0;
-        for (LivingEntity entity : origin.getWorld().getNearbyLivingEntities(origin, 5, 3, 5)) {
-            if (entity == player || entity.isDead() || (!(entity instanceof Monster) && !(entity instanceof Player))) continue;
-            double distance = entity.getLocation().distanceSquared(origin);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                target = entity;
-            }
-        }
-        if (target == null) {
-            player.sendMessage("§cРядом нет противника для ледяной ловушки.");
-            return false;
-        }
-
-        Location feet = target.getLocation().getBlock().getLocation();
+        Location feet = player.getLocation().getBlock().getLocation();
         List<Location> placed = new ArrayList<>();
-        // Клетка 5x5x4: четыре стены и крыша. Существующие блоки не заменяем.
-        for (int y = 0; y <= 3; y++) {
-            for (int x = -2; x <= 2; x++) {
-                for (int z = -2; z <= 2; z++) {
-                    boolean perimeter = Math.abs(x) == 2 || Math.abs(z) == 2;
-                    boolean roof = y == 3;
-                    if (!perimeter && !roof) continue;
-                    Location location = feet.clone().add(x, y, z).getBlock().getLocation();
-                    if (iceTrapBlocks.contains(location) || !location.getBlock().isEmpty()) continue;
-                    Block block = location.getBlock();
-                    BlockState original = block.getState();
-                    iceTrapOriginals.put(location, original);
-                    iceTrapBlocks.add(location);
-                    block.setType(Material.BLUE_ICE, false);
-                    placed.add(location);
+        List<Location> structure = new ArrayList<>();
+
+        // Внутреннее пространство клетки — 5x5x5. Внешний размер — 7x7x7:
+        // стены по периметру, сплошной пол и потолок.
+        for (int y = -1; y <= 5; y++) {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    boolean wall = Math.abs(x) == 3 || Math.abs(z) == 3;
+                    boolean floorOrRoof = y == -1 || y == 5;
+                    if (!wall && !floorOrRoof) continue;
+                    structure.add(feet.clone().add(x, y, z).getBlock().getLocation());
                 }
             }
         }
-        if (placed.isEmpty()) {
-            player.sendMessage("§cНе удалось поставить ловушку: вокруг цели нет свободного места.");
-            return false;
+
+        // Не допускаем наложения двух временных клеток: иначе восстановление
+        // одной ловушки могло бы разрушить другую.
+        for (Location location : structure) {
+            if (iceTrapBlocks.contains(location)) {
+                player.sendMessage("§cЗдесь уже действует ледяная ловушка.");
+                return false;
+            }
         }
 
-        Location effectLocation = target.getLocation();
-        effectLocation.getWorld().spawnParticle(Particle.SNOWFLAKE, effectLocation.clone().add(0, 1, 0), 110, 2, 1.5, 2, 0.06);
-        effectLocation.getWorld().playSound(effectLocation, Sound.BLOCK_GLASS_PLACE, 1.5f, 0.65f);
-        player.sendMessage("§b❄ Противник заключён в ледяную ловушку на 15 секунд!");
-        if (target instanceof Player trapped) trapped.sendMessage("§b❄ Вас поймали в ледяную ловушку на 15 секунд!");
+        for (Location location : structure) {
+            Block block = location.getBlock();
+            BlockState original = block.getState();
+            iceTrapOriginals.put(location, original);
+            iceTrapBlocks.add(location);
+            block.setType(Material.BLUE_ICE, false);
+            placed.add(location);
+        }
+
+        Location center = player.getLocation();
+        center.getWorld().spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1, 0), 140, 2.5, 2, 2.5, 0.06);
+        center.getWorld().playSound(center, Sound.BLOCK_GLASS_PLACE, 1.5f, 0.65f);
+        player.sendMessage("§b❄ Вы заключены в ледяную клетку 5×5×5 на 15 секунд!");
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> restoreIceTrap(placed), 300L);
         return true;
