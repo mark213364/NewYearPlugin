@@ -95,7 +95,10 @@ public class ProgressManager {
         data.set(base + ".name", name);
         data.set(base + ".stats." + stat, value);
         Player online = Bukkit.getPlayer(uuid);
-        if (online != null) checkAchievements(online, stat, value);
+        if (online != null) {
+            if (stat.equals("grinch_kills")) plugin.getNewYearPassManager().addXp(online, amount * 100, "победа над Гринчем");
+            checkAchievements(online, stat, value);
+        }
         else checkOfflineAchievements(uuid, stat, value);
         save();
     }
