@@ -46,6 +46,7 @@ public class GrinchManager implements Listener {
     private final File stateFile;
     private final YamlConfiguration state;
     private long lastStateSaveAt;
+    private long nextSpawnAtMillis;
 
     public GrinchManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -59,14 +60,28 @@ public class GrinchManager implements Listener {
         if (autoSpawnTask != null) autoSpawnTask.cancel();
         restoreExistingBoss();
         autoSpawnTask = null;
+        nextSpawnAtMillis = 0L;
         if (!plugin.getConfigManager().getSettings().getBoolean("grinch.auto-spawn", false)) return;
         if (getNormalWorld() == null) {
             plugin.getLogger().warning("Автоспавн Гринча включён, но обычный мир (NORMAL) не найден.");
             return;
         }
         long intervalMinutes = Math.max(10L, plugin.getConfigManager().getSettings().getLong("grinch.interval-minutes", 360L));
-        autoSpawnTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnAtConfiguredLocation,
-                20L, intervalMinutes * 60L * 20L);
+        long intervalTicks = intervalMinutes * 60L * 20L;
+        nextSpawnAtMillis = System.currentTimeMillis() + 1000L;
+        autoSpawnTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            nextSpawnAtMillis = System.currentTimeMillis() + intervalTicks * 50L;
+            spawnAtConfiguredLocation();
+        }, 20L, intervalTicks);
+    }
+
+    public long getDelaySeconds() {
+        return nextSpawnAtMillis <= 0L ? -1L : Math.max(0L, (nextSpawnAtMillis - System.currentTimeMillis()) / 1000L);
+    }
+
+    public Location getActiveBossLocation() {
+        Entity boss = bossId == null ? null : Bukkit.getEntity(bossId);
+        return boss == null || boss.isDead() ? null : boss.getLocation().clone();
     }
 
     public boolean isBoss(Entity entity) {
