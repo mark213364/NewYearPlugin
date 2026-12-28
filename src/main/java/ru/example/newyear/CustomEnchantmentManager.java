@@ -501,7 +501,8 @@ public class CustomEnchantmentManager implements Listener {
             return;
         }
 
-        if (plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.autosmelt.enabled", true)
+        if (level(tool, "web") <= 0
+                && plugin.getConfigManager().getSettings().getBoolean("custom-enchantments.enchants.autosmelt.enabled", true)
                 && level(tool, "autosmelt") > 0 && tool.getType().name().endsWith("PICKAXE")) {
             Material result = smelted(event.getBlock().getType());
             if (result != null) {
