@@ -136,12 +136,18 @@ public class GUIListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         plugin.getProgressManager().applyTitle(event.getPlayer());
         plugin.getProgressManager().claimPending(event.getPlayer());
+        java.time.LocalTime now = java.time.LocalTime.now();
+        if (now.getHour() >= 0 && now.getHour() < 5) {
+            plugin.getProgressManager().unlockSecretAchievement(event.getPlayer(), "secret_night_owl", 10);
+        }
     }
 
     @EventHandler
     public void onMobKill(EntityDeathEvent event) {
-        if (event.getEntity().getKiller() != null && !plugin.getGrinchManager().isBoss(event.getEntity())) {
+        if (event.getEntity().getKiller() != null && !plugin.getGrinchManager().isBoss(event.getEntity())
+                && !plugin.getHolidayBossManager().isBoss(event.getEntity())) {
             plugin.getProgressManager().addStat(event.getEntity().getKiller(), "kills", 1);
+            plugin.getNewYearPassManager().addXp(event.getEntity().getKiller(), 5, "убийство моба");
         }
     }
 }
