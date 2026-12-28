@@ -15,6 +15,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 public final class AuctionManager implements Listener {
@@ -45,22 +48,25 @@ public final class AuctionManager implements Listener {
         data.set("listings." + id + ".created", System.currentTimeMillis());
         data.set("listings." + id + ".item", hand.clone());
         player.getInventory().setItemInMainHand(null);
-        save();
+        if (!save()) { player.getInventory().setItemInMainHand(hand); player.sendMessage("§cНе удалось сохранить лот. Предмет возвращён."); return false; }
         player.sendMessage("§aПредмет выставлен на аукцион за §b" + format(price) + " ❄");
         return true;
     }
 
-    public void open(Player player, int page, String category) {
+    public void open(Player player, int page, String category) { open(player, page, category, ""); }
+    public void openSearch(Player player, int page, String query) { open(player, page, "Все", query); }
+    private void open(Player player, int page, String category, String query) {
         page = Math.max(0, page);
+        query = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         Inventory inv = Bukkit.createInventory(null, 54, TITLE);
-        View view = new View(page, category, false);
+        View view = new View(page, category, false, query);
         views.put(player.getUniqueId(), view);
         fillFrame(inv);
         for (int i = 0; i < CATEGORIES.size(); i++) {
             inv.setItem(i, button(i == 0 ? Material.COMPASS : Material.PAPER, "§b" + CATEGORIES.get(i),
                     i == CATEGORIES.indexOf(category) ? "§aВыбрано" : "§7Нажмите для фильтра"));
         }
-        List<String> ids = filtered(category);
+        List<String> ids = filtered(category, query);
         int start = page * ITEM_SLOTS.length;
         for (int i = 0; i < ITEM_SLOTS.length && start + i < ids.size(); i++) {
             String id = ids.get(start + i);
@@ -85,7 +91,7 @@ public final class AuctionManager implements Listener {
 
     public void openMine(Player player, int page) {
         Inventory inv = Bukkit.createInventory(null, 54, "§b❄ Мои лоты");
-        views.put(player.getUniqueId(), new View(Math.max(0, page), "Все", true));
+        views.put(player.getUniqueId(), new View(Math.max(0, page), "Все", true, ""));
         fillFrame(inv);
         List<String> ids = getPlayerListings(player.getUniqueId());
         int start = Math.max(0, page) * ITEM_SLOTS.length;
@@ -125,12 +131,12 @@ public final class AuctionManager implements Listener {
         int slot = event.getRawSlot();
         if (slot == 45) {
             if (view.mine) openMine(player, Math.max(0, view.page - 1));
-            else open(player, Math.max(0, view.page - 1), view.category);
+            else open(player, Math.max(0, view.page - 1), view.category, view.search);
             return;
         }
         if (slot == 53) {
             if (view.mine) openMine(player, view.page + 1);
-            else open(player, view.page + 1, view.category);
+            else open(player, view.page + 1, view.category, view.search);
             return;
         }
         if (view.mine) {
@@ -141,7 +147,8 @@ public final class AuctionManager implements Listener {
             if (index >= 0 && at < ids.size()) {
                 String id = ids.get(at);
                 ItemStack item = data.getItemStack("listings." + id + ".item");
-                data.set("listings." + id, null); save();
+                data.set("listings." + id, null);
+                if (!save()) { data.set("listings." + id + ".owner", player.getUniqueId().toString()); data.set("listings." + id + ".owner-name", player.getName()); data.set("listings." + id + ".item", item); player.sendMessage("§cНе удалось сохранить снятие лота."); return; }
                 if (item != null) give(player, item);
                 openMine(player, view.page);
             }
@@ -164,15 +171,23 @@ public final class AuctionManager implements Listener {
         catch (IllegalArgumentException ex) { return; }
         if (owner.equals(player.getUniqueId())) { player.sendMessage("§cНельзя купить собственный лот. Откройте «Мои лоты», чтобы снять его."); return; }
         long price = data.getLong(path + ".price");
-        if (!plugin.getSnowCoinManager().withdraw(player.getUniqueId(), price, "покупка на аукционе")) {
-            player.sendMessage("§cНедостаточно Снегокоинов."); return;
-        }
         ItemStack item = data.getItemStack(path + ".item");
         String ownerName = data.getString(path + ".owner-name", "игрок");
+        long created = data.getLong(path + ".created");
+        if (item == null || item.getType().isAir() || price <= 0) { player.sendMessage("§cЛот повреждён или недействителен."); return; }
         data.set(path, null);
-        plugin.getSnowCoinManager().deposit(owner, price, "продажа на аукционе");
-        save();
-        if (item != null) give(player, item);
+        if (!save()) {
+            data.set(path + ".owner", owner.toString()); data.set(path + ".owner-name", ownerName);
+            data.set(path + ".price", price); data.set(path + ".created", created); data.set(path + ".item", item);
+            player.sendMessage("§cПокупка отменена: не удалось сохранить аукцион."); return;
+        }
+        if (!plugin.getSnowCoinManager().transferBetween(player.getUniqueId(), owner, price, "покупка лота на аукционе")) {
+            data.set(path + ".owner", owner.toString()); data.set(path + ".owner-name", ownerName);
+            data.set(path + ".price", price); data.set(path + ".created", created); data.set(path + ".item", item);
+            if (!save()) plugin.getLogger().severe("КРИТИЧНО: не удалось восстановить лот " + id + " после неудачной оплаты.");
+            player.sendMessage("§cПокупка отменена: не удалось провести оплату."); return;
+        }
+        give(player, item);
         Player seller = Bukkit.getPlayer(owner);
         if (seller != null) seller.sendMessage("§aВаш лот куплен игроком §e" + player.getName() + "§a за §b" + format(price) + " ❄");
         player.sendMessage("§aВы купили предмет у §e" + ownerName + "§a за §b" + format(price) + " ❄");
@@ -181,13 +196,13 @@ public final class AuctionManager implements Listener {
 
     public void forget(Player player) { views.remove(player.getUniqueId()); }
 
-    private List<String> filtered(String category) {
+    private List<String> filtered(String category, String query) {
         ConfigurationSection section = data.getConfigurationSection("listings");
         if (section == null) return List.of();
         List<String> ids = new ArrayList<>(section.getKeys(false));
         ids.removeIf(id -> {
             ItemStack item = data.getItemStack("listings." + id + ".item");
-            return item == null || (!category.equals("Все") && !categoryOf(item.getType()).equals(category));
+            return item == null || (!category.equals("Все") && !categoryOf(item.getType()).equals(category)) || (!query.isBlank() && !matchesSearch(item.getType(), query));
         });
         ids.sort(Comparator.comparingLong(id -> data.getLong("listings." + id + ".created", 0L)).reversed());
         return ids;
@@ -210,6 +225,36 @@ public final class AuctionManager implements Listener {
         return "Разное";
     }
 
+    private boolean matchesSearch(Material material, String query) {
+        String q = query.toLowerCase(Locale.ROOT).replace('ё', 'е').trim();
+        if (material.name().toLowerCase(Locale.ROOT).contains(q)) return true;
+        for (String name : russianNames(material)) if (name.contains(q) || q.contains(name)) return true;
+        return false;
+    }
+    private List<String> russianNames(Material m) {
+        return switch (m) {
+            case DIAMOND, DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, DIAMOND_BLOCK -> List.of("алмаз", "алмазы", "алмазная руда", "алмазный блок");
+            case IRON_INGOT -> List.of("железо", "железный слиток", "слиток железа");
+            case IRON_ORE, DEEPSLATE_IRON_ORE, RAW_IRON, RAW_IRON_BLOCK, IRON_BLOCK -> List.of("железо", "железная руда", "железный блок", "сырая железная руда");
+            case GOLD_INGOT -> List.of("золото", "золотой слиток", "слиток золота");
+            case GOLD_ORE, DEEPSLATE_GOLD_ORE, RAW_GOLD, RAW_GOLD_BLOCK, GOLD_BLOCK -> List.of("золото", "золотая руда", "золотой блок");
+            case EMERALD, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, EMERALD_BLOCK -> List.of("изумруд", "изумруды", "изумрудная руда", "изумрудный блок");
+            case COAL, COAL_ORE, DEEPSLATE_COAL_ORE, COAL_BLOCK -> List.of("уголь", "угольная руда", "угольный блок");
+            case COPPER_INGOT, COPPER_ORE, DEEPSLATE_COPPER_ORE, RAW_COPPER, RAW_COPPER_BLOCK, COPPER_BLOCK -> List.of("медь", "медный слиток", "медная руда", "медный блок");
+            case LAPIS_LAZULI, LAPIS_ORE, DEEPSLATE_LAPIS_ORE, LAPIS_BLOCK -> List.of("лазурит", "лазуритовая руда", "блок лазурита");
+            case REDSTONE, REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE, REDSTONE_BLOCK -> List.of("редстоун", "красная пыль", "редстоуновая руда", "блок редстоуна");
+            case NETHERITE_INGOT, NETHERITE_SCRAP, ANCIENT_DEBRIS, NETHERITE_BLOCK -> List.of("незерит", "незеритовый слиток", "незеритовый лом", "древние обломки");
+            case NETHER_QUARTZ_ORE, QUARTZ, QUARTZ_BLOCK -> List.of("кварц", "кварцевая руда", "кварцевый блок");
+            case COBBLESTONE -> List.of("булыжник", "камень"); case STONE -> List.of("камень", "stone");
+            case DIRT -> List.of("земля", "дёрн", "грунт"); case SAND -> List.of("песок"); case OBSIDIAN -> List.of("обсидиан");
+            case OAK_LOG, OAK_WOOD -> List.of("дуб", "дубовое бревно", "бревно дуба"); case OAK_PLANKS -> List.of("дубовые доски", "доски дуба");
+            case SPRUCE_LOG, SPRUCE_WOOD -> List.of("ель", "еловое бревно"); case SPRUCE_PLANKS -> List.of("еловые доски");
+            case BREAD -> List.of("хлеб"); case GOLDEN_APPLE -> List.of("золотое яблоко"); case ENCHANTED_GOLDEN_APPLE -> List.of("зачарованное золотое яблоко", "чарка");
+            case DIAMOND_SWORD -> List.of("алмазный меч"); case IRON_SWORD -> List.of("железный меч"); case NETHERITE_SWORD -> List.of("незеритовый меч");
+            case DIAMOND_PICKAXE -> List.of("алмазная кирка"); case IRON_PICKAXE -> List.of("железная кирка"); case NETHERITE_PICKAXE -> List.of("незеритовая кирка");
+            default -> List.of();
+        };
+    }
     private int indexOfSlot(int slot) {
         for (int i = 0; i < ITEM_SLOTS.length; i++) if (ITEM_SLOTS[i] == slot) return i;
         return -1;
