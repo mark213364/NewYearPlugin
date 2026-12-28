@@ -59,7 +59,7 @@ public class EnchantmentGUI {
             new Vanilla("luck_of_the_sea","Морская удача","Увеличивает шанс ценной добычи при рыбалке.",3,Material.FISHING_ROD),
             new Vanilla("lure","Приманка","Уменьшает ожидание поклёвки.",3,Material.COD),
             new Vanilla("curse_of_vanishing","Проклятие утраты","Предмет исчезает после смерти владельца.",1,Material.SKELETON_SKULL),
-            new Vanilla("curse_of_binding","Проклятие несъёмности","Надетую броню нельзя снять обычным способом.",1,Material.CHAIN)
+            new Vanilla("curse_of_binding","Проклятие несъёмности","Надетую броню нельзя снять обычным способом.",1,Material.ENCHANTED_BOOK)
     );
 
     private final NewYearPlugin plugin;
