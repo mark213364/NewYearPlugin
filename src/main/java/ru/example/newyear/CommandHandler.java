@@ -130,7 +130,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 2) {
-            sender.sendMessage("§e/ny admin status|start|stop|reload|hunt|boss|trader|pass|items");
+            sender.sendMessage("§e/ny admin status|start|stop|reload|hunt|trader|pass|items");
             return;
         }
         switch (args[1].toLowerCase()) {
@@ -371,7 +371,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
         if (!admin || !args[0].equalsIgnoreCase("admin")) return out;
         if (args.length == 2) {
-            out.addAll(List.of("status", "start", "stop", "reload", "hunt", "boss", "trader", "pass", "items"));
+            out.addAll(List.of("status", "start", "stop", "reload", "hunt", "trader", "pass", "items"));
             return filter(out, args[1]);
         }
         if (args.length == 3 && (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("stop"))) {
