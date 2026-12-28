@@ -4,13 +4,16 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
-public class ProgressManager {
+public class ProgressManager implements Listener {
     private final NewYearPlugin plugin;
     private final File file;
     private final YamlConfiguration data;
@@ -71,6 +74,11 @@ public class ProgressManager {
         if (data.getBoolean(marker)) return;
         data.set(marker, true);
         addStat(player, "treasures", 1);
+    }
+
+    @EventHandler
+    public void onPlayerDeath(PlayerDeathEvent event) {
+        addStat(event.getEntity(), "deaths", 1);
     }
 
     public void addStat(Player player, String stat, int amount) {
