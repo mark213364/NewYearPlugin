@@ -61,15 +61,27 @@ public final class SnowCoinCommand implements CommandExecutor, TabCompleter {
             OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
             long amount;
             try { amount = Long.parseLong(args[2]); } catch (NumberFormatException ex) { amount = -1; }
-            if (amount < 0 || (!target.hasPlayedBefore() && !target.isOnline())) { sender.sendMessage("§cНеверный игрок или сумма."); return true; }
+            boolean setCommand = args[0].equalsIgnoreCase("set");
+            if (amount < 0 || (!setCommand && amount == 0)
+                    || (!target.hasPlayedBefore() && !target.isOnline())) {
+                sender.sendMessage("§cНеверный игрок или сумма.");
+                return true;
+            }
             var manager = plugin.getSnowCoinManager();
-            if (args[0].equalsIgnoreCase("give")) manager.deposit(target.getUniqueId(), amount, "выдано администратором");
-            else if (args[0].equalsIgnoreCase("take")) {
-                if (!manager.withdraw(target.getUniqueId(), amount, "снято администратором")) { sender.sendMessage("§cНедостаточно средств."); return true; }
+            boolean success;
+            if (args[0].equalsIgnoreCase("give")) {
+                success = manager.deposit(target.getUniqueId(), amount, "выдано администратором");
+            } else if (args[0].equalsIgnoreCase("take")) {
+                success = manager.withdraw(target.getUniqueId(), amount, "снято администратором");
             } else {
                 long current = manager.getBalance(target.getUniqueId());
-                if (amount > current) manager.deposit(target.getUniqueId(), amount - current, "установлен баланс");
-                else if (amount < current) manager.withdraw(target.getUniqueId(), current - amount, "установлен баланс");
+                success = amount == current || (amount > current
+                        ? manager.deposit(target.getUniqueId(), amount - current, "установлен баланс")
+                        : manager.withdraw(target.getUniqueId(), current - amount, "установлен баланс"));
+            }
+            if (!success) {
+                sender.sendMessage("§cНе удалось изменить баланс: проверьте сумму, баланс и возможность сохранения файла.");
+                return true;
             }
             sender.sendMessage("§aБаланс " + target.getName() + " обновлён.");
             return true;
