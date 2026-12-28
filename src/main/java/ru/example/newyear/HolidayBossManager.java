@@ -88,6 +88,7 @@ public class HolidayBossManager implements Listener {
         }
         if (location == null || location.getWorld() == null) return;
 
+        var bossSettings = plugin.getConfigManager().getSettings();
         LivingEntity entity = (LivingEntity) location.getWorld().spawnEntity(location, spec.type);
         String rarityName = bossSettings.getString("holiday-bosses.rarities." + rarity + ".name", rarity);
         String rarityColor = bossSettings.getString("holiday-bosses.rarities." + rarity + ".color", "§7");
@@ -97,7 +98,6 @@ public class HolidayBossManager implements Listener {
         if (entity instanceof Mob mob) mob.setRemoveWhenFarAway(false);
         entity.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, id.toLowerCase(Locale.ROOT));
         entity.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, rarity);
-        var bossSettings = plugin.getConfigManager().getSettings();
         String rarityPath = "holiday-bosses.rarities." + rarity;
         double healthMultiplier = Math.max(0.1, bossSettings.getDouble(rarityPath + ".health-multiplier", 1.0));
         double damageMultiplier = Math.max(0.1, bossSettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
