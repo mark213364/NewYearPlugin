@@ -10,7 +10,6 @@ import ru.example.newyear.gui.HubGUI;
 import ru.example.newyear.gui.AdminItemsGUI;
 import ru.example.newyear.gui.RouletteGUI;
 import ru.example.newyear.listeners.*;
-import ru.example.newyear.util.TextUtil;
 import ru.example.newyear.hook.NewYearPlaceholderExpansion;
 
 public class NewYearPlugin extends JavaPlugin {
@@ -47,7 +46,6 @@ public class NewYearPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        TextUtil.init(this);
         configManager = new ConfigManager(this);
         snowCoinManager = new SnowCoinManager(this);
         playerDataManager = new PlayerDataManager(this);
