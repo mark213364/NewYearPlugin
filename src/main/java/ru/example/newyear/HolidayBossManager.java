@@ -89,7 +89,9 @@ public class HolidayBossManager implements Listener {
         if (location == null || location.getWorld() == null) return;
 
         LivingEntity entity = (LivingEntity) location.getWorld().spawnEntity(location, spec.type);
-        entity.setCustomName("§l§d" + spec.name);
+        String rarityName = bossSettings.getString("holiday-bosses.rarities." + rarity + ".name", rarity);
+        String rarityColor = bossSettings.getString("holiday-bosses.rarities." + rarity + ".color", "§7");
+        entity.setCustomName("§l§d" + spec.name + " §8[" + rarityColor + rarityName + "§8]");
         entity.setCustomNameVisible(true);
         entity.setPersistent(true);
         if (entity instanceof Mob mob) mob.setRemoveWhenFarAway(false);
@@ -99,7 +101,9 @@ public class HolidayBossManager implements Listener {
         String rarityPath = "holiday-bosses.rarities." + rarity;
         double healthMultiplier = Math.max(0.1, bossSettings.getDouble(rarityPath + ".health-multiplier", 1.0));
         double damageMultiplier = Math.max(0.1, bossSettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
-        double configuredHealth = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".health", spec.health) * healthMultiplier);
+        double requestedHealth = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".health", spec.health) * healthMultiplier);
+        double configuredHealth = Math.min(1024.0, requestedHealth);
+        double damageTakenMultiplier = configuredHealth / requestedHealth;
         double configuredDamage = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".attack-damage", spec.damage) * damageMultiplier);
         var maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
         if (maxHealth != null) maxHealth.setBaseValue(configuredHealth);
@@ -121,13 +125,11 @@ public class HolidayBossManager implements Listener {
             snowman.setDerp(true);
         }
 
-        String rarityName = bossSettings.getString(rarityPath + ".name", rarity);
-        String rarityColor = bossSettings.getString(rarityPath + ".color", "§7");
         BossBar bar = Bukkit.createBossBar("§d" + spec.name + " §8[" + rarityColor + rarityName + "§8] §c" + (int) configuredHealth + " / " + (int) configuredHealth + " HP",
                 spec.color, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
         for (Player player : Bukkit.getOnlinePlayers()) bar.addPlayer(player);
-        BossState state = new BossState(id, entity, bar, new HashMap<>());
+        BossState state = new BossState(id, entity, bar, new HashMap<>(), damageTakenMultiplier);
         active.put(id, state);
         state.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(state), 40L, 40L);
         Bukkit.broadcastMessage("§6✦ §dПоявился босс: §f" + spec.name + " §8[" + rarityColor + rarityName + "§8]§d! §7Здоровье: §c" + (int) configuredHealth + " §7Урон: §c" + String.format(Locale.ROOT, "%.1f", configuredDamage) + " §7Координаты: "
@@ -269,6 +271,16 @@ public class HolidayBossManager implements Listener {
                 .orElseThrow();
     }
 
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBossDamageReduction(org.bukkit.event.entity.EntityDamageEvent event) {
+        if (!isBoss(event.getEntity())) return;
+        String id = event.getEntity().getPersistentDataContainer().get(bossKey, PersistentDataType.STRING);
+        BossState state = active.get(id);
+        if (state != null && state.damageTakenMultiplier < 1.0) {
+            event.setDamage(event.getDamage() * state.damageTakenMultiplier);
+        }
+    }
+
     @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void onBossDamage(EntityDamageByEntityEvent event) {
         if (!isBoss(event.getEntity()) || event.getFinalDamage() <= 0.0) return;
@@ -373,16 +385,18 @@ public class HolidayBossManager implements Listener {
         private final LivingEntity entity;
         private final BossBar bar;
         private final Map<UUID, Double> damage;
+        private final double damageTakenMultiplier;
         private final Map<UUID, Integer> deathsAtFirstHit = new HashMap<>();
         private BukkitTask task;
         private int ticks;
         private int phase = 1;
 
-        private BossState(String id, LivingEntity entity, BossBar bar, Map<UUID, Double> damage) {
+        private BossState(String id, LivingEntity entity, BossBar bar, Map<UUID, Double> damage, double damageTakenMultiplier) {
             this.id = id;
             this.entity = entity;
             this.bar = bar;
             this.damage = damage;
+            this.damageTakenMultiplier = damageTakenMultiplier;
         }
     }
 }
