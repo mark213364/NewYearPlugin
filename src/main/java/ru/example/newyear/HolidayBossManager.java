@@ -281,6 +281,7 @@ public class HolidayBossManager implements Listener {
                 };
                 plugin.getProgressManager().addStat(player, stat, 1);
                 plugin.getNewYearPassManager().addXp(player, 100, "победа над боссом");
+                plugin.getSnowCoinManager().rewardPlayer(player, plugin.getSnowCoinManager().reward("bosses." + id), "победа над боссом");
                 give(player, new ItemStack(Material.EMERALD, 8));
                 give(player, new ItemStack(id.equals("krampus") ? Material.CRYING_OBSIDIAN
                         : id.equals("tree") ? Material.DARK_OAK_SAPLING : Material.BLUE_ICE, 2));
