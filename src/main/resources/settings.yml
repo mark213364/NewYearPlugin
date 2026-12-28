@@ -769,7 +769,7 @@ artifacts:
     frost:
       name: "Сфера вечной стужи"
       rarity: "Легендарная"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Холод древних времён застыл внутри этой сферы."
       attributes:
         MOVEMENT_SPEED: 0.04
@@ -780,7 +780,7 @@ artifacts:
     snow_spirit:
       name: "Сфера снежного духа"
       rarity: "Эпическая"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Лёгкая, как первый снег, и полная зимней энергии."
       attributes:
         MOVEMENT_SPEED: 0.06
@@ -790,7 +790,7 @@ artifacts:
     wind:
       name: "Сфера ветрового странника"
       rarity: "Эпическая"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Ветер помогает своему владельцу двигаться быстрее."
       attributes:
         MOVEMENT_SPEED: 0.08
@@ -802,7 +802,7 @@ artifacts:
     quartz:
       name: "Сфера кварцевой стойкости"
       rarity: "Редкая"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Кварцевая оболочка укрепляет защиту владельца."
       attributes:
         ARMOR: 2
@@ -812,7 +812,7 @@ artifacts:
     moon:
       name: "Сфера лунного света"
       rarity: "Редкая"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Свет луны помогает видеть даже в глубокой темноте."
       attributes:
         MOVEMENT_SPEED: 0.03
@@ -823,7 +823,7 @@ artifacts:
     pure_energy:
       name: "Сфера чистой энергии"
       rarity: "Эпическая"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Чистая энергия поддерживает жизненные силы."
       attributes:
         MAX_HEALTH: 2
@@ -833,7 +833,7 @@ artifacts:
     pearl:
       name: "Сфера древней жемчужины"
       rarity: "Легендарная"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Древняя жемчужина хранит силу глубин."
       attributes:
         ARMOR: 1
@@ -844,7 +844,7 @@ artifacts:
     ice_heart:
       name: "Сфера ледяного сердца"
       rarity: "Легендарная"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Непоколебимое ледяное сердце защищает от опасностей."
       attributes:
         MAX_HEALTH: 2
@@ -854,7 +854,7 @@ artifacts:
     golem:
       name: "Сфера каменного голема"
       rarity: "Легендарная"
-      slot: "Слот головы"
+      slot: "Любая рука"
       description: "Тяжёлая сила камня делает владельца почти незыблемым."
       attributes:
         ARMOR: 3
@@ -867,7 +867,7 @@ artifacts:
     ember_talisman:
       name: "Талисман тлеющего угля"
       rarity: "Редкий"
-      slot: "Вторая рука"
+      slot: "Любая рука"
       description: "Тёплый оберег защищает от пламени."
       attributes:
         MAX_HEALTH: 1
@@ -877,7 +877,7 @@ artifacts:
     swift_talisman:
       name: "Талисман быстрого шага"
       rarity: "Эпический"
-      slot: "Вторая рука"
+      slot: "Любая рука"
       description: "Оберег ветра ускоряет движения."
       attributes:
         MOVEMENT_SPEED: 0.05
@@ -887,7 +887,7 @@ artifacts:
     guardian_talisman:
       name: "Талисман хранителя"
       rarity: "Легендарный"
-      slot: "Вторая рука"
+      slot: "Любая рука"
       description: "Древний знак усиливает защиту."
       attributes:
         ARMOR: 2
@@ -898,7 +898,7 @@ artifacts:
     fortune_talisman:
       name: "Талисман удачи"
       rarity: "Редкий"
-      slot: "Вторая рука"
+      slot: "Любая рука"
       description: "Небольшой оберег, наполненный удачей."
       attributes:
         LUCK: 1
