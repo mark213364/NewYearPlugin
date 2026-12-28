@@ -72,6 +72,13 @@ public class PotionManager {
             }
         }
         meta.getPersistentDataContainer().set(potionKey, PersistentDataType.STRING, id);
+        boolean stackingEnabled = plugin.getConfigManager().getSettings().getBoolean("potion-stacking.enabled",
+                config.getBoolean("enabled", true));
+        if (stackingEnabled) {
+            int stackLimit = plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size",
+                    config.getInt("max-stack-size", 64));
+            meta.setMaxStackSize(Math.max(1, Math.min(99, stackLimit)));
+        }
         item.setItemMeta(meta);
         return item;
     }
