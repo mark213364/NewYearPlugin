@@ -73,6 +73,34 @@ public final class WinterTraderManager implements Listener {
         spawnTask = Bukkit.getScheduler().runTaskLater(plugin, this::spawnTrader, randomIntervalTicks());
     }
 
+    public boolean spawnNow() {
+        if (activeTraders.stream().anyMatch(Villager::isValid)) return false;
+        if (spawnTask != null) spawnTask.cancel();
+        spawnTask = null;
+        spawnTrader();
+        return activeTraders.stream().anyMatch(Villager::isValid);
+    }
+
+    public Location getActiveLocation() {
+        return activeTraders.stream().filter(Villager::isValid).findFirst()
+                .map(villager -> villager.getLocation().clone()).orElse(null);
+    }
+
+    public boolean removeActiveTrader() {
+        if (expiryTask != null) expiryTask.cancel();
+        expiryTask = null;
+        boolean removed = false;
+        for (Villager villager : new ArrayList<>(activeTraders)) {
+            if (villager.isValid()) {
+                removeTrader(villager, true);
+                removed = true;
+            } else {
+                activeTraders.remove(villager);
+            }
+        }
+        return removed;
+    }
+
     private void spawnTrader() {
         Location location = findSpawnLocation();
         if (location == null) {
