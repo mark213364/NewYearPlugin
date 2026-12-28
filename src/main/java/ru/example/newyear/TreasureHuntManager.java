@@ -62,6 +62,7 @@ public class TreasureHuntManager {
     private final File stateFile;
     private final YamlConfiguration savedState;
     private long expiryAtMillis;
+    private long nextSpawnAtMillis;
 
     public TreasureHuntManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -79,8 +80,12 @@ public class TreasureHuntManager {
         }
         long interval = Math.max(1L,
                 plugin.getConfigManager().getSettings().getLong("treasure-hunt.interval-minutes", 30L));
-        scheduleTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> spawnEvent(),
-                interval * 60L * 20L, interval * 60L * 20L);
+        long intervalTicks = interval * 60L * 20L;
+        nextSpawnAtMillis = System.currentTimeMillis() + intervalTicks * 50L;
+        scheduleTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            nextSpawnAtMillis = System.currentTimeMillis() + intervalTicks * 50L;
+            spawnEvent();
+        }, intervalTicks, intervalTicks);
         plugin.getLogger().info("Treasure Hunt scheduled every " + interval + " minutes.");
     }
 
@@ -89,6 +94,11 @@ public class TreasureHuntManager {
             scheduleTask.cancel();
             scheduleTask = null;
         }
+    }
+
+    public long getDelaySeconds() {
+        return nextSpawnAtMillis <= 0L || scheduleTask == null ? -1L
+                : Math.max(0L, (nextSpawnAtMillis - System.currentTimeMillis()) / 1000L);
     }
 
     public boolean isActive() {
