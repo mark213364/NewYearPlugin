@@ -25,6 +25,7 @@ public class PotionManager {
     }
 
     public List<String> getEnabledIds() {
+        if (!plugin.getPotionsConfig().getBoolean("enabled", true)) return List.of();
         ConfigurationSection section = plugin.getPotionsConfig().getConfigurationSection("custom-potions");
         if (section == null) return List.of();
         List<String> ids = new ArrayList<>();
@@ -37,7 +38,7 @@ public class PotionManager {
     public ItemStack createPotion(String id) {
         String path = "custom-potions." + id;
         var config = plugin.getPotionsConfig();
-        if (!config.getBoolean(path + ".enabled", true)) return null;
+        if (!config.getBoolean("enabled", true) || !config.getBoolean(path + ".enabled", true)) return null;
         Material material = Material.matchMaterial(config.getString(path + ".material", "POTION"));
         if (material != Material.POTION && material != Material.SPLASH_POTION
                 && material != Material.LINGERING_POTION) {
