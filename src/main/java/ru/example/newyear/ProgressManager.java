@@ -250,18 +250,106 @@ public class ProgressManager {
 
     public void applyTitle(Player player) {
         updatePrestige(player);
-        int prestige = data.getInt("players." + player.getUniqueId() + ".prestige", 0);
-        String title = switch (prestige) {
-            case 6 -> "§4[§cАбсолют праздника§4] ";
-            case 5 -> "§b[§3Ледяной властелин§b] ";
-            case 4 -> "§6[§eПовелитель зимы§6] ";
-            case 3 -> "§6[§eЛегенда зимы§6] ";
-            case 2 -> "§2[§aГроза Гринча§2] ";
-            case 1 -> "§b[§3Ветеран§b] ";
-            default -> "";
+        UUID uuid = player.getUniqueId();
+        String id = data.getString("players." + uuid + ".equipped_title", "");
+        String prefix = isTitleUnlocked(uuid, id) ? getTitlePrefix(id) : "";
+        player.setPlayerListName(prefix + player.getName());
+        player.setDisplayName(prefix + player.getName());
+    }
+
+    private String getTitlePrefix(String id) {
+        String name = getTitleDisplayName(id);
+        String color = switch (id) {
+            case "veteran", "snow_fighter" -> "§b";
+            case "grinch_hunter", "tree_savior" -> "§2";
+            case "frost_lord", "snow_king" -> "§3";
+            case "holiday_absolute", "secret_keeper" -> "§d";
+            case "treasure_seeker" -> "§6";
+            case "krampus_slayer" -> "§c";
+            default -> "§7";
         };
-        player.setPlayerListName(title + player.getName());
-        player.setDisplayName(title + player.getName());
+        return color + "[" + name + "] §r";
+    }
+
+    public List<String> getTitleIds() {
+        return List.of("veteran", "grinch_hunter", "winter_legend", "frost_lord",
+                "holiday_absolute", "treasure_seeker", "snow_fighter", "snow_king",
+                "secret_keeper", "krampus_slayer", "tree_savior");
+    }
+
+    public String getTitleDisplayName(String id) {
+        return switch (id) {
+            case "veteran" -> "Ветеран";
+            case "grinch_hunter" -> "Гроза Гринча";
+            case "winter_legend" -> "Легенда зимы";
+            case "frost_lord" -> "Ледяной властелин";
+            case "holiday_absolute" -> "Абсолют праздника";
+            case "treasure_seeker" -> "Искатель сокровищ";
+            case "snow_fighter" -> "Снежный боец";
+            case "snow_king" -> "Король снежной арены";
+            case "secret_keeper" -> "Хранитель тайн";
+            case "krampus_slayer" -> "Победитель Крампуса";
+            case "tree_savior" -> "Спаситель ёлки";
+            default -> "Неизвестный титул";
+        };
+    }
+
+    public String getTitleRequirement(String id) {
+        return switch (id) {
+            case "veteran" -> "Совершить 50 убийств";
+            case "grinch_hunter" -> "Победить Гринча хотя бы 1 раз";
+            case "winter_legend" -> "Получить престиж 3";
+            case "frost_lord" -> "Получить престиж 5";
+            case "holiday_absolute" -> "Получить престиж 6";
+            case "treasure_seeker" -> "Открыть 10 праздничных сундуков";
+            case "snow_fighter" -> "Набрать 100 попаданий в снежном бою";
+            case "snow_king" -> "Набрать 1000 попаданий в снежном бою";
+            case "secret_keeper" -> "Открыть 5 секретных достижений";
+            case "krampus_slayer" -> "Победить Крампуса";
+            case "tree_savior" -> "Победить Проклятую ёлку";
+            default -> "Условие не задано";
+        };
+    }
+
+    public boolean isTitleUnlocked(UUID uuid, String id) {
+        if (id == null || id.isBlank()) return false;
+        return switch (id) {
+            case "veteran" -> getStat(uuid, "kills") >= 50;
+            case "grinch_hunter" -> getStat(uuid, "grinch_kills") >= 1;
+            case "winter_legend" -> getPrestige(uuid) >= 3;
+            case "frost_lord" -> getPrestige(uuid) >= 5;
+            case "holiday_absolute" -> getPrestige(uuid) >= 6;
+            case "treasure_seeker" -> getStat(uuid, "treasures") >= 10;
+            case "snow_fighter" -> getStat(uuid, "snow_hits") >= 100;
+            case "snow_king" -> getStat(uuid, "snow_hits") >= 1000;
+            case "secret_keeper" -> getUnlockedSecretAchievementCount(uuid) >= 5;
+            case "krampus_slayer" -> getStat(uuid, "krampus_kills") >= 1;
+            case "tree_savior" -> getStat(uuid, "cursed_tree_kills") >= 1;
+            default -> false;
+        };
+    }
+
+    public int getUnlockedSecretAchievementCount(UUID uuid) {
+        int count = 0;
+        for (String id : List.of("secret_midnight", "secret_no_damage", "secret_hidden_gift",
+                "secret_boss_chain", "secret_snowstorm")) {
+            if (hasAchievement(uuid, id)) count++;
+        }
+        return count;
+    }
+
+    public boolean equipTitle(Player player, String id) {
+        UUID uuid = player.getUniqueId();
+        if (!isTitleUnlocked(uuid, id)) return false;
+        data.set("players." + uuid + ".equipped_title", id);
+        applyTitle(player);
+        save();
+        return true;
+    }
+
+    public String getEquippedTitle(UUID uuid) {
+        String id = data.getString("players." + uuid + ".equipped_title", "");
+        return isTitleUnlocked(uuid, id) ? getTitleDisplayName(id) : "";
     }
 
     public int getStat(UUID uuid, String stat) {
@@ -281,15 +369,7 @@ public class ProgressManager {
     }
 
     public String getTitle(UUID uuid) {
-        return switch (getPrestige(uuid)) {
-            case 6 -> "Абсолют праздника";
-            case 5 -> "Ледяной властелин";
-            case 4 -> "Повелитель зимы";
-            case 3 -> "Легенда зимы";
-            case 2 -> "Гроза Гринча";
-            case 1 -> "Ветеран";
-            default -> "";
-        };
+        return getEquippedTitle(uuid);
     }
 
     public List<String> getAchievementIds() {
