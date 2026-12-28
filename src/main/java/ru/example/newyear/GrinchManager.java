@@ -364,6 +364,10 @@ public class GrinchManager implements Listener {
             int diamonds = rank == 1 ? Math.max(0, rewards.getInt(rewardPath + "first-place-diamonds", 3)) : 0;
             boolean goldenGift = uuid.equals(goldenWinner);
             plugin.getProgressManager().addStat(uuid, playerName, "grinch_kills", 1);
+            long snowcoins = plugin.getSnowCoinManager().reward("bosses.grinch");
+            if (snowcoins > 0 && plugin.getSnowCoinManager().deposit(uuid, snowcoins, "участие в победе над Гринчем")) {
+                if (player != null && player.isOnline()) player.sendMessage("§b+" + String.format(Locale.ROOT, "%,d", snowcoins) + " ❄ Снегокоинов §7(победа над Гринчем)");
+            }
             if (player != null && player.isOnline()) {
                 give(player, new ItemStack(Material.EMERALD, emeralds));
                 give(player, new ItemStack(Material.EXPERIENCE_BOTTLE, bottles));
