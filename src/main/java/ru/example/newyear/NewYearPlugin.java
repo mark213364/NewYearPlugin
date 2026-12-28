@@ -8,6 +8,7 @@ import ru.example.newyear.gui.EnchantmentGUI;
 import ru.example.newyear.gui.ExchangeGUI;
 import ru.example.newyear.gui.GoldenRouletteGUI;
 import ru.example.newyear.gui.HubGUI;
+import ru.example.newyear.gui.AdminItemsGUI;
 import ru.example.newyear.gui.RouletteGUI;
 import ru.example.newyear.listeners.*;
 import ru.example.newyear.util.TextUtil;
@@ -41,6 +42,7 @@ public class NewYearPlugin extends JavaPlugin {
     private SnowCoinManager snowCoinManager;
     private AuctionManager auctionManager;
     private SidebarManager sidebarManager;
+    private AdminItemsGUI adminItemsGUI;
 
     @Override
     public void onEnable() {
@@ -66,6 +68,7 @@ public class NewYearPlugin extends JavaPlugin {
         goldenRouletteGUI = new GoldenRouletteGUI(this);
         grinchManager = new GrinchManager(this);
         hubGUI = new HubGUI(this);
+        adminItemsGUI = new AdminItemsGUI(this);
         winterWeatherManager = new WinterWeatherManager(this);
         customEnchantmentManager = new CustomEnchantmentManager(this);
         enchantmentGUI = new EnchantmentGUI(this);
@@ -166,4 +169,5 @@ public class NewYearPlugin extends JavaPlugin {
     public SnowCoinManager getSnowCoinManager() { return snowCoinManager; }
     public AuctionManager getAuctionManager() { return auctionManager; }
     public SidebarManager getSidebarManager() { return sidebarManager; }
+    public AdminItemsGUI getAdminItemsGUI() { return adminItemsGUI; }
 }
