@@ -58,11 +58,7 @@ public class GoldenRouletteGUI {
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             step[0]++;
             selected[0] = rollReward();
-            Material iconMaterial = rewardMaterial(selected[0]);
-            ItemStack icon = new ItemStack(iconMaterial);
-            ItemMeta meta = icon.getItemMeta();
-            meta.setDisplayName("§e" + selected[0]);
-            icon.setItemMeta(meta);
+            ItemStack icon = createRewardPreview(selected[0]);
             rollingInventory.setItem(13, icon);
             if (step[0] >= Math.max(1, plugin.getConfigManager().getSettings().getInt("golden-roulette.spin-steps", 22))) {
                 BukkitTask current = spins.remove(player.getUniqueId());
@@ -92,6 +88,63 @@ public class GoldenRouletteGUI {
         return "diamond";
     }
 
+    private ItemStack createRewardPreview(String rewardId) {
+        String path = "golden-roulette.rewards." + rewardId;
+        var settings = plugin.getConfigManager().getSettings();
+        String type = settings.getString(path + ".type", "").toLowerCase(Locale.ROOT);
+        String potionId = settings.getString(path + ".potion-id", "");
+        ItemStack preview = null;
+        if (type.equals("artifact")) {
+            preview = plugin.getArtifactManager().createItem(settings.getString(path + ".artifact-id", ""));
+        } else if (type.equals("special-item")) {
+            String id = settings.getString(path + ".item-id", "");
+            if (id.equals("mega_bulldozer")) preview = plugin.getCustomEnchantmentManager().createMegaBulldozer();
+            else if (id.equals("gods_touch")) preview = plugin.getCustomEnchantmentManager().createGodsTouch();
+        } else if (type.equals("tier-tnt")) {
+            preview = plugin.getTierTntManager().createItem(settings.getString(path + ".tier", "white"), 1);
+        } else if (!potionId.isBlank()) {
+            preview = plugin.getPotionManager().createPotion(potionId);
+        }
+        if (preview == null) preview = new ItemStack(rewardMaterial(rewardId));
+        ItemMeta meta = preview.getItemMeta();
+        if (meta != null) {
+            String display = settings.getString(path + ".display-name", russianRewardName(rewardId));
+            meta.setDisplayName("§e" + display);
+            preview.setItemMeta(meta);
+        }
+        return preview;
+    }
+
+    private String russianRewardName(String id) {
+        return switch (id) {
+            case "nether_star" -> "Звезда Незера";
+            case "trident" -> "Трезубец";
+            case "netherite_ingot" -> "Незеритовый слиток";
+            case "enchanted_golden_apple" -> "Зачарованное золотое яблоко";
+            case "diamond_block" -> "Алмазный блок";
+            case "totem" -> "Тотем бессмертия";
+            case "emerald_block" -> "Изумрудный блок";
+            case "diamond" -> "Алмазы";
+            case "frost_rage_potion" -> "Эликсир ледяной ярости";
+            case "winter_guard_potion" -> "Настой зимнего стража";
+            case "hunter_focus_potion" -> "Зелье охотничьего фокуса";
+            case "swift_wind_potion" -> "Настой быстрого ветра";
+            case "miner_blessing_potion" -> "Благословение шахтёра";
+            case "deep_breath_potion" -> "Дыхание глубин";
+            case "healing_mist_potion" -> "Целебный туман";
+            case "snow_runner_potion" -> "Эликсир снежного следопыта";
+            case "guardian_ward_potion" -> "Оберег хранителя";
+            case "lucky_harvest_potion" -> "Настой удачной добычи";
+            case "ember_resolve_potion" -> "Решимость углей";
+            case "night_scout_potion" -> "Зелье ночного разведчика";
+            case "mega_bulldozer" -> "Мега-Бульдозер";
+            case "gods_touch" -> "Божье касание";
+            case "tnt_tier_white" -> "Белый динамит";
+            case "tnt_tier_black" -> "Чёрный динамит";
+            default -> id.replace('_', ' ');
+        };
+    }
+
     private Material rewardMaterial(String key) {
         String path = "golden-roulette.rewards." + key;
         Material material = Material.matchMaterial(plugin.getConfigManager().getSettings().getString(path + ".material", "POTION"));
@@ -115,7 +168,10 @@ public class GoldenRouletteGUI {
         String rewardType = plugin.getConfigManager().getSettings().getString(path + ".type", "").toLowerCase(java.util.Locale.ROOT);
         String potionId = plugin.getConfigManager().getSettings().getString(path + ".potion-id", "");
         ItemStack item;
-        if (rewardType.equals("tier-tnt")) {
+        if (rewardType.equals("artifact")) {
+            String artifactId = plugin.getConfigManager().getSettings().getString(path + ".artifact-id", "");
+            item = plugin.getArtifactManager().createItem(artifactId);
+        } else if (rewardType.equals("tier-tnt")) {
             String tier = plugin.getConfigManager().getSettings().getString(path + ".tier", "white");
             item = plugin.getTierTntManager().createItem(tier, getRewardAmount(rewardId));
         } else if (rewardType.equals("special-item")) {
