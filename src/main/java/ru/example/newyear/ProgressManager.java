@@ -350,8 +350,8 @@ public class ProgressManager {
 
     public int getUnlockedSecretAchievementCount(UUID uuid) {
         int count = 0;
-        for (String id : List.of("secret_midnight", "secret_no_damage", "secret_hidden_gift",
-                "secret_boss_chain", "secret_snowstorm")) {
+        for (String id : List.of("secret_first_boss", "secret_boss_trio", "secret_night_owl",
+                "secret_hoarder", "secret_archivist")) {
             if (hasAchievement(uuid, id)) count++;
         }
         return count;
