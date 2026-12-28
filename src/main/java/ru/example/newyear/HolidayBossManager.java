@@ -48,6 +48,11 @@ public class HolidayBossManager implements Listener {
         return state != null && state.entity != null && !state.entity.isDead();
     }
 
+    public Location getBossLocation(String id) {
+        BossState state = active.get(id);
+        return state == null || state.entity == null || state.entity.isDead() ? null : state.entity.getLocation().clone();
+    }
+
     public boolean isBoss(Entity entity) {
         return entity != null && entity.getPersistentDataContainer().has(bossKey, PersistentDataType.STRING);
     }
