@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -160,7 +161,7 @@ public final class AuctionManager implements Listener {
         if (slot == 48) {
             int current = CATEGORIES.indexOf(view.category);
             if (current < 0) current = 0;
-            int direction = event.isRightClick() ? -1 : 1;
+            int direction = event.getClick() == ClickType.RIGHT ? -1 : 1;
             int next = (current + direction + CATEGORIES.size()) % CATEGORIES.size();
             open(player, 0, CATEGORIES.get(next), view.search);
             return;
