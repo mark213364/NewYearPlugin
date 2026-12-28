@@ -95,15 +95,26 @@ public class HubGUI {
     }
 
     public void openPrestige(Player player) {
-        Inventory inv = Bukkit.createInventory(null, 27, "§0✧ Престиж и титулы");
+        Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Выбор титула");
         register(inv, "prestige");
-        int prestige = plugin.getProgressManager().getPrestige(player.getUniqueId());
-        inv.setItem(13, item(Material.GOLDEN_HELMET, "§6Ваш престиж: §e" + prestige,
-                "§7Титул меняется автоматически по мере прогресса.",
-                "§bВетеран — 50 убийств",
-                "§aГроза Гринча — победа над Гринчем",
-                "§eЛегенда зимы — 5 побед над Гринчем"));
-        inv.setItem(22, item(Material.ARROW, "§eНазад"));
+        var progress = plugin.getProgressManager();
+        int prestige = progress.getPrestige(player.getUniqueId());
+        inv.setItem(4, item(Material.GOLDEN_HELMET, "§6Престиж: §e" + prestige,
+                "§7Титул выбирается вручную.",
+                "§7Закрытые титулы нельзя экипировать."));
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22};
+        for (int i = 0; i < progress.getTitleIds().size() && i < slots.length; i++) {
+            String id = progress.getTitleIds().get(i);
+            boolean unlocked = progress.isTitleUnlocked(player.getUniqueId(), id);
+            boolean equipped = progress.getEquippedTitle(player.getUniqueId())
+                    .equals(progress.getTitleDisplayName(id));
+            inv.setItem(slots[i], item(unlocked ? (equipped ? Material.NETHER_STAR : Material.NAME_TAG) : Material.BARRIER,
+                    (unlocked ? "§a" : "§c") + progress.getTitleDisplayName(id) + (equipped ? " §e(надет)" : ""),
+                    unlocked ? "§aОткрыт" : "§cЗакрыт",
+                    "§7Получение: §f" + progress.getTitleRequirement(id),
+                    unlocked ? "§eНажмите, чтобы экипировать" : "§8Сначала выполните условие"));
+        }
+        inv.setItem(49, item(Material.ARROW, "§eНазад"));
         player.openInventory(inv);
     }
 
@@ -148,7 +159,24 @@ public class HubGUI {
             player.closeInventory();
             return;
         }
-        if (slot == 49 || (view.equals("prestige") && slot == 22) || (view.equals("events") && slot == 22)) {
+        if (view.equals("prestige")) {
+            if (slot == 49) { openMain(player); return; }
+            int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22};
+            var ids = plugin.getProgressManager().getTitleIds();
+            for (int i = 0; i < slots.length && i < ids.size(); i++) {
+                if (slots[i] != slot) continue;
+                String id = ids.get(i);
+                if (plugin.getProgressManager().equipTitle(player, id)) {
+                    player.sendMessage("§aВы экипировали титул: §f" + plugin.getProgressManager().getTitleDisplayName(id));
+                } else {
+                    player.sendMessage("§cЭтот титул закрыт. §7Получение: " + plugin.getProgressManager().getTitleRequirement(id));
+                }
+                openPrestige(player);
+                return;
+            }
+            return;
+        }
+        if (slot == 49 || (view.equals("events") && slot == 22)) {
             openMain(player);
             return;
         }
