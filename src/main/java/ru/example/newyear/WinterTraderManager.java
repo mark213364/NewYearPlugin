@@ -56,7 +56,16 @@ public final class WinterTraderManager implements Listener {
     }
 
     public void start() {
-        if (!plugin.getConfigManager().getSettings().getBoolean("winter-trader.enabled", true)) return;
+        if (spawnTask != null) spawnTask.cancel();
+        spawnTask = null;
+        if (!plugin.getConfigManager().getSettings().getBoolean("winter-trader.enabled", true)) {
+            removeActiveTrader();
+            return;
+        }
+        if (activeTraders.stream().anyMatch(Villager::isValid)) {
+            scheduleNext();
+            return;
+        }
         long delay = randomIntervalTicks();
         spawnTask = Bukkit.getScheduler().runTaskLater(plugin, this::spawnTrader, delay);
     }
