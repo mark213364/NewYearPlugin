@@ -62,7 +62,7 @@ public final class SnowCoinManager {
 
     public boolean transfer(Player from, Player to, long amount) {
         if (from.equals(to) || amount <= 0) return false;
-        long fee = Math.max(0L, plugin.getConfigManager().getSettings().getLong("snowcoin.transfer-fee", 0L));
+        long fee = Math.max(0L, config.getLong("transfer-fee", 0L));
         return transferWithFee(from.getUniqueId(), to.getUniqueId(), amount, fee,
                 "перевод игроку " + to.getName(), "перевод от " + from.getName());
     }
