@@ -193,7 +193,7 @@ public final class AuctionManager implements Listener {
         Player seller = Bukkit.getPlayer(owner);
         if (seller != null) seller.sendMessage("§aВаш лот куплен игроком §e" + player.getName() + "§a за §b" + format(price) + " ❄");
         player.sendMessage("§aВы купили предмет у §e" + ownerName + "§a за §b" + format(price) + " ❄");
-        open(player, view.page, view.category);
+        open(player, view.page, view.category, view.search);
     }
 
     public void forget(Player player) { views.remove(player.getUniqueId()); }
@@ -280,9 +280,20 @@ public final class AuctionManager implements Listener {
 
     private String format(long value) { return String.format("%,d", value); }
 
-    private void save() {
-        try { data.save(file); } catch (IOException ex) { plugin.getLogger().severe("Не удалось сохранить auction.yml: " + ex.getMessage()); }
+    private boolean save() {
+        File temp = new File(file.getParentFile(), file.getName() + ".tmp");
+        try {
+            Files.createDirectories(file.getParentFile().toPath());
+            data.save(temp);
+            try { Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+            catch (AtomicMoveNotSupportedException ex) { Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+            return true;
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Не удалось сохранить auction.yml: " + ex.getMessage());
+            try { Files.deleteIfExists(temp.toPath()); } catch (IOException ignored) { }
+            return false;
+        }
     }
 
-    private record View(int page, String category, boolean mine) { }
+    private record View(int page, String category, boolean mine, String search) { }
 }
