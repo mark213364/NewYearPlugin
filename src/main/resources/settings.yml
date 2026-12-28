@@ -630,6 +630,21 @@ treasure-hunt:
       amount-max: 3
       pool: rare
 
+    tnt_tier_white:
+      type: tier-tnt
+      tier: white
+      weight: 8
+      amount-min: 4
+      amount-max: 6
+      pool: epic
+    tnt_tier_black:
+      type: tier-tnt
+      tier: black
+      weight: 4
+      amount-min: 2
+      amount-max: 4
+      pool: epic
+
     zombie_spawner:
       type: spawner
       material: SPAWNER
@@ -1240,6 +1255,21 @@ golden-roulette:
       item-id: gods_touch
       weight: 2
       amount: 1
+
+    tnt_tier_white:
+      material: TNT
+      type: tier-tnt
+      tier: white
+      weight: 4
+      amount-min: 2
+      amount-max: 4
+    tnt_tier_black:
+      material: TNT
+      type: tier-tnt
+      tier: black
+      weight: 2
+      amount-min: 1
+      amount-max: 2
 
 
 # Награды за достижения (количество изумрудов).
