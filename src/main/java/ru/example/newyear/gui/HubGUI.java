@@ -103,7 +103,7 @@ public class HubGUI {
         inv.setItem(4, item(Material.GOLDEN_HELMET, "§6Престиж: §e" + prestige,
                 "§7Титул выбирается вручную.",
                 "§7Закрытые титулы нельзя экипировать."));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
         for (int i = 0; i < progress.getTitleIds().size() && i < slots.length; i++) {
             String id = progress.getTitleIds().get(i);
             boolean unlocked = progress.isTitleUnlocked(player.getUniqueId(), id);
