@@ -103,7 +103,7 @@ public class HubGUI {
         inv.setItem(4, item(Material.GOLDEN_HELMET, "§6Престиж: §e" + prestige,
                 "§7Титул выбирается вручную.",
                 "§7Закрытые титулы нельзя экипировать."));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22};
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
         for (int i = 0; i < progress.getTitleIds().size() && i < slots.length; i++) {
             String id = progress.getTitleIds().get(i);
             boolean unlocked = progress.isTitleUnlocked(player.getUniqueId(), id);
@@ -120,7 +120,7 @@ public class HubGUI {
     }
 
     public void openPass(Player player) {
-        Inventory inv = Bukkit.createInventory(null, 27, "§0✧ Новогодний пропуск");
+        Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Новогодний пропуск");
         register(inv, "pass");
         var pass = plugin.getNewYearPassManager();
         int level = pass.getLevel(player.getUniqueId());
@@ -130,10 +130,25 @@ public class HubGUI {
                 "§7Опыт: §b" + progress + "§7/§b" + next,
                 "§7Бесплатная ветка доступна всем.",
                 "§dПремиум-ветка: " + (pass.isPremium(player.getUniqueId()) ? "§aоткрыта" : "§cзакрыта")));
-        inv.setItem(11, item(Material.EMERALD, "§aЗабрать бесплатные награды", "§7Забрать все доступные уровни"));
-        inv.setItem(15, item(Material.DIAMOND, "§dЗабрать премиум-награды",
-                pass.isPremium(player.getUniqueId()) ? "§7Забрать все доступные уровни" : "§cПремиум-ветка не открыта"));
-        inv.setItem(22, item(Material.ARROW, "§eНазад"));
+        int[] levelSlots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
+                28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 45, 46};
+        for (int i = 0; i < 30; i++) {
+            int tier = i + 1;
+            boolean reached = level >= tier;
+            boolean freeClaimed = pass.isClaimed(player.getUniqueId(), tier, false);
+            boolean premiumClaimed = pass.isClaimed(player.getUniqueId(), tier, true);
+            Material icon = freeClaimed && (!pass.isPremium(player.getUniqueId()) || premiumClaimed)
+                    ? Material.NETHER_STAR : reached ? Material.EMERALD_BLOCK : Material.GRAY_STAINED_GLASS_PANE;
+            inv.setItem(levelSlots[i], item(icon, (reached ? "§a" : "§7") + "Уровень " + tier,
+                    "§aБесплатно: " + (freeClaimed ? "получено" : "2+" + tier / 2 + " изумрудов"),
+                    "§dПремиум: " + (premiumClaimed ? "получено" : "золото / алмазы"),
+                    reached ? "§eЛКМ — забрать бесплатно" : "§cУровень ещё закрыт",
+                    pass.isPremium(player.getUniqueId()) ? "§eПКМ — забрать премиум" : "§8Премиум закрыт"));
+        }
+        inv.setItem(47, item(Material.EMERALD, "§aЗабрать все бесплатные награды"));
+        inv.setItem(48, item(Material.DIAMOND, "§dЗабрать все премиум-награды",
+                pass.isPremium(player.getUniqueId()) ? "§7Забрать доступные уровни" : "§cПремиум-ветка не открыта"));
+        inv.setItem(49, item(Material.ARROW, "§eНазад"));
         player.openInventory(inv);
     }
 
@@ -172,6 +187,10 @@ public class HubGUI {
     }
 
     public void handleClick(Player player, Inventory inv, int slot) {
+        handleClick(player, inv, slot, false);
+    }
+
+    public void handleClick(Player player, Inventory inv, int slot, boolean rightClick) {
         String view = views.get(inv);
         if (view == null) return;
         if (view.equals("main") && slot == 49) {
@@ -196,13 +215,26 @@ public class HubGUI {
             return;
         }
         if (view.equals("pass")) {
-            if (slot == 22) { openMain(player); return; }
+            if (slot == 49) { openMain(player); return; }
             var pass = plugin.getNewYearPassManager();
-            if (slot == 11 || slot == 15) {
-                boolean premium = slot == 15;
-                int level = pass.getLevel(player.getUniqueId());
+            int[] levelSlots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
+                    28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 45, 46};
+            for (int i = 0; i < levelSlots.length; i++) {
+                if (levelSlots[i] != slot) continue;
+                int tier = i + 1;
+                boolean claimed = pass.claim(player, tier, rightClick);
+                if (claimed) player.sendMessage("§aНаграда за уровень " + tier + " получена.");
+                else player.sendMessage(rightClick && !pass.isPremium(player.getUniqueId())
+                        ? "§cПремиум-ветка пропуска закрыта." : "§cНаграда недоступна или уже получена.");
+                openPass(player);
+                return;
+            }
+            if (slot == 47 || slot == 48) {
+                boolean premium = slot == 48;
                 int claimed = 0;
-                for (int i = 1; i <= level; i++) if (pass.claim(player, i, premium)) claimed++;
+                for (int i = 1; i <= pass.getLevel(player.getUniqueId()); i++) {
+                    if (pass.claim(player, i, premium)) claimed++;
+                }
                 if (claimed == 0) player.sendMessage("§cНет доступных наград в этой ветке.");
                 else player.sendMessage("§aПолучено наград: " + claimed);
                 openPass(player);
