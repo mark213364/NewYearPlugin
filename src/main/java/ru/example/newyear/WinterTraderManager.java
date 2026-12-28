@@ -93,7 +93,7 @@ public final class WinterTraderManager implements Listener {
         villager.getPersistentDataContainer().set(traderKey, PersistentDataType.BYTE, (byte) 1);
         activeTraders.add(villager);
 
-        Bukkit.broadcastMessage("§b❄ §fВ мире появился §bЗимний торговец§f! Ищите его в загруженных областях мира.");
+        Bukkit.broadcastMessage("§b❄ §fВ мире появился §bЗимний торговец§f! Координаты: §e" + location.getWorld().getName() + " " + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ());
         long lifetime = Math.max(1, plugin.getConfigManager().getSettings().getLong("winter-trader.lifetime-minutes", 15));
         expiryTask = Bukkit.getScheduler().runTaskLater(plugin, () -> removeTrader(villager, true), lifetime * 60L * 20L);
         scheduleNext();
@@ -216,9 +216,9 @@ public final class WinterTraderManager implements Listener {
             player.sendMessage("§cЭтот товар сейчас недоступен.");
             return;
         }
-        ItemStack[] preview = player.getInventory().getStorageContents();
-        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item.clone());
-        player.getInventory().setStorageContents(preview);
+        Inventory simulated = Bukkit.createInventory(null, 36);
+        simulated.setStorageContents(player.getInventory().getStorageContents());
+        Map<Integer, ItemStack> leftovers = simulated.addItem(item.clone());
         if (!leftovers.isEmpty()) {
             player.sendMessage("§cОсвободите место в инвентаре.");
             return;
