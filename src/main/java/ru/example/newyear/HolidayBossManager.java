@@ -34,11 +34,14 @@ public class HolidayBossManager implements Listener {
             "tree", new BossSpec("Проклятая ёлка", EntityType.RAVAGER, 800.0, 8.0, BarColor.PURPLE),
             "golem", new BossSpec("Снежный голем", EntityType.SNOW_GOLEM, 450.0, 6.0, BarColor.BLUE)
     );
+    private static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary");
+    private final NamespacedKey rarityKey;
 
     public HolidayBossManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.bossKey = new NamespacedKey(plugin, "holiday_boss");
         this.minionKey = new NamespacedKey(plugin, "holiday_boss_minion");
+        this.rarityKey = new NamespacedKey(plugin, "holiday_boss_rarity");
     }
 
     public boolean isBossMinion(Entity entity) {
@@ -63,9 +66,22 @@ public class HolidayBossManager implements Listener {
         return entity != null && entity.getPersistentDataContainer().has(bossKey, PersistentDataType.STRING);
     }
 
+    public boolean isValidRarity(String rarity) {
+        return rarity != null && RARITIES.contains(rarity.toLowerCase(Locale.ROOT));
+    }
+
     public void startBoss(String id, Location location) {
+        startBoss(id, location, "common");
+    }
+
+    public void startBoss(String id, Location location, String requestedRarity) {
         BossSpec spec = SPECS.get(id.toLowerCase(Locale.ROOT));
         if (spec == null) throw new IllegalArgumentException("Unknown boss: " + id);
+        String rarity = requestedRarity == null ? "" : requestedRarity.toLowerCase(Locale.ROOT);
+        if (!isValidRarity(rarity)) {
+            Bukkit.broadcastMessage("§cНеизвестная редкость. Используйте common, uncommon, rare, epic или legendary.");
+            return;
+        }
         if (isActive(id)) {
             Bukkit.broadcastMessage("§c" + spec.name + " уже находится в мире.");
             return;
@@ -78,9 +94,13 @@ public class HolidayBossManager implements Listener {
         entity.setPersistent(true);
         if (entity instanceof Mob mob) mob.setRemoveWhenFarAway(false);
         entity.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, id.toLowerCase(Locale.ROOT));
+        entity.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, rarity);
         var bossSettings = plugin.getConfigManager().getSettings();
-        double configuredHealth = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".health", spec.health));
-        double configuredDamage = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".attack-damage", spec.damage));
+        String rarityPath = "holiday-bosses.rarities." + rarity;
+        double healthMultiplier = Math.max(0.1, bossSettings.getDouble(rarityPath + ".health-multiplier", 1.0));
+        double damageMultiplier = Math.max(0.1, bossSettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
+        double configuredHealth = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".health", spec.health) * healthMultiplier);
+        double configuredDamage = Math.max(1.0, bossSettings.getDouble("holiday-bosses." + id + ".attack-damage", spec.damage) * damageMultiplier);
         var maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
         if (maxHealth != null) maxHealth.setBaseValue(configuredHealth);
         var attack = entity.getAttribute(Attribute.ATTACK_DAMAGE);
@@ -101,14 +121,16 @@ public class HolidayBossManager implements Listener {
             snowman.setDerp(true);
         }
 
-        BossBar bar = Bukkit.createBossBar("§d" + spec.name + " §c" + (int) spec.health + " / " + (int) spec.health + " HP",
+        String rarityName = bossSettings.getString(rarityPath + ".name", rarity);
+        String rarityColor = bossSettings.getString(rarityPath + ".color", "§7");
+        BossBar bar = Bukkit.createBossBar("§d" + spec.name + " §8[" + rarityColor + rarityName + "§8] §c" + (int) configuredHealth + " / " + (int) configuredHealth + " HP",
                 spec.color, BarStyle.SEGMENTED_10);
         bar.setVisible(true);
         for (Player player : Bukkit.getOnlinePlayers()) bar.addPlayer(player);
         BossState state = new BossState(id, entity, bar, new HashMap<>());
         active.put(id, state);
         state.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(state), 40L, 40L);
-        Bukkit.broadcastMessage("§6✦ §dПоявился босс: §f" + spec.name + "§d! §7Координаты: "
+        Bukkit.broadcastMessage("§6✦ §dПоявился босс: §f" + spec.name + " §8[" + rarityColor + rarityName + "§8]§d! §7Здоровье: §c" + (int) configuredHealth + " §7Урон: §c" + String.format(Locale.ROOT, "%.1f", configuredDamage) + " §7Координаты: "
                 + location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ());
     }
 
@@ -120,7 +142,11 @@ public class HolidayBossManager implements Listener {
         BossSpec spec = SPECS.get(state.id);
         double max = Objects.requireNonNull(state.entity.getAttribute(Attribute.MAX_HEALTH)).getValue();
         state.bar.setProgress(Math.max(0.0, Math.min(1.0, state.entity.getHealth() / max)));
-        state.bar.setTitle("§d" + spec.name + " §c" + (int) state.entity.getHealth() + " / " + (int) max + " HP");
+        String rarity = state.entity.getPersistentDataContainer().getOrDefault(rarityKey, PersistentDataType.STRING, "common");
+        var settings = plugin.getConfigManager().getSettings();
+        String rarityName = settings.getString("holiday-bosses.rarities." + rarity + ".name", rarity);
+        String rarityColor = settings.getString("holiday-bosses.rarities." + rarity + ".color", "§7");
+        state.bar.setTitle("§d" + spec.name + " §8[" + rarityColor + rarityName + "§8] §c" + (int) state.entity.getHealth() + " / " + (int) max + " HP");
 
         state.ticks += 40;
         List<Player> nearby = state.entity.getWorld().getPlayers().stream()
@@ -295,11 +321,15 @@ public class HolidayBossManager implements Listener {
                 int deathsAtStart = state.deathsAtFirstHit.getOrDefault(uuid, plugin.getProgressManager().getStat(uuid, "deaths"));
                 if (plugin.getProgressManager().getStat(uuid, "deaths") <= deathsAtStart)
                     plugin.getProgressManager().unlockSecretAchievement(player, "secret_flawless_boss", 25);
-                plugin.getNewYearPassManager().addXp(player, 100, "победа над боссом");
-                plugin.getSnowCoinManager().rewardPlayer(player, plugin.getSnowCoinManager().reward("bosses." + id), "победа над боссом");
-                give(player, new ItemStack(Material.EMERALD, 8));
+                String rarity = event.getEntity().getPersistentDataContainer().getOrDefault(rarityKey, PersistentDataType.STRING, "common");
+                double rewardMultiplier = Math.max(0.1, plugin.getConfigManager().getSettings().getDouble("holiday-bosses.rarities." + rarity + ".reward-multiplier", 1.0));
+                plugin.getNewYearPassManager().addXp(player, (int) Math.round(100 * rewardMultiplier), "победа над боссом");
+                long coins = Math.round(plugin.getSnowCoinManager().reward("bosses." + id) * rewardMultiplier);
+                plugin.getSnowCoinManager().rewardPlayer(player, coins, "победа над боссом");
+                give(player, new ItemStack(Material.EMERALD, Math.max(1, (int) Math.round(8 * rewardMultiplier))));
                 give(player, new ItemStack(id.equals("krampus") ? Material.CRYING_OBSIDIAN
-                        : id.equals("tree") ? Material.DARK_OAK_SAPLING : Material.BLUE_ICE, 2));
+                        : id.equals("tree") ? Material.DARK_OAK_SAPLING : Material.BLUE_ICE,
+                        Math.max(1, (int) Math.round(2 * rewardMultiplier))));
                 String consumableId = switch (java.util.concurrent.ThreadLocalRandom.current().nextInt(3)) {
                     case 0 -> WinterConsumablesManager.ICE_TRAP;
                     case 1 -> WinterConsumablesManager.NORTH_WIND;
