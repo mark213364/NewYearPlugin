@@ -34,7 +34,9 @@ public class ConfigManager {
         settings = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "settings.yml"));
         mergeWinterLootDefaults();
         enchantments = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "enchantments.yml"));
+        mergeMissingDefaults(enchantments, "enchantments.yml");
         potions = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "potions.yml"));
+        mergeMissingDefaults(potions, "potions.yml");
 
         // Legacy snow-fight settings from older config.yml versions remain supported in memory only.
         String[] legacyPaths = {
@@ -52,6 +54,25 @@ public class ConfigManager {
     private void saveBundledConfigIfMissing(String name) {
         File target = new File(plugin.getDataFolder(), name);
         if (!target.exists()) plugin.saveResource(name, false);
+    }
+
+    private void mergeMissingDefaults(FileConfiguration target, String resourceName) {
+        File targetFile = new File(plugin.getDataFolder(), resourceName);
+        boolean changed = false;
+        try (InputStream stream = plugin.getResource(resourceName)) {
+            if (stream == null) return;
+            FileConfiguration defaults = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(stream, StandardCharsets.UTF_8));
+            for (String path : defaults.getKeys(true)) {
+                if (defaults.getConfigurationSection(path) == null && !target.contains(path)) {
+                    target.set(path, defaults.get(path));
+                    changed = true;
+                }
+            }
+            if (changed) target.save(targetFile);
+        } catch (java.io.IOException ex) {
+            plugin.getLogger().warning("Не удалось обновить " + resourceName + " настройками по умолчанию: " + ex.getMessage());
+        }
     }
 
     private void mergeWinterLootDefaults() {
