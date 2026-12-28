@@ -39,6 +39,10 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 if (sender instanceof Player player) plugin.getHubGUI().openPass(player);
                 else sender.sendMessage("§cТолько для игроков.");
             }
+            case "campus" -> {
+                if (sender instanceof Player player) plugin.getCampusManager().teleport(player);
+                else sender.sendMessage("§cТолько для игроков.");
+            }
             case "menu" -> {
                 if (sender instanceof Player player) plugin.getHubGUI().openMain(player);
                 else sender.sendMessage("§cТолько для игроков.");
@@ -125,6 +129,13 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.getNewYearPassManager().setPremium(target.getUniqueId(), true);
                 sender.sendMessage("§aПремиум-ветка пропуска открыта игроку §e" + target.getName());
                 if (target.isOnline()) target.getPlayer().sendMessage("§dВам открыта премиум-ветка новогоднего пропуска!");
+            }
+            case "campus" -> {
+                if (!sender.hasPermission(ADMIN)) { noPerm(sender); return; }
+                if (args.length == 3 && args[2].equalsIgnoreCase("set") && sender instanceof Player player) {
+                    plugin.getCampusManager().setLocation(player.getLocation());
+                    sender.sendMessage("§aМесто кампуса сохранено, NPC размещены рядом.");
+                } else sender.sendMessage("§e/ny admin campus set — установить кампус в текущем месте.");
             }
             case "items" -> {
                 if (sender instanceof Player player) plugin.getAdminItemsGUI().open(player, 0);
@@ -297,7 +308,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         List<String> out = new ArrayList<>();
         boolean admin = sender.hasPermission(ADMIN);
         if (args.length == 1) {
-            out.addAll(List.of("menu", "enchants", "artifacts", "stats", "top", "event", "snow", "pass"));
+            out.addAll(List.of("menu", "enchants", "artifacts", "stats", "top", "event", "snow", "pass", "campus"));
             if (admin) out.add("admin");
             return filter(out, args[0]);
         }
@@ -323,7 +334,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
         if (!admin || !args[0].equalsIgnoreCase("admin")) return out;
         if (args.length == 2) {
-            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt", "pass", "items"));
+            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt", "pass", "items", "campus"));
             return filter(out, args[1]);
         }
         if (args.length == 3 && (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("stop"))) {
