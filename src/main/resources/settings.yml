@@ -733,6 +733,307 @@ treasure-hunt:
       amount-max: 2
       pool: rare
 
+    sphere_athena:
+      type: artifact
+      artifact-id: athena
+      weight: 2
+      pool: rare
+    sphere_abanta:
+      type: artifact
+      artifact-id: abanta
+      weight: 2
+      pool: rare
+    sphere_skifa:
+      type: artifact
+      artifact-id: skifa
+      weight: 2
+      pool: rare
+    sphere_iaso:
+      type: artifact
+      artifact-id: iaso
+      weight: 2
+      pool: rare
+    sphere_epiona:
+      type: artifact
+      artifact-id: epiona
+      weight: 2
+      pool: rare
+    sphere_sorana:
+      type: artifact
+      artifact-id: sorana
+      weight: 2
+      pool: rare
+    sphere_filona:
+      type: artifact
+      artifact-id: filona
+      weight: 2
+      pool: rare
+    sphere_panakeia:
+      type: artifact
+      artifact-id: panakeia
+      weight: 2
+      pool: rare
+    sphere_magma:
+      type: artifact
+      artifact-id: magma
+      weight: 2
+      pool: rare
+    sphere_theurgy:
+      type: artifact
+      artifact-id: theurgy
+      weight: 2
+      pool: rare
+    talisman_healer:
+      type: artifact
+      artifact-id: healer
+      weight: 2
+      pool: rare
+    talisman_manes:
+      type: artifact
+      artifact-id: manes
+      weight: 2
+      pool: rare
+    talisman_krait:
+      type: artifact
+      artifact-id: krait
+      weight: 2
+      pool: rare
+    talisman_hephaestus:
+      type: artifact
+      artifact-id: hephaestus
+      weight: 2
+      pool: rare
+    talisman_fugu:
+      type: artifact
+      artifact-id: fugu
+      weight: 2
+      pool: rare
+    talisman_aegis:
+      type: artifact
+      artifact-id: aegis
+      weight: 2
+      pool: rare
+    talisman_dionysus:
+      type: artifact
+      artifact-id: dionysus
+      weight: 2
+      pool: rare
+    talisman_hauberka:
+      type: artifact
+      artifact-id: hauberka
+      weight: 2
+      pool: rare
+    talisman_cobra:
+      type: artifact
+      artifact-id: cobra
+      weight: 2
+      pool: rare
+    talisman_crusher:
+      type: artifact
+      artifact-id: crusher
+      weight: 2
+      pool: rare
+    sphere_athena:
+      type: artifact
+      artifact-id: athena
+      weight: 2
+      pool: epic
+    sphere_abanta:
+      type: artifact
+      artifact-id: abanta
+      weight: 2
+      pool: epic
+    sphere_skifa:
+      type: artifact
+      artifact-id: skifa
+      weight: 2
+      pool: epic
+    sphere_iaso:
+      type: artifact
+      artifact-id: iaso
+      weight: 2
+      pool: epic
+    sphere_epiona:
+      type: artifact
+      artifact-id: epiona
+      weight: 2
+      pool: epic
+    sphere_sorana:
+      type: artifact
+      artifact-id: sorana
+      weight: 2
+      pool: epic
+    sphere_filona:
+      type: artifact
+      artifact-id: filona
+      weight: 2
+      pool: epic
+    sphere_panakeia:
+      type: artifact
+      artifact-id: panakeia
+      weight: 2
+      pool: epic
+    sphere_magma:
+      type: artifact
+      artifact-id: magma
+      weight: 2
+      pool: epic
+    sphere_theurgy:
+      type: artifact
+      artifact-id: theurgy
+      weight: 2
+      pool: epic
+    talisman_healer:
+      type: artifact
+      artifact-id: healer
+      weight: 2
+      pool: epic
+    talisman_manes:
+      type: artifact
+      artifact-id: manes
+      weight: 2
+      pool: epic
+    talisman_krait:
+      type: artifact
+      artifact-id: krait
+      weight: 2
+      pool: epic
+    talisman_hephaestus:
+      type: artifact
+      artifact-id: hephaestus
+      weight: 2
+      pool: epic
+    talisman_fugu:
+      type: artifact
+      artifact-id: fugu
+      weight: 2
+      pool: epic
+    talisman_aegis:
+      type: artifact
+      artifact-id: aegis
+      weight: 2
+      pool: epic
+    talisman_dionysus:
+      type: artifact
+      artifact-id: dionysus
+      weight: 2
+      pool: epic
+    talisman_hauberka:
+      type: artifact
+      artifact-id: hauberka
+      weight: 2
+      pool: epic
+    talisman_cobra:
+      type: artifact
+      artifact-id: cobra
+      weight: 2
+      pool: epic
+    talisman_crusher:
+      type: artifact
+      artifact-id: crusher
+      weight: 2
+      pool: epic
+    sphere_athena:
+      type: artifact
+      artifact-id: athena
+      weight: 1
+      pool: legendary
+    sphere_abanta:
+      type: artifact
+      artifact-id: abanta
+      weight: 1
+      pool: legendary
+    sphere_skifa:
+      type: artifact
+      artifact-id: skifa
+      weight: 1
+      pool: legendary
+    sphere_iaso:
+      type: artifact
+      artifact-id: iaso
+      weight: 1
+      pool: legendary
+    sphere_epiona:
+      type: artifact
+      artifact-id: epiona
+      weight: 1
+      pool: legendary
+    sphere_sorana:
+      type: artifact
+      artifact-id: sorana
+      weight: 1
+      pool: legendary
+    sphere_filona:
+      type: artifact
+      artifact-id: filona
+      weight: 1
+      pool: legendary
+    sphere_panakeia:
+      type: artifact
+      artifact-id: panakeia
+      weight: 1
+      pool: legendary
+    sphere_magma:
+      type: artifact
+      artifact-id: magma
+      weight: 1
+      pool: legendary
+    sphere_theurgy:
+      type: artifact
+      artifact-id: theurgy
+      weight: 1
+      pool: legendary
+    talisman_healer:
+      type: artifact
+      artifact-id: healer
+      weight: 1
+      pool: legendary
+    talisman_manes:
+      type: artifact
+      artifact-id: manes
+      weight: 1
+      pool: legendary
+    talisman_krait:
+      type: artifact
+      artifact-id: krait
+      weight: 1
+      pool: legendary
+    talisman_hephaestus:
+      type: artifact
+      artifact-id: hephaestus
+      weight: 1
+      pool: legendary
+    talisman_fugu:
+      type: artifact
+      artifact-id: fugu
+      weight: 1
+      pool: legendary
+    talisman_aegis:
+      type: artifact
+      artifact-id: aegis
+      weight: 1
+      pool: legendary
+    talisman_dionysus:
+      type: artifact
+      artifact-id: dionysus
+      weight: 1
+      pool: legendary
+    talisman_hauberka:
+      type: artifact
+      artifact-id: hauberka
+      weight: 1
+      pool: legendary
+    talisman_cobra:
+      type: artifact
+      artifact-id: cobra
+      weight: 1
+      pool: legendary
+    talisman_crusher:
+      type: artifact
+      artifact-id: crusher
+      weight: 1
+      pool: legendary
+
 
 # Классические сферы и талисманы FunTime 2023.
 artifacts:
@@ -1040,6 +1341,106 @@ grinch:
           amount-max: 16
     rare:
       items:
+        sphere_athena:
+          type: artifact
+          artifact-id: athena
+          weight: 2
+          pool: rare
+        sphere_abanta:
+          type: artifact
+          artifact-id: abanta
+          weight: 2
+          pool: rare
+        sphere_skifa:
+          type: artifact
+          artifact-id: skifa
+          weight: 2
+          pool: rare
+        sphere_iaso:
+          type: artifact
+          artifact-id: iaso
+          weight: 2
+          pool: rare
+        sphere_epiona:
+          type: artifact
+          artifact-id: epiona
+          weight: 2
+          pool: rare
+        sphere_sorana:
+          type: artifact
+          artifact-id: sorana
+          weight: 2
+          pool: rare
+        sphere_filona:
+          type: artifact
+          artifact-id: filona
+          weight: 2
+          pool: rare
+        sphere_panakeia:
+          type: artifact
+          artifact-id: panakeia
+          weight: 2
+          pool: rare
+        sphere_magma:
+          type: artifact
+          artifact-id: magma
+          weight: 2
+          pool: rare
+        sphere_theurgy:
+          type: artifact
+          artifact-id: theurgy
+          weight: 2
+          pool: rare
+        talisman_healer:
+          type: artifact
+          artifact-id: healer
+          weight: 2
+          pool: rare
+        talisman_manes:
+          type: artifact
+          artifact-id: manes
+          weight: 2
+          pool: rare
+        talisman_krait:
+          type: artifact
+          artifact-id: krait
+          weight: 2
+          pool: rare
+        talisman_hephaestus:
+          type: artifact
+          artifact-id: hephaestus
+          weight: 2
+          pool: rare
+        talisman_fugu:
+          type: artifact
+          artifact-id: fugu
+          weight: 2
+          pool: rare
+        talisman_aegis:
+          type: artifact
+          artifact-id: aegis
+          weight: 2
+          pool: rare
+        talisman_dionysus:
+          type: artifact
+          artifact-id: dionysus
+          weight: 2
+          pool: rare
+        talisman_hauberka:
+          type: artifact
+          artifact-id: hauberka
+          weight: 2
+          pool: rare
+        talisman_cobra:
+          type: artifact
+          artifact-id: cobra
+          weight: 2
+          pool: rare
+        talisman_crusher:
+          type: artifact
+          artifact-id: crusher
+          weight: 2
+          pool: rare
         enchanted_golden_apples:
           material: ENCHANTED_GOLDEN_APPLE
           weight: 8
@@ -1072,6 +1473,106 @@ grinch:
           amount-max: 1
     epic:
       items:
+        sphere_athena:
+          type: artifact
+          artifact-id: athena
+          weight: 2
+          pool: epic
+        sphere_abanta:
+          type: artifact
+          artifact-id: abanta
+          weight: 2
+          pool: epic
+        sphere_skifa:
+          type: artifact
+          artifact-id: skifa
+          weight: 2
+          pool: epic
+        sphere_iaso:
+          type: artifact
+          artifact-id: iaso
+          weight: 2
+          pool: epic
+        sphere_epiona:
+          type: artifact
+          artifact-id: epiona
+          weight: 2
+          pool: epic
+        sphere_sorana:
+          type: artifact
+          artifact-id: sorana
+          weight: 2
+          pool: epic
+        sphere_filona:
+          type: artifact
+          artifact-id: filona
+          weight: 2
+          pool: epic
+        sphere_panakeia:
+          type: artifact
+          artifact-id: panakeia
+          weight: 2
+          pool: epic
+        sphere_magma:
+          type: artifact
+          artifact-id: magma
+          weight: 2
+          pool: epic
+        sphere_theurgy:
+          type: artifact
+          artifact-id: theurgy
+          weight: 2
+          pool: epic
+        talisman_healer:
+          type: artifact
+          artifact-id: healer
+          weight: 2
+          pool: epic
+        talisman_manes:
+          type: artifact
+          artifact-id: manes
+          weight: 2
+          pool: epic
+        talisman_krait:
+          type: artifact
+          artifact-id: krait
+          weight: 2
+          pool: epic
+        talisman_hephaestus:
+          type: artifact
+          artifact-id: hephaestus
+          weight: 2
+          pool: epic
+        talisman_fugu:
+          type: artifact
+          artifact-id: fugu
+          weight: 2
+          pool: epic
+        talisman_aegis:
+          type: artifact
+          artifact-id: aegis
+          weight: 2
+          pool: epic
+        talisman_dionysus:
+          type: artifact
+          artifact-id: dionysus
+          weight: 2
+          pool: epic
+        talisman_hauberka:
+          type: artifact
+          artifact-id: hauberka
+          weight: 2
+          pool: epic
+        talisman_cobra:
+          type: artifact
+          artifact-id: cobra
+          weight: 2
+          pool: epic
+        talisman_crusher:
+          type: artifact
+          artifact-id: crusher
+          weight: 2
+          pool: epic
         netherite_ingots:
           material: NETHERITE_INGOT
           weight: 18
@@ -1109,6 +1610,106 @@ grinch:
           amount-max: 1
     legendary:
       items:
+        sphere_athena:
+          type: artifact
+          artifact-id: athena
+          weight: 1
+          pool: legendary
+        sphere_abanta:
+          type: artifact
+          artifact-id: abanta
+          weight: 1
+          pool: legendary
+        sphere_skifa:
+          type: artifact
+          artifact-id: skifa
+          weight: 1
+          pool: legendary
+        sphere_iaso:
+          type: artifact
+          artifact-id: iaso
+          weight: 1
+          pool: legendary
+        sphere_epiona:
+          type: artifact
+          artifact-id: epiona
+          weight: 1
+          pool: legendary
+        sphere_sorana:
+          type: artifact
+          artifact-id: sorana
+          weight: 1
+          pool: legendary
+        sphere_filona:
+          type: artifact
+          artifact-id: filona
+          weight: 1
+          pool: legendary
+        sphere_panakeia:
+          type: artifact
+          artifact-id: panakeia
+          weight: 1
+          pool: legendary
+        sphere_magma:
+          type: artifact
+          artifact-id: magma
+          weight: 1
+          pool: legendary
+        sphere_theurgy:
+          type: artifact
+          artifact-id: theurgy
+          weight: 1
+          pool: legendary
+        talisman_healer:
+          type: artifact
+          artifact-id: healer
+          weight: 1
+          pool: legendary
+        talisman_manes:
+          type: artifact
+          artifact-id: manes
+          weight: 1
+          pool: legendary
+        talisman_krait:
+          type: artifact
+          artifact-id: krait
+          weight: 1
+          pool: legendary
+        talisman_hephaestus:
+          type: artifact
+          artifact-id: hephaestus
+          weight: 1
+          pool: legendary
+        talisman_fugu:
+          type: artifact
+          artifact-id: fugu
+          weight: 1
+          pool: legendary
+        talisman_aegis:
+          type: artifact
+          artifact-id: aegis
+          weight: 1
+          pool: legendary
+        talisman_dionysus:
+          type: artifact
+          artifact-id: dionysus
+          weight: 1
+          pool: legendary
+        talisman_hauberka:
+          type: artifact
+          artifact-id: hauberka
+          weight: 1
+          pool: legendary
+        talisman_cobra:
+          type: artifact
+          artifact-id: cobra
+          weight: 1
+          pool: legendary
+        talisman_crusher:
+          type: artifact
+          artifact-id: crusher
+          weight: 1
+          pool: legendary
         enchanted_golden_apples:
           material: ENCHANTED_GOLDEN_APPLE
           weight: 12
