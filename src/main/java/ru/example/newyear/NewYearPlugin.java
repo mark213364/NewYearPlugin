@@ -44,6 +44,7 @@ public class NewYearPlugin extends JavaPlugin {
     private SidebarManager sidebarManager;
     private AdminItemsGUI adminItemsGUI;
     private CampusManager campusManager;
+    private WinterConsumablesManager winterConsumablesManager;
 
     @Override
     public void onEnable() {
@@ -71,6 +72,7 @@ public class NewYearPlugin extends JavaPlugin {
         hubGUI = new HubGUI(this);
         adminItemsGUI = new AdminItemsGUI(this);
         campusManager = new CampusManager(this);
+        winterConsumablesManager = new WinterConsumablesManager(this);
         winterWeatherManager = new WinterWeatherManager(this);
         customEnchantmentManager = new CustomEnchantmentManager(this);
         enchantmentGUI = new EnchantmentGUI(this);
@@ -82,6 +84,7 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(auctionManager, this);
         getServer().getPluginManager().registerEvents(campusManager, this);
+        getServer().getPluginManager().registerEvents(winterConsumablesManager, this);
         getServer().getPluginManager().registerEvents(sidebarManager, this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
@@ -174,4 +177,5 @@ public class NewYearPlugin extends JavaPlugin {
     public SidebarManager getSidebarManager() { return sidebarManager; }
     public AdminItemsGUI getAdminItemsGUI() { return adminItemsGUI; }
     public CampusManager getCampusManager() { return campusManager; }
+    public WinterConsumablesManager getWinterConsumablesManager() { return winterConsumablesManager; }
 }
