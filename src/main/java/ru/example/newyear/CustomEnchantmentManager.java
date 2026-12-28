@@ -279,7 +279,7 @@ public class CustomEnchantmentManager implements Listener {
         ItemMeta meta = item.getItemMeta();
         List<String> lore = meta.hasLore() && meta.getLore() != null
                 ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-        lore.removeIf(line -> line.startsWith("§8✦ "));
+        lore.removeIf(line -> line.startsWith("§8✦ ") && !line.contains("Мега-Бульдозер") && !line.contains("Божье Касание"));
         Map<Enchantment, Integer> vanilla = readEnchantments(item);
         vanilla.entrySet().stream()
                 .sorted(Comparator.comparing(entry -> entry.getKey().getKey().getKey()))
