@@ -440,6 +440,8 @@ public class GrinchManager implements Listener {
                             && plugin.getPotionManager().getEnabledIds().contains(settings.getString(itemPath + ".potion-id", ""));
                     case "artifact" -> plugin.getArtifactManager().get(settings.getString(itemPath + ".artifact-id", "")) != null;
                     case "golden-gift" -> true;
+                    case "winter-consumable" -> List.of(WinterConsumablesManager.ICE_TRAP, WinterConsumablesManager.NORTH_WIND, WinterConsumablesManager.SNOW_WALL)
+                            .contains(settings.getString(itemPath + ".item-id", ""));
                     default -> material != null && !material.isAir();
                 };
                 if (weight <= 0 || !valid) continue;
@@ -476,6 +478,8 @@ public class GrinchManager implements Listener {
                             case "custom-potion" -> plugin.getPotionManager().getEnabledIds().contains(settings.getString(itemPath + ".potion-id", ""));
                             case "artifact" -> plugin.getArtifactManager().get(settings.getString(itemPath + ".artifact-id", "")) != null;
                             case "golden-gift" -> true;
+                            case "winter-consumable" -> List.of(WinterConsumablesManager.ICE_TRAP, WinterConsumablesManager.NORTH_WIND, WinterConsumablesManager.SNOW_WALL)
+                                    .contains(settings.getString(itemPath + ".item-id", ""));
                             default -> material != null && !material.isAir();
                         };
                         if (weight > 0 && valid) {
@@ -514,6 +518,8 @@ public class GrinchManager implements Listener {
                 case "artifact" -> item = plugin.getArtifactManager().createItem(
                         settings.getString(selectedPath + ".artifact-id", ""));
                 case "golden-gift" -> item = plugin.getGoldenGiftManager().createGift();
+                case "winter-consumable" -> item = plugin.getWinterConsumablesManager().createItem(
+                        settings.getString(selectedPath + ".item-id", ""));
                 default -> {
                     if (material == null || material.isAir()) continue;
                     item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
