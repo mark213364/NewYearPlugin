@@ -476,15 +476,26 @@ public class CustomEnchantmentManager implements Listener {
             event.setCancelled(true);
             processing.add(uuid);
             try {
-                Vector direction = player.getEyeLocation().getDirection();
-                boolean verticalPlane = Math.abs(direction.getY()) > 0.65;
-                int radius = bulldozer == 1 ? 1 : 2;
-                for (int a = -radius; a <= radius; a++) for (int b = -radius; b <= radius; b++) {
-                    Block target = verticalPlane ? center.getRelative(a, 0, b)
-                            : Math.abs(direction.getX()) > Math.abs(direction.getZ())
-                            ? center.getRelative(0, a, b) : center.getRelative(a, b, 0);
-                    if (!isSafeToMine(target)) continue;
-                    breakWithCustomDrops(target, player, tool);
+                if (bulldozer == 1) {
+                    // Bulldozer I: 3x3x1 plane, oriented to the player's view.
+                    Vector direction = player.getEyeLocation().getDirection();
+                    boolean verticalPlane = Math.abs(direction.getY()) > 0.65;
+                    for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+                        Block target = verticalPlane ? center.getRelative(a, 0, b)
+                                : Math.abs(direction.getX()) > Math.abs(direction.getZ())
+                                ? center.getRelative(0, a, b) : center.getRelative(a, b, 0);
+                        if (!isSafeToMine(target)) continue;
+                        breakWithCustomDrops(target, player, tool);
+                    }
+                } else {
+                    // Bulldozer II: full 3x3x3 cube around the mined block.
+                    for (int x = -1; x <= 1; x++)
+                        for (int y = -1; y <= 1; y++)
+                            for (int z = -1; z <= 1; z++) {
+                                Block target = center.getRelative(x, y, z);
+                                if (!isSafeToMine(target)) continue;
+                                breakWithCustomDrops(target, player, tool);
+                            }
                 }
             } finally { processing.remove(uuid); }
             return;
@@ -604,7 +615,7 @@ public class CustomEnchantmentManager implements Listener {
                     Block next = current.getRelative(face);
                     if (!visited.contains(next) && isLog(next.getType())) queue.add(next);
                 }
-                current.breakNaturally(tool);
+                breakWithCustomDrops(current, player, tool);
             }
         } finally { processing.remove(player.getUniqueId()); }
     }
