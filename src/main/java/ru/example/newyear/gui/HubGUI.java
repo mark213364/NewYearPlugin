@@ -255,7 +255,6 @@ public class HubGUI {
             case 29 -> openEvents(player);
             case 31 -> plugin.getGoldenRouletteGUI().open(player);
             case 33 -> plugin.getExchangeGUI().open(player);
-            case 35 -> plugin.getCampusManager().teleport(player);
             case 49 -> player.closeInventory();
             default -> { }
         }
