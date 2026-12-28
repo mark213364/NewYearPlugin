@@ -15,7 +15,6 @@ public class ProgressManager {
     private final File file;
     private final YamlConfiguration data;
     private final Map<String, String> achievements = new LinkedHashMap<>();
-    private final Map<String, Integer> thresholds = new LinkedHashMap<>();
 
     public ProgressManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -65,10 +64,6 @@ public class ProgressManager {
         achievements.put("snow_hits_2500", "§fСнежный мастер");
         achievements.put("snow_hits_5000", "§bПовелитель метели");
         achievements.put("grinch_50", "§2Конец зелёной угрозы");
-        thresholds.put("kills", 0);
-        thresholds.put("treasures", 0);
-        thresholds.put("snow_joins", 0);
-        thresholds.put("grinch_kills", 0);
     }
 
     public void recordTreasureOpen(Player player, String eventId) {
