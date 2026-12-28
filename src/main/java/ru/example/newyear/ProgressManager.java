@@ -83,7 +83,7 @@ public class ProgressManager {
         int value = Math.max(0, data.getInt(base + ".stats." + stat, 0) + amount);
         data.set(base + ".name", player.getName());
         data.set(base + ".stats." + stat, value);
-        if (plugin.getNewYearPassManager() != null) plugin.getNewYearPassManager().addXp(player, stat.equals("kills") ? amount * 5 : stat.equals("treasures") ? amount * 20 : 0, stat);
+        if (plugin.getNewYearPassManager() != null) plugin.getNewYearPassManager().addXp(player, stat.equals("kills") ? amount * 5 : stat.equals("treasures") ? amount * 20 : stat.equals("snow_hits") ? amount * 2 : 0, stat);
         checkAchievements(player, stat, value);
         save();
     }
