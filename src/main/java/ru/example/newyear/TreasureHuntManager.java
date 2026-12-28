@@ -14,6 +14,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.block.Chest;
+import org.bukkit.block.TileState;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
 import org.bukkit.enchantments.Enchantment;
@@ -129,25 +130,25 @@ public class TreasureHuntManager {
         activeChests.clear();
         for (Location location : locations) {
             Block block = location.getBlock();
-            block.setType(Material.CHEST, false);
+            block.setType(Material.ENDER_CHEST, false);
             if (block.getBlockData() instanceof Directional directional) {
                 BlockFace face = directionFromCenter(location, locations);
                 directional.setFacing(face);
                 block.setBlockData(directional, false);
             }
             BlockState blockState = block.getState();
-            if (!(blockState instanceof Chest chest)) {
+            if (!(blockState instanceof TileState tileState)) {
                 for (Location placed : activeChests) placed.getBlock().setType(Material.AIR, false);
                 activeChests.clear();
                 return;
             }
-            chest.getPersistentDataContainer().set(treasureChestKey, PersistentDataType.BYTE, (byte) 1);
-            chest.update(true, false);
+            tileState.getPersistentDataContainer().set(treasureChestKey, PersistentDataType.BYTE, (byte) 1);
+            tileState.update(true, false);
             activeChests.add(block.getLocation());
 
             // Re-read the live block state after placement/update, then persist the filled inventory.
             BlockState liveState = block.getState();
-            if (!(liveState instanceof Chest liveChest)) {
+            if (!(liveState instanceof TileState)) {
                 plugin.getLogger().severe("Treasure Hunt: placed chest lost its Chest block state at "
                         + block.getX() + " " + block.getY() + " " + block.getZ());
                 block.setType(Material.AIR, false);
@@ -311,7 +312,11 @@ public class TreasureHuntManager {
                 || block.getRelative(1, 0, 0).getType() == Material.TRAPPED_CHEST
                 || block.getRelative(-1, 0, 0).getType() == Material.TRAPPED_CHEST
                 || block.getRelative(0, 0, 1).getType() == Material.TRAPPED_CHEST
-                || block.getRelative(0, 0, -1).getType() == Material.TRAPPED_CHEST;
+                || block.getRelative(0, 0, -1).getType() == Material.TRAPPED_CHEST
+                || block.getRelative(1, 0, 0).getType() == Material.ENDER_CHEST
+                || block.getRelative(-1, 0, 0).getType() == Material.ENDER_CHEST
+                || block.getRelative(0, 0, 1).getType() == Material.ENDER_CHEST
+                || block.getRelative(0, 0, -1).getType() == Material.ENDER_CHEST;
     }
 
     private void startChestEffects() {
@@ -771,10 +776,10 @@ public class TreasureHuntManager {
     }
 
     public boolean isTreasureChest(Block block) {
-        if (block == null || block.getType() != Material.CHEST) return false;
+        if (block == null || (block.getType() != Material.ENDER_CHEST && block.getType() != Material.CHEST)) return false;
         BlockState state = block.getState();
-        return state instanceof Chest chest
-                && chest.getPersistentDataContainer().has(treasureChestKey, PersistentDataType.BYTE);
+        return state instanceof TileState tileState
+                && tileState.getPersistentDataContainer().has(treasureChestKey, PersistentDataType.BYTE);
     }
 
     public boolean isTreasureInventory(Inventory inventory) {
