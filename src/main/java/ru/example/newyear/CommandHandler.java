@@ -220,7 +220,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.getWinterWeatherManager().start();
                 sender.sendMessage("§aКонфиги проверены и перезагружены! Существующие настройки сохранены.");
             }
-            default -> sender.sendMessage("§e/ny admin status|start|stop|reload|grinch|hunt|boss|trader|pass|items");
+            default -> sender.sendMessage("§e/ny admin status|start|stop|reload|hunt|boss|trader|pass|items");
         }
     }
 
