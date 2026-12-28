@@ -65,6 +65,15 @@ public final class SnowCoinManager {
         return true;
     }
 
+    public java.util.List<java.util.Map.Entry<String, Long>> getTopBalances(int limit) {
+        var section = config.getConfigurationSection("balances");
+        if (section == null) return java.util.List.of();
+        java.util.List<java.util.Map.Entry<String, Long>> rows = new java.util.ArrayList<>();
+        for (String uuid : section.getKeys(false)) rows.add(java.util.Map.entry(uuid, getBalance(java.util.UUID.fromString(uuid))));
+        rows.sort(java.util.Map.Entry.<String, Long>comparingByValue().reversed());
+        return rows.stream().limit(Math.max(1, limit)).toList();
+    }
+
     public long reward(String path) {
         int min = Math.max(0, config.getInt("rewards." + path + ".min", 0));
         int max = Math.max(min, config.getInt("rewards." + path + ".max", min));
