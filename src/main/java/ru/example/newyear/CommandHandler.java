@@ -299,7 +299,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         List<String> out = new ArrayList<>();
         boolean admin = sender.hasPermission(ADMIN);
         if (args.length == 1) {
-            out.addAll(List.of("menu", "enchants", "artifacts", "stats", "top", "event", "snow", "pass", "campus"));
+            out.addAll(List.of("menu", "enchants", "artifacts", "stats", "top", "event", "snow", "pass"));
             if (admin) out.add("admin");
             return filter(out, args[0]);
         }
@@ -325,7 +325,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
         if (!admin || !args[0].equalsIgnoreCase("admin")) return out;
         if (args.length == 2) {
-            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt", "pass", "items", "campus"));
+            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt", "pass", "items"));
             return filter(out, args[1]);
         }
         if (args.length == 3 && (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("stop"))) {
