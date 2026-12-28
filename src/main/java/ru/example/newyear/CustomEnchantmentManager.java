@@ -20,6 +20,8 @@ import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
@@ -144,14 +146,8 @@ public class CustomEnchantmentManager implements Listener {
         StringJoiner joined = new StringJoiner(",");
         current.forEach((name, lvl) -> joined.add(name + ":" + lvl));
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, joined.toString());
-        List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-        lore.removeIf(line -> line.startsWith("§8✦ "));
-        for (Map.Entry<String, Integer> entry : current.entrySet()) {
-            Enchant e = enchants.get(entry.getKey());
-            if (e != null) lore.add("§8✦ " + TextUtil.gradient(e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
-        }
-        meta.setLore(lore);
         item.setItemMeta(meta);
+        updateUnifiedEnchantmentLore(item);
         player.sendMessage("§aДобавлено зачарование: " + TextUtil.gradient(enchant.name(), 0x55E7FF, 0xA56BFF) + " §7" + roman(current.get(id)));
         if (plugin.getProgressManager() != null) plugin.getProgressManager().addStat(player, "enchants_applied", 1);
         return true;
@@ -217,14 +213,8 @@ public class CustomEnchantmentManager implements Listener {
         StringJoiner joined = new StringJoiner(",");
         current.forEach((name, lvl) -> joined.add(name + ":" + lvl));
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, joined.toString());
-        List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
-        lore.removeIf(line -> line.startsWith("§8✦ "));
-        for (Map.Entry<String, Integer> entry : current.entrySet()) {
-            Enchant e = enchants.get(entry.getKey());
-            if (e != null) lore.add("§8✦ " + TextUtil.gradient(e.name() + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF));
-        }
-        meta.setLore(lore);
         item.setItemMeta(meta);
+        updateUnifiedEnchantmentLore(item);
     }
 
 
@@ -280,18 +270,95 @@ public class CustomEnchantmentManager implements Listener {
         if (values.isEmpty()) meta.getPersistentDataContainer().remove(key);
         else meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, joined.toString());
 
+        item.setItemMeta(meta);
+        updateUnifiedEnchantmentLore(item);
+    }
+
+    private void updateUnifiedEnchantmentLore(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return;
+        ItemMeta meta = item.getItemMeta();
         List<String> lore = meta.hasLore() && meta.getLore() != null
                 ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
         lore.removeIf(line -> line.startsWith("§8✦ "));
-        if (isEquipmentForCustomLore(item.getType())) {
-            values.forEach((id, level) -> {
+        Map<Enchantment, Integer> vanilla = readEnchantments(item);
+        vanilla.entrySet().stream()
+                .sorted(Comparator.comparing(entry -> entry.getKey().getKey().getKey()))
+                .forEach(entry -> lore.add("§8✦ " + TextUtil.gradient(
+                        vanillaName(entry.getKey()) + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF)));
+        if (isEquipmentForCustomLore(item.getType()) || item.getType() == Material.ENCHANTED_BOOK) {
+            readCustomEnchantments(item).forEach((id, level) -> {
                 Enchant enchant = enchants.get(id);
                 if (enchant != null) lore.add("§8✦ " + TextUtil.gradient(
                         enchant.name() + " " + roman(level), 0x55E7FF, 0xA56BFF));
             });
         }
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         meta.setLore(lore);
         item.setItemMeta(meta);
+    }
+
+    private String vanillaName(Enchantment enchantment) {
+        return switch (enchantment.getKey().getKey()) {
+            case "protection" -> "Защита";
+            case "fire_protection" -> "Огнеупорность";
+            case "feather_falling" -> "Невесомость";
+            case "blast_protection" -> "Взрывоустойчивость";
+            case "projectile_protection" -> "Защита от снарядов";
+            case "respiration" -> "Подводное дыхание";
+            case "aqua_affinity" -> "Подводник";
+            case "thorns" -> "Шипы";
+            case "depth_strider" -> "Подводная ходьба";
+            case "frost_walker" -> "Ледоход";
+            case "binding_curse" -> "Проклятие несъёмности";
+            case "sharpness" -> "Острота";
+            case "smite" -> "Небесная кара";
+            case "bane_of_arthropods" -> "Бич членистоногих";
+            case "knockback" -> "Отдача";
+            case "fire_aspect" -> "Заговор огня";
+            case "looting" -> "Добыча";
+            case "sweeping_edge" -> "Разящий клинок";
+            case "efficiency" -> "Эффективность";
+            case "silk_touch" -> "Шёлковое касание";
+            case "unbreaking" -> "Прочность";
+            case "fortune" -> "Удача";
+            case "power" -> "Сила";
+            case "punch" -> "Откидывание";
+            case "flame" -> "Воспламенение";
+            case "infinity" -> "Бесконечность";
+            case "luck_of_the_sea" -> "Морская удача";
+            case "lure" -> "Приманка";
+            case "loyalty" -> "Верность";
+            case "impaling" -> "Пронзатель";
+            case "riptide" -> "Тягун";
+            case "channeling" -> "Громовержец";
+            case "multishot" -> "Тройной выстрел";
+            case "quick_charge" -> "Быстрая перезарядка";
+            case "piercing" -> "Пронзание";
+            case "mending" -> "Починка";
+            case "vanishing_curse" -> "Проклятие утраты";
+            case "soul_speed" -> "Скорость души";
+            case "swift_sneak" -> "Проворство";
+            case "density" -> "Плотность";
+            case "breach" -> "Пробитие";
+            case "wind_burst" -> "Порыв ветра";
+            default -> enchantment.getKey().getKey();
+        };
+    }
+
+    @EventHandler
+    public void onVanillaEnchant(EnchantItemEvent event) {
+        ItemStack item = event.getItem();
+        Bukkit.getScheduler().runTask(plugin, () -> updateUnifiedEnchantmentLore(item));
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (ItemStack item : player.getInventory().getContents()) updateUnifiedEnchantmentLore(item);
+            for (ItemStack item : player.getInventory().getArmorContents()) updateUnifiedEnchantmentLore(item);
+            updateUnifiedEnchantmentLore(player.getInventory().getItemInOffHand());
+        });
     }
 
     private boolean isEquipmentForCustomLore(Material material) {
