@@ -144,10 +144,6 @@ public class GUIListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         plugin.getProgressManager().applyTitle(event.getPlayer());
         plugin.getProgressManager().claimPending(event.getPlayer());
-        java.time.LocalTime now = java.time.LocalTime.now();
-        if (now.getHour() >= 0 && now.getHour() < 5) {
-            plugin.getProgressManager().unlockSecretAchievement(event.getPlayer(), "secret_night_owl", 10);
-        }
     }
 
     @EventHandler
