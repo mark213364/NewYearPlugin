@@ -296,6 +296,21 @@ treasure-hunt:
 
   # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
   loot:
+    winter_ice_trap:
+      type: winter-consumable
+      item-id: ice_trap
+      weight: 16
+      pool: common
+    winter_north_wind:
+      type: winter-consumable
+      item-id: north_wind_aura
+      weight: 10
+      pool: rare
+    winter_snow_wall:
+      type: winter-consumable
+      item-id: snow_wall
+      weight: 8
+      pool: epic
     iron_helmet:
       material: IRON_HELMET
       weight: 45
@@ -1277,6 +1292,10 @@ grinch:
   drops:
     common:
       items:
+        ice_trap:
+          type: winter-consumable
+          item-id: ice_trap
+          weight: 10
         redstone:
           material: REDSTONE
           weight: 30
@@ -1309,6 +1328,10 @@ grinch:
           amount-max: 16
     uncommon:
       items:
+        north_wind:
+          type: winter-consumable
+          item-id: north_wind_aura
+          weight: 8
         emeralds:
           material: EMERALD
           weight: 24
@@ -1341,6 +1364,10 @@ grinch:
           amount-max: 16
     rare:
       items:
+        snow_wall:
+          type: winter-consumable
+          item-id: snow_wall
+          weight: 5
         sphere_athena:
           type: artifact
           artifact-id: athena
@@ -1473,6 +1500,18 @@ grinch:
           amount-max: 1
     epic:
       items:
+        ice_trap:
+          type: winter-consumable
+          item-id: ice_trap
+          weight: 4
+        north_wind:
+          type: winter-consumable
+          item-id: north_wind_aura
+          weight: 4
+        snow_wall:
+          type: winter-consumable
+          item-id: snow_wall
+          weight: 4
         sphere_athena:
           type: artifact
           artifact-id: athena
