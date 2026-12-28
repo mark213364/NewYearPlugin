@@ -210,6 +210,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             case "reload" -> {
                 for (Player online : Bukkit.getOnlinePlayers()) online.closeInventory();
                 plugin.getConfigManager().reload();
+                plugin.getArtifactManager().reload();
                 plugin.getSnowCoinManager().reload();
                 plugin.getRouletteManager().loadRewards();
                 plugin.reloadGuiManagers();
