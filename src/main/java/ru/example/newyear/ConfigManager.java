@@ -101,8 +101,29 @@ public class ConfigManager {
                     }
                 }
             }
+            mergeArtifactLootDefaults(defaults);
         } catch (java.io.IOException ex) {
             plugin.getLogger().warning("Не удалось загрузить встроенные настройки зимних расходников: " + ex.getMessage());
+        }
+    }
+
+    private void mergeArtifactLootDefaults(FileConfiguration defaults) {
+        var loot = defaults.getConfigurationSection("treasure-hunt.loot");
+        if (loot == null) return;
+        for (String key : loot.getKeys(false)) {
+            if (!(key.startsWith("sphere_") || key.startsWith("talisman_"))
+                    || !(key.endsWith("_epic") || key.endsWith("_legendary"))) continue;
+            String path = "treasure-hunt.loot." + key;
+            var section = defaults.getConfigurationSection(path);
+            if (section == null) continue;
+            for (String child : section.getKeys(true)) {
+                String fullPath = path + "." + child;
+                if (defaults.getConfigurationSection(fullPath) == null && !settings.contains(fullPath)) {
+                    settings.set(fullPath, defaults.get(fullPath));
+                }
+            }
+            String legacyKey = key.substring(0, key.lastIndexOf('_'));
+            settings.set("treasure-hunt.loot." + legacyKey, null);
         }
     }
 
