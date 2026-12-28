@@ -270,6 +270,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             sender.sendMessage("§e/ny admin hunt <редкость|status|stop>");
             sender.sendMessage("§e/ny admin reload");
             sender.sendMessage("§e/ny admin pass premium <игрок>");
+            sender.sendMessage("§e/ny admin pass premium <игрок>");
         }
     }
 
