@@ -253,7 +253,10 @@ public class HolidayBossManager implements Listener {
         if (attacker == null) return;
         String id = event.getEntity().getPersistentDataContainer().get(bossKey, PersistentDataType.STRING);
         BossState state = active.get(id);
-        if (state != null) state.damage.merge(attacker.getUniqueId(), event.getFinalDamage(), Double::sum);
+        if (state != null) {
+            state.damage.merge(attacker.getUniqueId(), event.getFinalDamage(), Double::sum);
+            state.deathsAtFirstHit.putIfAbsent(attacker.getUniqueId(), plugin.getProgressManager().getStat(attacker.getUniqueId(), "deaths"));
+        }
         if (state != null) {
             double max = Objects.requireNonNull(state.entity.getAttribute(Attribute.MAX_HEALTH)).getValue();
             double remaining = Math.max(0.0, state.entity.getHealth() - event.getFinalDamage());
@@ -289,6 +292,9 @@ public class HolidayBossManager implements Listener {
                     default -> "snow_golem_kills";
                 };
                 plugin.getProgressManager().addStat(player, stat, 1);
+                int deathsAtStart = state.deathsAtFirstHit.getOrDefault(uuid, plugin.getProgressManager().getStat(uuid, "deaths"));
+                if (plugin.getProgressManager().getStat(uuid, "deaths") <= deathsAtStart)
+                    plugin.getProgressManager().unlockSecretAchievement(player, "secret_flawless_boss", 25);
                 plugin.getNewYearPassManager().addXp(player, 100, "победа над боссом");
                 plugin.getSnowCoinManager().rewardPlayer(player, plugin.getSnowCoinManager().reward("bosses." + id), "победа над боссом");
                 give(player, new ItemStack(Material.EMERALD, 8));
@@ -337,6 +343,7 @@ public class HolidayBossManager implements Listener {
         private final LivingEntity entity;
         private final BossBar bar;
         private final Map<UUID, Double> damage;
+        private final Map<UUID, Integer> deathsAtFirstHit = new HashMap<>();
         private BukkitTask task;
         private int ticks;
         private int phase = 1;
