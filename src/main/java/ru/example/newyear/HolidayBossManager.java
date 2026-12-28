@@ -26,6 +26,7 @@ import java.util.*;
 public class HolidayBossManager implements Listener {
     private final NewYearPlugin plugin;
     private final NamespacedKey bossKey;
+    private final NamespacedKey minionKey;
     private final Map<String, BossState> active = new HashMap<>();
 
     private static final Map<String, BossSpec> SPECS = Map.of(
@@ -37,6 +38,11 @@ public class HolidayBossManager implements Listener {
     public HolidayBossManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.bossKey = new NamespacedKey(plugin, "holiday_boss");
+        this.minionKey = new NamespacedKey(plugin, "holiday_boss_minion");
+    }
+
+    public boolean isBossMinion(Entity entity) {
+        return entity != null && entity.getPersistentDataContainer().has(minionKey, PersistentDataType.BYTE);
     }
 
     public Set<String> getBossIds() {
@@ -197,6 +203,7 @@ public class HolidayBossManager implements Listener {
             for (int i = 0; i < 2; i++) {
                 Vex vex = (Vex) state.entity.getWorld().spawnEntity(state.entity.getLocation(), EntityType.VEX);
                 vex.setCustomName("§5Проклятая игрушка");
+                vex.getPersistentDataContainer().set(minionKey, PersistentDataType.BYTE, (byte) 1);
                 vex.setTarget(target);
             }
         }
@@ -226,6 +233,7 @@ public class HolidayBossManager implements Listener {
             for (int i = 0; i < 2; i++) {
                 Snowman minion = (Snowman) state.entity.getWorld().spawnEntity(state.entity.getLocation(), EntityType.SNOW_GOLEM);
                 minion.setCustomName("§fМалый снежный голем");
+                minion.getPersistentDataContainer().set(minionKey, PersistentDataType.BYTE, (byte) 1);
             }
         }
     }
