@@ -122,11 +122,13 @@ public class NewYearPassManager {
                 case 1 -> add(out, Material.DIAMOND, 8);
                 case 3 -> { add(out, Material.DIAMOND_HELMET, 1); out.add(plugin.getArtifactManager().createItem("abanta")); }
                 case 4 -> add(out, Material.DIAMOND_CHESTPLATE, 1);
+                case 5 -> out.add(plugin.getWinterConsumablesManager().createItem(WinterConsumablesManager.ICE_TRAP));
                 case 6 -> add(out, Material.DIAMOND_LEGGINGS, 1);
                 case 7 -> add(out, Material.DIAMOND_BOOTS, 1);
                 case 9 -> add(out, Material.DIAMOND_PICKAXE, 1);
                 case 10 -> { add(out, Material.DIAMOND_SWORD, 1); out.add(plugin.getArtifactManager().createItem("iaso")); }
                 case 11 -> add(out, Material.GOLD_BLOCK, 4);
+                case 12 -> out.add(plugin.getWinterConsumablesManager().createItem(WinterConsumablesManager.NORTH_WIND));
                 case 13 -> add(out, Material.DIAMOND_AXE, 1);
                 case 14 -> add(out, Material.DIAMOND_SHOVEL, 1);
                 case 15 -> add(out, Material.NETHERITE_SCRAP, 4);
@@ -136,6 +138,7 @@ public class NewYearPassManager {
                 case 21 -> add(out, Material.NETHERITE_INGOT, 1);
                 case 22 -> add(out, Material.TOTEM_OF_UNDYING, 1);
                 case 23 -> add(out, Material.DIAMOND_BLOCK, 3);
+                case 24 -> out.add(plugin.getWinterConsumablesManager().createItem(WinterConsumablesManager.SNOW_WALL));
                 case 25 -> add(out, Material.NETHERITE_SCRAP, 10);
                 case 26 -> add(out, Material.GOLDEN_APPLE, 8);
                 case 27 -> { add(out, Material.TOTEM_OF_UNDYING, 1); out.add(plugin.getArtifactManager().createItem("athena")); }
@@ -146,6 +149,10 @@ public class NewYearPassManager {
                     add(out, Material.NETHERITE_CHESTPLATE, 1);
                     add(out, Material.NETHERITE_LEGGINGS, 1);
                     add(out, Material.NETHERITE_BOOTS, 1);
+                    add(out, Material.NETHERITE_SWORD, 1);
+                    add(out, Material.NETHERITE_PICKAXE, 1);
+                    add(out, Material.NETHERITE_AXE, 1);
+                    add(out, Material.NETHERITE_SHOVEL, 1);
                 }
                 default -> { if (out.isEmpty()) add(out, Material.GOLD_INGOT, 24 + level); }
             }
@@ -158,6 +165,7 @@ public class NewYearPassManager {
                 case 5 -> add(out, Material.IRON_CHESTPLATE, 1);
                 case 6 -> add(out, Material.IRON_LEGGINGS, 1);
                 case 7 -> add(out, Material.IRON_BOOTS, 1);
+                case 8 -> { add(out, Material.IRON_PICKAXE, 1); out.add(plugin.getWinterConsumablesManager().createItem(WinterConsumablesManager.ICE_TRAP)); }
                 case 8 -> add(out, Material.IRON_PICKAXE, 1);
                 case 9 -> add(out, Material.IRON_SWORD, 1);
                 case 10 -> add(out, Material.EMERALD, 16);
@@ -168,7 +176,7 @@ public class NewYearPassManager {
                 case 15 -> add(out, Material.DIAMOND_BOOTS, 1);
                 case 16 -> add(out, Material.DIAMOND_PICKAXE, 1);
                 case 17 -> add(out, Material.DIAMOND_SWORD, 1);
-                case 18 -> add(out, Material.GOLD_INGOT, 32);
+                case 18 -> { add(out, Material.GOLD_INGOT, 32); out.add(plugin.getWinterConsumablesManager().createItem(WinterConsumablesManager.NORTH_WIND)); }
                 case 19 -> add(out, Material.IRON_BLOCK, 8);
                 case 20 -> add(out, Material.NETHERITE_SCRAP, 3);
                 case 21 -> add(out, Material.DIAMOND, 12);
@@ -176,7 +184,7 @@ public class NewYearPassManager {
                 case 23 -> add(out, Material.DIAMOND_SHOVEL, 1);
                 case 24 -> add(out, Material.ANCIENT_DEBRIS, 3);
                 case 25 -> add(out, Material.GOLD_BLOCK, 4);
-                case 26 -> add(out, Material.EMERALD_BLOCK, 3);
+                case 26 -> { add(out, Material.EMERALD_BLOCK, 3); out.add(plugin.getWinterConsumablesManager().createItem(WinterConsumablesManager.SNOW_WALL)); }
                 case 27 -> add(out, Material.ENCHANTED_GOLDEN_APPLE, 1);
                 case 28 -> add(out, Material.NETHERITE_SCRAP, 6);
                 case 29 -> add(out, Material.DIAMOND_BLOCK, 2);
