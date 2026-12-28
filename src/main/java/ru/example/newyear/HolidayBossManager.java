@@ -13,6 +13,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -182,7 +183,7 @@ public class HolidayBossManager implements Listener {
                 Vector direction = target.getEyeLocation().toVector().subtract(state.entity.getEyeLocation().toVector())
                         .normalize().add(new Vector((i - 1) * 0.10, 0, 0)).normalize();
                 ball.setVelocity(direction.multiply(1.35));
-                ball.setCustomName("holiday_golem_blast");
+                ball.getPersistentDataContainer().set(bossKey, PersistentDataType.STRING, "golem_projectile");
             }
         }
         if (state.ticks % 160 == 0) {
@@ -226,6 +227,17 @@ public class HolidayBossManager implements Listener {
     }
 
     @EventHandler
+    public void onGolemProjectileHit(ProjectileHitEvent event) {
+        if (!"golem_projectile".equals(event.getEntity().getPersistentDataContainer().get(bossKey, PersistentDataType.STRING))) return;
+        if (event.getHitEntity() instanceof Player player) {
+            player.damage(8.0);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 1));
+            player.sendMessage("§bЛедяной снаряд снежного голема попал в вас!");
+        }
+        event.getEntity().remove();
+    }
+
+    @EventHandler
     public void onBossDeath(EntityDeathEvent event) {
         if (!isBoss(event.getEntity())) return;
         String id = event.getEntity().getPersistentDataContainer().get(bossKey, PersistentDataType.STRING);
@@ -241,14 +253,20 @@ public class HolidayBossManager implements Listener {
                     default -> "snow_golem_kills";
                 };
                 plugin.getProgressManager().addStat(player, stat, 1);
-                player.getInventory().addItem(new ItemStack(Material.EMERALD, 8));
-                player.getInventory().addItem(new ItemStack(id.equals("krampus") ? Material.CRYING_OBSIDIAN
+                plugin.getNewYearPassManager().addXp(player, 100, "победа над боссом");
+                give(player, new ItemStack(Material.EMERALD, 8));
+                give(player, new ItemStack(id.equals("krampus") ? Material.CRYING_OBSIDIAN
                         : id.equals("tree") ? Material.DARK_OAK_SAPLING : Material.BLUE_ICE, 2));
                 player.sendMessage("§aВы получили награду за участие в победе над боссом!");
             }
         }
         Bukkit.broadcastMessage("§6✦ §aБосс " + SPECS.get(id).name + " повержен!");
         cleanup(id);
+    }
+
+    private void give(Player player, ItemStack item) {
+        player.getInventory().addItem(item).values().forEach(leftover ->
+                player.getWorld().dropItemNaturally(player.getLocation(), leftover));
     }
 
     private void cleanup(String id) {
