@@ -917,6 +917,20 @@ public class TreasureHuntManager {
                 Object stored = storedItems.get(slot);
                 if (stored instanceof ItemStack item) sharedTreasureInventory.setItem(slot, item);
             }
+        } else {
+            // Совместимость с активными событиями, сохранёнными старой версией плагина.
+            for (Location chestLocation : activeChests) {
+                if (chestLocation.getBlock().getState() instanceof Chest chest) {
+                    for (ItemStack item : chest.getBlockInventory().getContents()) {
+                        if (item != null && item.getType() != Material.AIR) {
+                            Map<Integer, ItemStack> leftovers = sharedTreasureInventory.addItem(item.clone());
+                            leftovers.values().forEach(leftover -> plugin.getLogger().warning(
+                                    "Treasure Hunt: could not migrate legacy chest item " + leftover.getType()));
+                        }
+                    }
+                }
+            }
+            randomizeLootSlots();
         }
         eventRarity = savedState.getString("event-rarity", "common");
         openingDurationMillis = openingDurationForRarity();
