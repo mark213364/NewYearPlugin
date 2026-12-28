@@ -78,6 +78,7 @@ public class NewYearPlugin extends JavaPlugin {
         sidebarManager = new SidebarManager(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
+        getServer().getPluginManager().registerEvents(progressManager, this);
         getServer().getPluginManager().registerEvents(auctionManager, this);
         getServer().getPluginManager().registerEvents(winterConsumablesManager, this);
         getServer().getPluginManager().registerEvents(winterTraderManager, this);
