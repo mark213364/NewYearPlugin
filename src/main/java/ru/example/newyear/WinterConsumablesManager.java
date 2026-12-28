@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -24,7 +25,9 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class WinterConsumablesManager implements Listener {
     public static final String ICE_TRAP = "ice_trap";
@@ -33,6 +36,7 @@ public final class WinterConsumablesManager implements Listener {
 
     private final NewYearPlugin plugin;
     private final NamespacedKey itemKey;
+    private final Set<Location> temporaryWallBlocks = new HashSet<>();
 
     public WinterConsumablesManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -148,6 +152,7 @@ public final class WinterConsumablesManager implements Listener {
                 if (placeEvent.isCancelled()) continue;
                 block.setType(Material.SNOW_BLOCK, false);
                 placed.add(block.getLocation());
+                temporaryWallBlocks.add(block.getLocation());
             }
         }
         if (placed.isEmpty()) {
@@ -157,6 +162,7 @@ public final class WinterConsumablesManager implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             for (Location location : placed) {
                 Block block = location.getBlock();
+                temporaryWallBlocks.remove(location);
                 if (block.getType() == Material.SNOW_BLOCK) block.setType(Material.AIR, false);
             }
         }, 160L);
@@ -164,6 +170,19 @@ public final class WinterConsumablesManager implements Listener {
         base.getWorld().playSound(base, Sound.BLOCK_SNOW_PLACE, 1.4f, 0.8f);
         player.sendMessage("§f❄ Снежная стена возведена на 8 секунд!");
         return true;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTemporaryWallBreak(BlockBreakEvent event) {
+        if (temporaryWallBlocks.contains(event.getBlock().getLocation())) event.setCancelled(true);
+    }
+
+    public void shutdown() {
+        for (Location location : new HashSet<>(temporaryWallBlocks)) {
+            Block block = location.getBlock();
+            if (block.getType() == Material.SNOW_BLOCK) block.setType(Material.AIR, false);
+        }
+        temporaryWallBlocks.clear();
     }
 
     private void consume(Player player, ItemStack held) {
