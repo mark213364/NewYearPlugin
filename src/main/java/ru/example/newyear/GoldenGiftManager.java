@@ -34,7 +34,7 @@ public class GoldenGiftManager {
         profile.setProperty(new ProfileProperty("textures", GIFT_TEXTURE));
         meta.setPlayerProfile(profile);
 
-        meta.setDisplayName("§6§n§lBookshelf");
+        meta.setDisplayName("§6§lЗолотой подарок");
         meta.setLore(List.of(
                 "§8━━━━━━━━━━━━━━━━━━━━",
                 "§7Редкий подарок, оставленный Гринчем.",
