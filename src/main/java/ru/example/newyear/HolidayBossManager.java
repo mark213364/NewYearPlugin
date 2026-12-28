@@ -194,6 +194,7 @@ public class HolidayBossManager implements Listener {
                 minion.setCustomName("§2Прислужник Крампуса");
                 minion.setCustomNameVisible(true);
                 minion.getPersistentDataContainer().set(minionKey, PersistentDataType.BYTE, (byte) 1);
+                state.minionIds.add(minion.getUniqueId());
                 minion.setTarget(target);
             }
         }
@@ -236,6 +237,7 @@ public class HolidayBossManager implements Listener {
                 Vex vex = (Vex) state.entity.getWorld().spawnEntity(state.entity.getLocation(), EntityType.VEX);
                 vex.setCustomName("§5Проклятая игрушка");
                 vex.getPersistentDataContainer().set(minionKey, PersistentDataType.BYTE, (byte) 1);
+                state.minionIds.add(vex.getUniqueId());
                 vex.setTarget(target);
             }
         }
@@ -266,6 +268,7 @@ public class HolidayBossManager implements Listener {
                 Snowman minion = (Snowman) state.entity.getWorld().spawnEntity(state.entity.getLocation(), EntityType.SNOW_GOLEM);
                 minion.setCustomName("§fМалый снежный голем");
                 minion.getPersistentDataContainer().set(minionKey, PersistentDataType.BYTE, (byte) 1);
+                state.minionIds.add(minion.getUniqueId());
             }
         }
     }
@@ -430,6 +433,11 @@ public class HolidayBossManager implements Listener {
         if (state == null) return;
         if (state.task != null) state.task.cancel();
         state.bar.removeAll();
+        for (UUID minionId : state.minionIds) {
+            Entity minion = Bukkit.getEntity(minionId);
+            if (minion != null && minion.isValid()) minion.remove();
+        }
+        state.minionIds.clear();
     }
 
     public void stopBoss(String id) {
@@ -452,6 +460,7 @@ public class HolidayBossManager implements Listener {
         private final Map<UUID, Double> damage;
         private final double damageTakenMultiplier;
         private final Map<UUID, Integer> deathsAtFirstHit = new HashMap<>();
+        private final Set<UUID> minionIds = new HashSet<>();
         private BukkitTask task;
         private int ticks;
         private int phase = 1;
