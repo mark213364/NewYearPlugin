@@ -81,8 +81,7 @@ public class ArtifactManager implements Listener {
             var section = settings.getConfigurationSection(path + ".attributes");
             if (section != null) {
                 for (String attribute : section.getKeys(false)) {
-                    bonuses.add(new Bonus(attribute.toUpperCase(Locale.ROOT),
-                            section.getDouble(attribute), "ADD_NUMBER"));
+                    bonuses.add(b(attribute.toUpperCase(Locale.ROOT), section.getDouble(attribute)));
                 }
             } else {
                 bonuses.addAll(base.bonuses());
