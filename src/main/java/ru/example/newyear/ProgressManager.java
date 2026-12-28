@@ -27,6 +27,11 @@ public class ProgressManager {
 
     private void registerAchievements() {
         achievements.put("first_blood", "§cПервая кровь");
+        achievements.put("secret_first_boss", "§5Первое столкновение");
+        achievements.put("secret_boss_trio", "§dОхотник на легенд");
+        achievements.put("secret_night_owl", "§8Полуночник");
+        achievements.put("secret_hoarder", "§6Тайный кладовщик");
+        achievements.put("secret_archivist", "§5Хранитель коллекции");
         achievements.put("slayer_10", "§cОхотник");
         achievements.put("slayer_50", "§4Истребитель");
         achievements.put("treasure_1", "§bИскатель сокровищ");
@@ -78,6 +83,7 @@ public class ProgressManager {
         int value = Math.max(0, data.getInt(base + ".stats." + stat, 0) + amount);
         data.set(base + ".name", player.getName());
         data.set(base + ".stats." + stat, value);
+        if (plugin.getNewYearPassManager() != null) plugin.getNewYearPassManager().addXp(player, stat.equals("kills") ? amount * 5 : stat.equals("treasures") ? amount * 20 : 0, stat);
         checkAchievements(player, stat, value);
         save();
     }
@@ -137,7 +143,20 @@ public class ProgressManager {
             if (value >= 25) unlock(player, "grinch_25", 100);
             if (value >= 50) unlock(player, "grinch_50", 200);
         }
+        checkSecretAchievements(player);
         updatePrestige(player);
+    }
+
+    private void checkSecretAchievements(Player player) {
+        UUID uuid = player.getUniqueId();
+        int krampus = getStat(uuid, "krampus_kills");
+        int tree = getStat(uuid, "cursed_tree_kills");
+        int golem = getStat(uuid, "snow_golem_kills");
+        if (krampus + tree + golem >= 1) unlockSecretAchievement(player, "secret_first_boss", 10);
+        if (krampus >= 1 && tree >= 1 && golem >= 1) unlockSecretAchievement(player, "secret_boss_trio", 35);
+        if (getStat(uuid, "treasures") >= 100) unlockSecretAchievement(player, "secret_hoarder", 25);
+        if (getStat(uuid, "artifact_uses") >= 13 && getStat(uuid, "enchants_applied") >= 50)
+            unlockSecretAchievement(player, "secret_archivist", 30);
     }
 
     private void checkOfflineAchievements(UUID uuid, String stat, int value) {
@@ -374,6 +393,19 @@ public class ProgressManager {
 
     public List<String> getAchievementIds() {
         return new ArrayList<>(achievements.keySet());
+    }
+
+    public List<String> getVisibleAchievementIds(UUID uuid) {
+        List<String> visible = new ArrayList<>();
+        for (String id : achievements.keySet()) {
+            if (!id.startsWith("secret_") || hasAchievement(uuid, id)) visible.add(id);
+        }
+        return visible;
+    }
+
+    public void unlockSecretAchievement(Player player, String id, int emeralds) {
+        if (id == null || !id.startsWith("secret_") || !achievements.containsKey(id)) return;
+        unlock(player, id, emeralds);
     }
 
     public String getAchievementName(String id) {
