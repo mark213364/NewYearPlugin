@@ -63,7 +63,6 @@ public class NewYearPlugin extends JavaPlugin {
         treasureHuntManager = new TreasureHuntManager(this);
         artifactManager = new ArtifactManager(this);
         artifactGUI = new ArtifactGUI(this);
-        progressManager = new ProgressManager(this);
         newYearPassManager = new NewYearPassManager(this);
         progressManager = new ProgressManager(this);
         holidayBossManager = new HolidayBossManager(this);
