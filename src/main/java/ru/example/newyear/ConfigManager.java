@@ -4,6 +4,9 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 public class ConfigManager {
     private final NewYearPlugin plugin;
@@ -26,6 +29,7 @@ public class ConfigManager {
         config = plugin.getConfig();
 
         settings = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "settings.yml"));
+        mergeWinterLootDefaults();
         enchantments = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "enchantments.yml"));
         potions = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "potions.yml"));
 
@@ -39,6 +43,30 @@ public class ConfigManager {
         };
         for (String path : legacyPaths) {
             if (!settings.isSet(path) && config.isSet(path)) settings.set(path, config.get(path));
+        }
+    }
+
+    private void mergeWinterLootDefaults() {
+        try (InputStream stream = plugin.getResource("settings.yml")) {
+            if (stream == null) return;
+            FileConfiguration defaults = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(stream, StandardCharsets.UTF_8));
+            String[] paths = {
+                    "treasure-hunt.loot.winter_ice_trap",
+                    "treasure-hunt.loot.winter_north_wind",
+                    "treasure-hunt.loot.winter_snow_wall",
+                    "grinch.drops.common.items.ice_trap",
+                    "grinch.drops.uncommon.items.north_wind",
+                    "grinch.drops.rare.items.snow_wall",
+                    "grinch.drops.epic.items.ice_trap",
+                    "grinch.drops.epic.items.north_wind",
+                    "grinch.drops.epic.items.snow_wall"
+            };
+            for (String path : paths) {
+                if (!settings.contains(path) && defaults.contains(path)) settings.set(path, defaults.get(path));
+            }
+        } catch (java.io.IOException ex) {
+            plugin.getLogger().warning("Не удалось загрузить встроенные настройки зимних расходников: " + ex.getMessage());
         }
     }
 
