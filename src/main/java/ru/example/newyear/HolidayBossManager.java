@@ -112,6 +112,9 @@ public class HolidayBossManager implements Listener {
         var speed = entity.getAttribute(Attribute.MOVEMENT_SPEED);
         if (speed != null) speed.setBaseValue(id.equals("golem") ? 0.28 : 0.32);
         entity.setHealth(configuredHealth);
+        // Attribute.SCALE enlarges both the rendered model and its hitbox.
+        var scale = entity.getAttribute(Attribute.SCALE);
+        if (scale != null) scale.setBaseValue(2.0);
 
         if (id.equals("tree") && entity.getEquipment() != null) {
             entity.getEquipment().setHelmet(new ItemStack(Material.OAK_LEAVES));
@@ -351,8 +354,75 @@ public class HolidayBossManager implements Listener {
                 player.sendMessage("§aВы получили награду за участие в победе над боссом! §bВам также выдан новогодний расходник.");
             }
         }
+        Location lootLocation = event.getEntity().getLocation().clone();
+        String defeatedRarity = event.getEntity().getPersistentDataContainer().getOrDefault(rarityKey, PersistentDataType.STRING, "common");
+        Bukkit.getScheduler().runTask(plugin, () -> dropBossLoot(lootLocation, defeatedRarity));
         Bukkit.broadcastMessage("§6✦ §aБосс " + SPECS.get(id).name + " повержен!");
         cleanup(id);
+    }
+
+    /** Drops a shared rarity-tiered loot pool, using the same configured pools as the Grinch. */
+    private void dropBossLoot(Location location, String rarity) {
+        if (location.getWorld() == null) return;
+        var settings = plugin.getConfigManager().getSettings();
+        String rarityPath = "grinch.rarities." + rarity;
+        int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min", 2));
+        int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max", 3));
+        int rolls = java.util.concurrent.ThreadLocalRandom.current().nextInt(min, max + 1);
+        List<String> pools = switch (rarity.toLowerCase(Locale.ROOT)) {
+            case "common" -> List.of("common");
+            case "uncommon" -> List.of("uncommon", "common");
+            case "rare" -> List.of("rare", "uncommon");
+            case "epic" -> List.of("epic", "rare");
+            case "legendary" -> List.of("legendary", "epic", "rare");
+            default -> List.of("common");
+        };
+        List<String> entries = new ArrayList<>();
+        int totalWeight = 0;
+        for (String tier : pools) {
+            String root = "grinch.drops." + tier + ".items";
+            var section = settings.getConfigurationSection(root);
+            if (section == null) continue;
+            for (String key : section.getKeys(false)) {
+                String path = root + "." + key;
+                int weight = Math.max(0, settings.getInt(path + ".weight", 0));
+                String type = settings.getString(path + ".type", "item").toLowerCase(Locale.ROOT);
+                Material material = Material.matchMaterial(settings.getString(path + ".material", ""));
+                boolean valid = switch (type) {
+                    case "custom-potion" -> plugin.getPotionManager().getEnabledIds().contains(settings.getString(path + ".potion-id", ""));
+                    case "artifact" -> plugin.getArtifactManager().get(settings.getString(path + ".artifact-id", "")) != null;
+                    case "golden-gift" -> true;
+                    case "winter-consumable" -> List.of(WinterConsumablesManager.ICE_TRAP, WinterConsumablesManager.NORTH_WIND, WinterConsumablesManager.SNOW_WALL).contains(settings.getString(path + ".item-id", ""));
+                    default -> material != null && !material.isAir();
+                };
+                if (weight > 0 && valid) {
+                    entries.add(path);
+                    totalWeight += weight;
+                }
+            }
+        }
+        for (int i = 0; i < rolls && totalWeight > 0; i++) {
+            int roll = java.util.concurrent.ThreadLocalRandom.current().nextInt(totalWeight);
+            String selected = null;
+            for (String path : entries) {
+                roll -= settings.getInt(path + ".weight", 0);
+                if (roll < 0) { selected = path; break; }
+            }
+            if (selected == null) continue;
+            String type = settings.getString(selected + ".type", "item").toLowerCase(Locale.ROOT);
+            Material material = Material.matchMaterial(settings.getString(selected + ".material", ""));
+            int amountMin = Math.max(1, settings.getInt(selected + ".amount-min", 1));
+            int amountMax = Math.max(amountMin, settings.getInt(selected + ".amount-max", amountMin));
+            int amount = java.util.concurrent.ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
+            ItemStack item = switch (type) {
+                case "custom-potion" -> plugin.getPotionManager().createPotion(settings.getString(selected + ".potion-id", ""));
+                case "artifact" -> plugin.getArtifactManager().createItem(settings.getString(selected + ".artifact-id", ""));
+                case "golden-gift" -> plugin.getGoldenGiftManager().createGift();
+                case "winter-consumable" -> plugin.getWinterConsumablesManager().createItem(settings.getString(selected + ".item-id", ""));
+                default -> material == null || material.isAir() ? null : new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+            };
+            if (item != null && item.getType() != Material.BARRIER) location.getWorld().dropItemNaturally(location, item);
+        }
     }
 
     private void give(Player player, ItemStack item) {
