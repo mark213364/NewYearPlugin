@@ -102,7 +102,10 @@ public class GoldenRouletteGUI {
         var settings = plugin.getConfigManager().getSettings();
         var section = settings.getConfigurationSection("golden-roulette.rewards");
         if (section != null) {
-            return Math.max(1, settings.getInt("golden-roulette.rewards." + rewardId + ".amount", 1));
+            String path = "golden-roulette.rewards." + rewardId;
+            int min = Math.max(1, settings.getInt(path + ".amount-min", settings.getInt(path + ".amount", 1)));
+            int max = Math.max(min, settings.getInt(path + ".amount-max", min));
+            return ThreadLocalRandom.current().nextInt(min, max + 1);
         }
         return 1;
     }
@@ -112,7 +115,10 @@ public class GoldenRouletteGUI {
         String rewardType = plugin.getConfigManager().getSettings().getString(path + ".type", "").toLowerCase(java.util.Locale.ROOT);
         String potionId = plugin.getConfigManager().getSettings().getString(path + ".potion-id", "");
         ItemStack item;
-        if (rewardType.equals("special-item")) {
+        if (rewardType.equals("tier-tnt")) {
+            String tier = plugin.getConfigManager().getSettings().getString(path + ".tier", "white");
+            item = plugin.getTierTntManager().createItem(tier, getRewardAmount(rewardId));
+        } else if (rewardType.equals("special-item")) {
             String specialId = plugin.getConfigManager().getSettings().getString(path + ".item-id", "");
             if (specialId.equals("mega_bulldozer")) item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
             else if (specialId.equals("gods_touch")) item = plugin.getCustomEnchantmentManager().createGodsTouch();
