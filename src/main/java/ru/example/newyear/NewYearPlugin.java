@@ -43,6 +43,7 @@ public class NewYearPlugin extends JavaPlugin {
     private AuctionManager auctionManager;
     private SidebarManager sidebarManager;
     private AdminItemsGUI adminItemsGUI;
+    private CampusManager campusManager;
 
     @Override
     public void onEnable() {
@@ -69,6 +70,7 @@ public class NewYearPlugin extends JavaPlugin {
         grinchManager = new GrinchManager(this);
         hubGUI = new HubGUI(this);
         adminItemsGUI = new AdminItemsGUI(this);
+        campusManager = new CampusManager(this);
         winterWeatherManager = new WinterWeatherManager(this);
         customEnchantmentManager = new CustomEnchantmentManager(this);
         enchantmentGUI = new EnchantmentGUI(this);
@@ -79,6 +81,7 @@ public class NewYearPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(auctionManager, this);
+        getServer().getPluginManager().registerEvents(campusManager, this);
         getServer().getPluginManager().registerEvents(sidebarManager, this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
@@ -170,4 +173,5 @@ public class NewYearPlugin extends JavaPlugin {
     public AuctionManager getAuctionManager() { return auctionManager; }
     public SidebarManager getSidebarManager() { return sidebarManager; }
     public AdminItemsGUI getAdminItemsGUI() { return adminItemsGUI; }
+    public CampusManager getCampusManager() { return campusManager; }
 }
