@@ -65,6 +65,7 @@ public class NewYearPlugin extends JavaPlugin {
         artifactGUI = new ArtifactGUI(this);
         progressManager = new ProgressManager(this);
         newYearPassManager = new NewYearPassManager(this);
+        progressManager = new ProgressManager(this);
         holidayBossManager = new HolidayBossManager(this);
         goldenGiftManager = new GoldenGiftManager(this);
         goldenRouletteGUI = new GoldenRouletteGUI(this);
