@@ -1292,10 +1292,6 @@ grinch:
   drops:
     common:
       items:
-        ice_trap:
-          type: winter-consumable
-          item-id: ice_trap
-          weight: 10
         redstone:
           material: REDSTONE
           weight: 30
@@ -1364,6 +1360,10 @@ grinch:
           amount-max: 16
     rare:
       items:
+        ice_trap:
+          type: winter-consumable
+          item-id: ice_trap
+          weight: 10
         snow_wall:
           type: winter-consumable
           item-id: snow_wall
@@ -1500,10 +1500,6 @@ grinch:
           amount-max: 1
     epic:
       items:
-        ice_trap:
-          type: winter-consumable
-          item-id: ice_trap
-          weight: 4
         north_wind:
           type: winter-consumable
           item-id: north_wind_aura
