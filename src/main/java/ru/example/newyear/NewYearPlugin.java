@@ -44,6 +44,7 @@ public class NewYearPlugin extends JavaPlugin {
     private SidebarManager sidebarManager;
     private AdminItemsGUI adminItemsGUI;
     private WinterConsumablesManager winterConsumablesManager;
+    private WinterTraderManager winterTraderManager;
 
     @Override
     public void onEnable() {
@@ -71,6 +72,7 @@ public class NewYearPlugin extends JavaPlugin {
         hubGUI = new HubGUI(this);
         adminItemsGUI = new AdminItemsGUI(this);
         winterConsumablesManager = new WinterConsumablesManager(this);
+        winterTraderManager = new WinterTraderManager(this);
         winterWeatherManager = new WinterWeatherManager(this);
         customEnchantmentManager = new CustomEnchantmentManager(this);
         enchantmentGUI = new EnchantmentGUI(this);
@@ -82,6 +84,7 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(auctionManager, this);
         getServer().getPluginManager().registerEvents(winterConsumablesManager, this);
+        getServer().getPluginManager().registerEvents(winterTraderManager, this);
         getServer().getPluginManager().registerEvents(sidebarManager, this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
@@ -113,6 +116,7 @@ public class NewYearPlugin extends JavaPlugin {
         winterWeatherManager.start();
         potionStackManager.start();
         sidebarManager.start();
+        winterTraderManager.start();
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new NewYearPlaceholderExpansion(this).register();
@@ -143,6 +147,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (snowCoinManager != null) snowCoinManager.save();
         if (sidebarManager != null) sidebarManager.stop();
         if (winterConsumablesManager != null) winterConsumablesManager.shutdown();
+        if (winterTraderManager != null) winterTraderManager.shutdown();
     }
 
     public ConfigManager getConfigManager() { return configManager; }
@@ -175,4 +180,5 @@ public class NewYearPlugin extends JavaPlugin {
     public SidebarManager getSidebarManager() { return sidebarManager; }
     public AdminItemsGUI getAdminItemsGUI() { return adminItemsGUI; }
     public WinterConsumablesManager getWinterConsumablesManager() { return winterConsumablesManager; }
+    public WinterTraderManager getWinterTraderManager() { return winterTraderManager; }
 }
