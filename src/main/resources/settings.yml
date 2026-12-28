@@ -300,7 +300,7 @@ treasure-hunt:
       type: winter-consumable
       item-id: ice_trap
       weight: 16
-      pool: common
+      pool: rare
     winter_north_wind:
       type: winter-consumable
       item-id: north_wind_aura
