@@ -34,6 +34,8 @@ public class NewYearPlugin extends JavaPlugin {
     private PotionStackManager potionStackManager;
     private PotionManager potionManager;
     private TierTntManager tierTntManager;
+    private HolidayBossManager holidayBossManager;
+    private NewYearPassManager newYearPassManager;
 
     @Override
     public void onEnable() {
@@ -51,6 +53,8 @@ public class NewYearPlugin extends JavaPlugin {
         artifactManager = new ArtifactManager(this);
         artifactGUI = new ArtifactGUI(this);
         progressManager = new ProgressManager(this);
+        newYearPassManager = new NewYearPassManager(this);
+        holidayBossManager = new HolidayBossManager(this);
         goldenGiftManager = new GoldenGiftManager(this);
         goldenRouletteGUI = new GoldenRouletteGUI(this);
         grinchManager = new GrinchManager(this);
@@ -70,6 +74,7 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(artifactManager, this);
         getServer().getPluginManager().registerEvents(goldenGiftManager, this);
         getServer().getPluginManager().registerEvents(grinchManager, this);
+        getServer().getPluginManager().registerEvents(holidayBossManager, this);
         getServer().getPluginManager().registerEvents(customEnchantmentManager, this);
         getServer().getPluginManager().registerEvents(new AdvancedEnchantmentListener(this), this);
         getServer().getPluginManager().registerEvents(potionStackManager, this);
@@ -105,6 +110,8 @@ public class NewYearPlugin extends JavaPlugin {
         if (artifactManager != null) artifactManager.stop();
         if (customEnchantmentManager != null) customEnchantmentManager.stop();
         if (grinchManager != null) grinchManager.shutdown();
+        if (holidayBossManager != null) holidayBossManager.shutdown();
+        if (newYearPassManager != null) newYearPassManager.save();
         if (winterWeatherManager != null) winterWeatherManager.stop();
         if (potionStackManager != null) potionStackManager.stop();
         if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
@@ -134,4 +141,6 @@ public class NewYearPlugin extends JavaPlugin {
     public WinterWeatherManager getWinterWeatherManager() { return winterWeatherManager; }
     public CustomEnchantmentManager getCustomEnchantmentManager() { return customEnchantmentManager; }
     public EnchantmentGUI getEnchantmentGUI() { return enchantmentGUI; }
+    public HolidayBossManager getHolidayBossManager() { return holidayBossManager; }
+    public NewYearPassManager getNewYearPassManager() { return newYearPassManager; }
 }
