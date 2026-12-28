@@ -151,29 +151,73 @@ public final class AdvancedEnchantmentListener implements Listener {
         if (mining.contains(player.getUniqueId())) return;
         int experienced = enabled("experienced") ? level(tool, "experienced") : 0;
         if (experienced > 0) event.setExpToDrop(event.getExpToDrop() * (1 + experienced));
+
         int web = enabled("web") ? level(tool, "web") : 0;
         if (web <= 0 || !tool.getType().name().endsWith("PICKAXE")) return;
+
+        var enchantments = plugin.getCustomEnchantmentManager();
+        int bulldozer = enabled("bulldozer") ? level(tool, "bulldozer") : 0;
         Block origin = event.getBlock();
-        Material type = origin.getType();
-        if (type.isAir() || type.getHardness() < 0) return;
+        Material veinType = origin.getType();
+        if (veinType.isAir() || veinType.getHardness() < 0) return;
+
         event.setCancelled(true);
         mining.add(player.getUniqueId());
         try {
+            // When both enchantments are present, mine the bulldozer area and
+            // the connected vein as one deduplicated operation.
+            Set<Block> targets = new LinkedHashSet<>();
+            if (bulldozer > 0) {
+                if (bulldozer == 1) {
+                    Vector direction = player.getEyeLocation().getDirection();
+                    boolean verticalPlane = Math.abs(direction.getY()) > 0.65;
+                    for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+                        Block target = verticalPlane ? origin.getRelative(a, 0, b)
+                                : Math.abs(direction.getX()) > Math.abs(direction.getZ())
+                                ? origin.getRelative(0, a, b) : origin.getRelative(a, b, 0);
+                        if (isSafeAreaBlock(target)) targets.add(target);
+                    }
+                } else {
+                    for (int x = -1; x <= 1; x++)
+                        for (int y = -1; y <= 1; y++)
+                            for (int z = -1; z <= 1; z++) {
+                                Block target = origin.getRelative(x, y, z);
+                                if (isSafeAreaBlock(target)) targets.add(target);
+                            }
+                }
+            }
+
             Queue<Block> queue = new ArrayDeque<>();
             Set<Block> seen = new HashSet<>();
             queue.add(origin);
             int cap = Math.min(40, 8 + web * 10);
             while (!queue.isEmpty() && seen.size() < cap) {
                 Block block = queue.poll();
-                if (!seen.add(block) || block.getType() != type) continue;
-                for (org.bukkit.block.BlockFace face : org.bukkit.block.BlockFace.values()) {
-                    if (face == org.bukkit.block.BlockFace.SELF || face.getModX() + face.getModY() + face.getModZ() == 0) continue;
+                if (!seen.add(block) || block.getType() != veinType) continue;
+                targets.add(block);
+                for (org.bukkit.block.BlockFace face : new org.bukkit.block.BlockFace[]{
+                        org.bukkit.block.BlockFace.UP, org.bukkit.block.BlockFace.DOWN,
+                        org.bukkit.block.BlockFace.NORTH, org.bukkit.block.BlockFace.SOUTH,
+                        org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.WEST}) {
                     Block next = block.getRelative(face);
-                    if (!seen.contains(next) && next.getType() == type) queue.add(next);
+                    if (!seen.contains(next) && next.getType() == veinType) queue.add(next);
                 }
-                plugin.getCustomEnchantmentManager().breakWithCustomDrops(block, player, tool);
             }
-        } finally { mining.remove(player.getUniqueId()); }
+
+            for (Block target : targets) {
+                enchantments.breakWithCustomDrops(target, player, tool);
+            }
+        } finally {
+            mining.remove(player.getUniqueId());
+        }
+    }
+
+    private boolean isSafeAreaBlock(Block block) {
+        Material type = block.getType();
+        return !type.isAir() && !block.isLiquid() && type.getHardness() >= 0
+                && type != Material.BEDROCK && type != Material.END_PORTAL_FRAME
+                && type != Material.END_PORTAL && type != Material.NETHER_PORTAL
+                && type != Material.REINFORCED_DEEPSLATE;
     }
 
     @EventHandler(ignoreCancelled = true)
