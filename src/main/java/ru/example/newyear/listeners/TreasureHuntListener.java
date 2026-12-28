@@ -35,9 +35,10 @@ public class TreasureHuntListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTreasureBreak(BlockBreakEvent event) {
-        if (plugin.getTreasureHuntManager().isTreasureChest(event.getBlock())) {
+        if (plugin.getTreasureHuntManager().isTreasureChest(event.getBlock())
+                || plugin.getTreasureHuntManager().isProtectedStructureBlock(event.getBlock())) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage("§cЭтот праздничный сундук нельзя сломать!");
+            event.getPlayer().sendMessage("§cЭлементы праздничной охоты нельзя сломать!");
         }
     }
 
@@ -92,7 +93,8 @@ public class TreasureHuntListener implements Listener {
 
     @EventHandler
     public void onExplosion(EntityExplodeEvent event) {
-        event.blockList().removeIf(plugin.getTreasureHuntManager()::isTreasureChest);
+        event.blockList().removeIf(block -> plugin.getTreasureHuntManager().isTreasureChest(block)
+                || plugin.getTreasureHuntManager().isProtectedStructureBlock(block));
     }
 
     @EventHandler
