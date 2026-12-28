@@ -128,6 +128,7 @@ public final class CampusManager implements Listener {
         if (!today.equals(data.getString(base + "date", ""))) {
             data.set(base + "date", today);
             data.set(base + "kills", 0);
+            data.set(base + "claimed", false);
         }
         data.set(base + "kills", Math.min(10, data.getInt(base + "kills") + 1));
         save();
