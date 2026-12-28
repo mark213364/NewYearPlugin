@@ -1,16 +1,12 @@
 package ru.example.newyear.util;
 
 import org.bukkit.ChatColor;
-import org.bukkit.plugin.Plugin;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class TextUtil {
-    private static Plugin plugin;
     private static final Pattern HEX_COLOR = Pattern.compile("&#([A-Fa-f0-9]{6})");
-
-    public static void init(Plugin p) { plugin = p; }
 
     /** Переводит обычные &-коды и HEX-цвета вида &#55E7FF в формат Minecraft. */
     public static String color(String s) {
