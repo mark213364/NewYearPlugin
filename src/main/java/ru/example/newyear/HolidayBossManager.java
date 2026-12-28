@@ -193,6 +193,7 @@ public class HolidayBossManager implements Listener {
                         state.entity.getLocation().add(Math.cos(i * 2.1) * 2, 0, Math.sin(i * 2.1) * 2), EntityType.ZOMBIE);
                 minion.setCustomName("§2Прислужник Крампуса");
                 minion.setCustomNameVisible(true);
+                minion.getPersistentDataContainer().set(minionKey, PersistentDataType.BYTE, (byte) 1);
                 minion.setTarget(target);
             }
         }
@@ -345,13 +346,7 @@ public class HolidayBossManager implements Listener {
                 give(player, new ItemStack(id.equals("krampus") ? Material.CRYING_OBSIDIAN
                         : id.equals("tree") ? Material.DARK_OAK_SAPLING : Material.BLUE_ICE,
                         Math.max(1, (int) Math.round(2 * rewardMultiplier))));
-                String consumableId = switch (java.util.concurrent.ThreadLocalRandom.current().nextInt(3)) {
-                    case 0 -> WinterConsumablesManager.ICE_TRAP;
-                    case 1 -> WinterConsumablesManager.NORTH_WIND;
-                    default -> WinterConsumablesManager.SNOW_WALL;
-                };
-                give(player, plugin.getWinterConsumablesManager().createItem(consumableId));
-                player.sendMessage("§aВы получили награду за участие в победе над боссом! §bВам также выдан новогодний расходник.");
+                player.sendMessage("§aВы получили награду за участие в победе над боссом!");
             }
         }
         Location lootLocation = event.getEntity().getLocation().clone();
