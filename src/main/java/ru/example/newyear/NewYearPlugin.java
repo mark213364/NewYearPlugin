@@ -1,6 +1,8 @@
 package ru.example.newyear;
 
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
 import ru.example.newyear.gui.ArtifactGUI;
 import ru.example.newyear.gui.EnchantmentGUI;
 import ru.example.newyear.gui.ExchangeGUI;
@@ -40,6 +42,7 @@ public class NewYearPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         TextUtil.init(this);
+        if (!new File(getDataFolder(), "settings.yml").exists()) saveResource("settings.yml", false);
         configManager = new ConfigManager(this);
         playerDataManager = new PlayerDataManager(this);
         potionManager = new PotionManager(this);
