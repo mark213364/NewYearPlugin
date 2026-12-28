@@ -30,6 +30,8 @@ import java.io.File;
 import java.io.IOException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
@@ -50,6 +52,7 @@ public class TreasureHuntManager {
     private boolean openingCompleted;
     private Location activeChest;
     private final List<Location> activeChests = new ArrayList<>();
+    private Inventory sharedTreasureInventory;
     private Location openingChest;
     private long openingDurationMillis = 180_000L;
     private String eventRarity = "common";
@@ -158,18 +161,13 @@ public class TreasureHuntManager {
             plugin.getLogger().severe("Treasure Hunt: no chest blocks survived placement; event spawn aborted.");
             return;
         }
-        // Populate only after the complete chest group exists and all block-state updates are finished.
-        List<Location> chestsToFill = new ArrayList<>(activeChests);
+        // Все физические сундуки открывают один общий виртуальный инвентарь на 54 слота.
+        sharedTreasureInventory = Bukkit.createInventory(null, 54, "§b❄ Сундук охоты");
         Bukkit.getScheduler().runTask(plugin, () -> {
-            for (Location chestLocation : chestsToFill) {
-                Block chestBlock = chestLocation.getBlock();
-                if (!(chestBlock.getState() instanceof Chest liveChest)) {
-                    plugin.getLogger().severe("Treasure Hunt: chest disappeared before loot fill at "
-                            + chestLocation.getBlockX() + " " + chestLocation.getBlockY() + " " + chestLocation.getBlockZ());
-                    continue;
-                }
-                fillLoot(liveChest.getBlockInventory());
-            }
+            if (activeChest == null || sharedTreasureInventory == null) return;
+            fillLoot(sharedTreasureInventory);
+            randomizeLootSlots();
+            saveEventState();
         });
         activeChest = activeChests.get(0).clone();
         openingCompleted = false;
@@ -664,12 +662,27 @@ public class TreasureHuntManager {
     }
 
     private void openTreasureInventory(Player player, Block selectedBlock) {
-        if (selectedBlock == null || !isTreasureChest(selectedBlock)) return;
-        BlockState state = selectedBlock.getState();
-        if (state instanceof Chest chest) {
-            player.openInventory(chest.getBlockInventory());
-            player.sendMessage("§b❄ §aСундук открыт! Забирайте добычу из этой части группы.");
+        if (selectedBlock == null || !isTreasureChest(selectedBlock) || sharedTreasureInventory == null) return;
+        player.openInventory(sharedTreasureInventory);
+        player.sendMessage("§b❄ §aОбщий сундук охоты открыт! Вся добыча находится в одном хранилище.");
+    }
+
+    private void randomizeLootSlots() {
+        if (sharedTreasureInventory == null) return;
+        List<ItemStack> items = new ArrayList<>();
+        for (ItemStack item : sharedTreasureInventory.getContents()) {
+            if (item != null && item.getType() != Material.AIR) items.add(item.clone());
         }
+        Collections.shuffle(items);
+        sharedTreasureInventory.clear();
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < sharedTreasureInventory.getSize(); i++) slots.add(i);
+        Collections.shuffle(slots);
+        for (int i = 0; i < items.size(); i++) sharedTreasureInventory.setItem(slots.get(i), items.get(i));
+    }
+
+    public void persistSharedInventory() {
+        if (sharedTreasureInventory != null && activeChest != null) saveEventState();
     }
 
     public void cancelOpening(Player player, String message) {
@@ -765,23 +778,15 @@ public class TreasureHuntManager {
     }
 
     public boolean isTreasureInventory(Inventory inventory) {
-        if (inventory == null || inventory.getLocation() == null) return false;
-        return isTreasureChest(inventory.getLocation().getBlock());
+        return inventory != null && inventory == sharedTreasureInventory;
     }
 
     public void checkEmptyNextTick() {
         if (activeChest == null) return;
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (activeChest == null) return;
-            boolean allEmpty = true;
-            for (Location location : new ArrayList<>(activeChests)) {
-                Block block = location.getBlock();
-                if (!isTreasureChest(block)) continue;
-                if (block.getState() instanceof Chest chest && !chest.getBlockInventory().isEmpty()) {
-                    allEmpty = false;
-                    break;
-                }
-            }
+            persistSharedInventory();
+            boolean allEmpty = sharedTreasureInventory == null || sharedTreasureInventory.isEmpty();
             if (allEmpty && !openingCompleted) {
                 removeChest(false);
                 Bukkit.broadcastMessage("§b❄ §fВсе праздничные сундуки разобраны! До следующей охоты — 30 минут.");
@@ -800,6 +805,7 @@ public class TreasureHuntManager {
             if (isTreasureChest(block)) block.setType(Material.AIR, false);
         }
         activeChests.clear();
+        sharedTreasureInventory = null;
         if (activeChest != null && activeChests.isEmpty()) {
             Block legacyBlock = activeChest.getBlock();
             if (isTreasureChest(legacyBlock)) legacyBlock.setType(Material.AIR, false);
@@ -860,6 +866,9 @@ public class TreasureHuntManager {
             savedState.set("expiry-at", expiryAtMillis);
             savedState.set("opening-completed", openingCompleted);
             savedState.set("opening-deadline", openingTask == null ? 0L : openingEndsAt);
+            if (sharedTreasureInventory != null) {
+                savedState.set("shared-inventory", Arrays.asList(sharedTreasureInventory.getContents()));
+            }
         }
         try {
             if (!stateFile.getParentFile().exists()) stateFile.getParentFile().mkdirs();
@@ -901,6 +910,14 @@ public class TreasureHuntManager {
             return;
         }
         activeChest = activeChests.get(0).clone();
+        sharedTreasureInventory = Bukkit.createInventory(null, 54, "§b❄ Сундук охоты");
+        List<?> storedItems = savedState.getList("shared-inventory");
+        if (storedItems != null) {
+            for (int slot = 0; slot < Math.min(54, storedItems.size()); slot++) {
+                Object stored = storedItems.get(slot);
+                if (stored instanceof ItemStack item) sharedTreasureInventory.setItem(slot, item);
+            }
+        }
         eventRarity = savedState.getString("event-rarity", "common");
         openingDurationMillis = openingDurationForRarity();
         expiryAtMillis = savedState.getLong("expiry-at", 0L);
