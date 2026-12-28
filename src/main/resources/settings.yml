@@ -133,13 +133,13 @@ roulette:
       material: DIAMOND_CHESTPLATE
       amount: 1
       weight: 10
-    healing_potions:
-      material: POTION
-      amount: 2
+    golden_carrots:
+      material: GOLDEN_CARROT
+      amount: 8
       weight: 20
-    fire_resistance_potions:
-      material: POTION
-      amount: 2
+    magma_cream:
+      material: MAGMA_CREAM
+      amount: 8
       weight: 20
     enchanted_book:
       material: ENCHANTED_BOOK
