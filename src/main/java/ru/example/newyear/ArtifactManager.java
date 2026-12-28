@@ -44,51 +44,26 @@ public class ArtifactManager implements Listener {
     }
 
     private void registerDefaults() {
-        addSphere("frost", "Сфера вечной стужи", "Легендарная", "Любая рука",
-                "Холод древних времён застыл внутри этой сферы.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzU1N2M0YzYyYzYyYWEwZmU0NTg5ZTZiNDFjMDA0NzgzMmY1MDA4MzgyY2YyODIzZGQ5MGQzZTZiZmM5NDJhZiJ9fX0=",
-                List.of(b("MOVEMENT_SPEED", .04), b("ARMOR", 1), b("KNOCKBACK_RESISTANCE", .05)), PotionEffectType.SLOW_FALLING, 0);
-        addSphere("snow_spirit", "Сфера снежного духа", "Эпическая", "Любая рука",
-                "Лёгкая, как первый снег, и полная зимней энергии.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjk5MmMyZWNmZTI4MTk2MWM3Mjc2NzRjNjM0NjUwYzIxM2U4Zjc0NGI0ZThmNDMxNzQ3OTU4Yjg2NjMyODBlMiJ9fX0=",
-                List.of(b("MOVEMENT_SPEED", .06), b("MAX_HEALTH", 2)), PotionEffectType.NIGHT_VISION, 0);
-        addSphere("wind", "Сфера ветрового странника", "Эпическая", "Любая рука",
-                "Ветер помогает своему владельцу двигаться быстрее.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWIyNGQ1NzhkYWYxZTg2MjRiNjJjZDY0Nzg2NDUyMmEyNmJmY2RjMDJiYWMxMTAyZjljMWQ5ZDgyZDdiMjVkMiJ9fX0=",
-                List.of(b("MOVEMENT_SPEED", .08), b("JUMP_STRENGTH", .05), b("ATTACK_SPEED", 1.0), b("ATTACK_DAMAGE", 1.5)), PotionEffectType.SPEED, 0);
-        addSphere("quartz", "Сфера кварцевой стойкости", "Редкая", "Любая рука",
-                "Кварцевая оболочка укрепляет защиту владельца.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWQ5ZDJiNWEwNjQxZjNhN2Q3YWFhYmNhYmYyOTRkNmVlMGY5ZDY2MjE2M2Y1MTYyNmFiODIzNTA5NGMyM2NlYyJ9fX0=",
-                List.of(b("ARMOR", 2), b("ARMOR_TOUGHNESS", 1)), PotionEffectType.RESISTANCE, 0);
-        addSphere("moon", "Сфера лунного света", "Редкая", "Любая рука",
-                "Свет луны помогает видеть даже в глубокой темноте.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTdlZmY3Zjc5YjFkNzQxMzJhNWYzY2U4NjE3MmUwMzdiNGY2MjM3NDliMDc2M2RlYjZmNjdhZjIzN2M3N2Q0MyJ9fX0=",
-                List.of(b("MOVEMENT_SPEED", .03), b("ARMOR", 1), b("MAX_HEALTH", 1)), PotionEffectType.NIGHT_VISION, 0);
-        addSphere("pure_energy", "Сфера чистой энергии", "Эпическая", "Любая рука",
-                "Чистая энергия поддерживает жизненные силы.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzc4MmRhMjI0MzUxZjYzNWZkODYzMWY2NWM2YzBjZjg0N2M2NGFmYjkzMWY1YzdjMWQ5NWJjMjg2NjVkNzUzIn19fQ==",
-                List.of(b("MAX_HEALTH", 2), b("MOVEMENT_SPEED", .03)), PotionEffectType.REGENERATION, 0);
-        addSphere("pearl", "Сфера древней жемчужины", "Легендарная", "Любая рука",
-                "Древняя жемчужина хранит силу глубин.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTliZjA2MWM1NmVhYWYxMmNjOGE0OTA5OWM3NWI2Y2QwNTRjOWIyYWFkMDgwNDIyZDY2YWY3MjlhZTQ3N2ZmZiJ9fX0=",
-                List.of(b("ARMOR", 1), b("ARMOR_TOUGHNESS", 1), b("KNOCKBACK_RESISTANCE", .05)), PotionEffectType.WATER_BREATHING, 0);
-        addSphere("ice_heart", "Сфера ледяного сердца", "Легендарная", "Любая рука",
-                "Непоколебимое ледяное сердце защищает от опасностей.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTExNWM3OTY4ZWMzNzcxZWU5ZmY2YWU2YmNhMmQ1YmEzOTYyYWE3MjdhNGZhOGQzNzYwOGU0YzliZjE1MTJiYiJ9fX0=",
-                List.of(b("MAX_HEALTH", 2), b("ARMOR", 1)), PotionEffectType.RESISTANCE, 0);
-        addSphere("golem", "Сфера каменного голема", "Легендарная", "Любая рука",
-                "Тяжёлая сила камня делает владельца почти незыблемым.",
-                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2JlNmRkOGQ0NTY4YjVjZGY4ZjA1YzM1ODE0OTFkNDFiNDA5OWI4ZjBkNGIxZjUyYzUxNzkwOGE4MzA0YzY2MyJ9fX0=",
-                List.of(b("ARMOR", 3), b("ARMOR_TOUGHNESS", 2), b("KNOCKBACK_RESISTANCE", .10), b("MOVEMENT_SPEED", -.03), b("ATTACK_DAMAGE", 2.5)), PotionEffectType.SLOWNESS, 0);
-
-        addTalisman("ember_talisman", "Талисман тлеющего угля", "Редкий",
-                "Тёплый оберег защищает от пламени.", List.of(b("MAX_HEALTH", 1), b("ARMOR", 1)), PotionEffectType.FIRE_RESISTANCE);
-        addTalisman("swift_talisman", "Талисман быстрого шага", "Эпический",
-                "Оберег ветра ускоряет движения.", List.of(b("MOVEMENT_SPEED", .05), b("JUMP_STRENGTH", .03)), PotionEffectType.SPEED);
-        addTalisman("guardian_talisman", "Талисман хранителя", "Легендарный",
-                "Древний знак усиливает защиту.", List.of(b("ARMOR", 2), b("KNOCKBACK_RESISTANCE", .08), b("ATTACK_DAMAGE", 2.0)), PotionEffectType.RESISTANCE);
-        addTalisman("fortune_talisman", "Талисман удачи", "Редкий",
-                "Небольшой оберег, наполненный удачей.", List.of(b("LUCK", 1), b("MAX_HEALTH", 1)), PotionEffectType.LUCK);
+        addSphere("athena", "Сфера Афина", "Легендарная", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWRhNWMxZTllNTQxODI5ODBjYmM0NGE3N2FjZTFiMDgyNDAyZTNjNTNkYzBkY2EwOTEzMGUyZTZkYWNhYjA3OSJ9fX0=", List.of(b("MOVEMENT_SPEED", .15), b("ATTACK_SPEED", .15), b("ATTACK_DAMAGE", 3), b("MAX_HEALTH", -2)), null, 0);
+        addSphere("abanta", "Сфера Абанты", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDU3MGMxYmJkOGM0ZDA1ZDdiZWE2ZDk2MGUwYTZlYWI2MDBjOGViMjY2MzQ3OTkxNzZiMzExZGJmZjViMWI5OCJ9fX0=", List.of(b("LUCK", 1), b("MAX_HEALTH", 2)), null, 0);
+        addSphere("skifa", "Сфера Скифа", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjY5NjNmNzllNWYwMTUzNmQwNGJlMThjOTkzMzBjZGFjZGVlOTFiMzIzMmJhZWJlNThiYWNhMDVmNDY0MGQxYSJ9fX0=", List.of(b("MOVEMENT_SPEED", .10), b("ATTACK_SPEED", .10), b("ARMOR", -2)), null, 0);
+        addSphere("iaso", "Сфера Иасо", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzJmZTJmMjRiNjk1OTY2Yjc3NGQ3OWFkNmY4ODIyOTA5YjlmYjRiYWViODA1NDIzMjJkODFiYmJhYjBlY2IxZiJ9fX0=", List.of(b("ARMOR", 1), b("ARMOR_TOUGHNESS", 1)), null, 0);
+        addSphere("epiona", "Сфера Эпиона", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTYxYjk4ZDg5MzQ5MDBhMDhhYjdjMGQ2MGYzNDc2YzU2OWJmN2ZmNjM3MTk2ZGNlNjQ0ZThjYzRiN2JhMzI1YSJ9fX0=", List.of(b("ATTACK_DAMAGE", 3), b("ARMOR", -2)), null, 0);
+        addSphere("sorana", "Сфера Сорана", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2RmZDViZjFmZjA1NDMxNDdjOWQ2NGU2ODc2MWRiNmU0YjcxMzJhYzY1OGYwYjhmNzk4MzFmYWQ5YzI4OWVjYSJ9fX0=", List.of(b("ATTACK_DAMAGE", 3), b("MAX_HEALTH", 2), b("ARMOR", -3)), null, 0);
+        addSphere("filona", "Сфера Филона", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTNkZDYxZTQ4NDI2M2MzNGYxNzg3ZjY2MGNkNjAwYzI4Y2MyZmIwZGU2NTg5MDI3NDI5NGFjZDJjMzAzMjA2OCJ9fX0=", List.of(b("MAX_HEALTH", 2), b("ATTACK_SPEED", .20)), null, 0);
+        addSphere("panakeia", "Сфера Панакея", "Легендарная", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWRiNWNlMGQ0NGMzZTgxMzhkYzJlN2U1MmMyODk3YmI4NzhlMWRiYzIyMGQ3MDY4OWM3YjZiMThkMzE3NWUwZiJ9fX0=", List.of(b("ATTACK_DAMAGE", 4), b("MAX_HEALTH", -2)), null, 0);
+        addSphere("magma", "Сфера Магмы", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTllY2JkY2I1NTQxMjNmYTRkMzE4NzY1MzhiYzdmYjI0NzQ5NGFlYTMyNWJkMjY1OTU2OTQ1MDVhZWJkMTBlZCJ9fX0=", List.of(b("ARMOR", 3), b("ARMOR_TOUGHNESS", 3), b("MOVEMENT_SPEED", -.10)), null, 0);
+        addSphere("theurgy", "Сфера Теургия", "Легендарная", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjQxNDQ5MDk3YjRiNzlhOWY2Y2FmNjM0NDQxOGYyMDM0ZGU0YmI5NzFmZWI3YThlNGFhY2JmYjkwNWFjZGNlZiJ9fX0=", List.of(b("ATTACK_DAMAGE", 4), b("MAX_HEALTH", 4), b("ATTACK_SPEED", -.15)), null, 0);
+        addTalisman("healer", "Талисман Лекаря", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("MAX_HEALTH", 6), b("ARMOR", -4)), null);
+        addTalisman("manes", "Талисман Манеса", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ATTACK_SPEED", .30), b("ATTACK_DAMAGE", -2)), null);
+        addTalisman("krait", "Талисман Крайта", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ATTACK_DAMAGE", 3), b("ARMOR", 2), b("ARMOR_TOUGHNESS", 2), b("ATTACK_SPEED", -.25)), null);
+        addTalisman("hephaestus", "Талисман Гефеста", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ATTACK_DAMAGE", 3), b("MAX_HEALTH", 2), b("ATTACK_SPEED", .20), b("MOVEMENT_SPEED", -.50)), null);
+        addTalisman("fugu", "Талисман Фугу", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ATTACK_DAMAGE", 6), b("MAX_HEALTH", -2), b("ARMOR", -4), b("ARMOR_TOUGHNESS", -4)), null);
+        addTalisman("aegis", "Талисман Эгида", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ARMOR", 2), b("ARMOR_TOUGHNESS", 2)), null);
+        addTalisman("dionysus", "Талисман Диониса", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ATTACK_DAMAGE", 2), b("MOVEMENT_SPEED", .10), b("ATTACK_SPEED", .15)), null);
+        addTalisman("hauberka", "Талисман Хауберка", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ATTACK_DAMAGE", 5), b("ATTACK_SPEED", -.15)), null);
+        addTalisman("cobra", "Талисман Кобры", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ATTACK_DAMAGE", 5), b("MAX_HEALTH", -4)), null);
+        addTalisman("crusher", "Талисман Крушителя", "Легендарный", "Старый талисман FunTime с оригинальными характеристиками.", List.of(b("ARMOR", 2), b("ARMOR_TOUGHNESS", 2), b("ATTACK_DAMAGE", 3), b("MAX_HEALTH", 4)), null);
     }
 
 
