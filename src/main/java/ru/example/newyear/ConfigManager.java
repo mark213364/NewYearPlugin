@@ -63,7 +63,14 @@ public class ConfigManager {
                     "grinch.drops.epic.items.snow_wall"
             };
             for (String path : paths) {
-                if (!settings.contains(path) && defaults.contains(path)) settings.set(path, defaults.get(path));
+                var section = defaults.getConfigurationSection(path);
+                if (section == null) continue;
+                for (String key : section.getKeys(true)) {
+                    String fullPath = path + "." + key;
+                    if (defaults.getConfigurationSection(fullPath) == null && !settings.contains(fullPath)) {
+                        settings.set(fullPath, defaults.get(fullPath));
+                    }
+                }
             }
         } catch (java.io.IOException ex) {
             plugin.getLogger().warning("Не удалось загрузить встроенные настройки зимних расходников: " + ex.getMessage());
