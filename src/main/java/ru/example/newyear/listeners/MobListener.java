@@ -1,6 +1,7 @@
 package ru.example.newyear.listeners;
 
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -22,6 +23,15 @@ public class MobListener implements Listener {
         Player killer = e.getEntity().getKiller();
         if (killer == null) return;
         plugin.getProgressManager().addStat(killer, "kills", 1);
+        if (plugin.getGrinchManager().isBoss(e.getEntity())) {
+            plugin.getSnowCoinManager().rewardPlayer(killer, plugin.getSnowCoinManager().reward("bosses.grinch"), "победа над Гринчем");
+            return;
+        }
+        if (plugin.getHolidayBossManager().isBoss(e.getEntity())) return;
+        if (e.getEntity() instanceof Monster) {
+            plugin.getSnowCoinManager().rewardPlayer(killer,
+                    plugin.getSnowCoinManager().rewardMob(e.getEntity().getType().name()), "убийство моба");
+        }
 
         var config = plugin.getConfigManager().getSettings();
         var legacy = plugin.getConfigManager().getConfig();
