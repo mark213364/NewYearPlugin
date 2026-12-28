@@ -6,7 +6,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.entity.PrimedTNT;
+import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -70,14 +70,14 @@ public final class TierTntManager implements Listener {
         event.setCancelled(true);
         Location location = event.getBlock().getLocation().add(0.5, 0.5, 0.5);
         event.getBlock().setType(Material.AIR, false);
-        PrimedTNT primed = location.getWorld().spawn(location, PrimedTNT.class);
+        TNTPrimed primed = location.getWorld().spawn(location, TNTPrimed.class);
         primed.setFuseTicks(80);
         primed.getPersistentDataContainer().set(entityTierKey, PersistentDataType.STRING, tier);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTierExplosion(EntityExplodeEvent event) {
-        if (!(event.getEntity() instanceof PrimedTNT primed)) return;
+        if (!(event.getEntity() instanceof TNTPrimed primed)) return;
         String tier = primed.getPersistentDataContainer().get(entityTierKey, PersistentDataType.STRING);
         if (tier == null) return;
 
