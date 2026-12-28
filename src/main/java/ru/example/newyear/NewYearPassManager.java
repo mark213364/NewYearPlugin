@@ -120,24 +120,25 @@ public class NewYearPassManager {
             }
             switch (level) {
                 case 1 -> add(out, Material.DIAMOND, 8);
-                case 3 -> add(out, Material.DIAMOND_HELMET, 1);
+                case 3 -> { add(out, Material.DIAMOND_HELMET, 1); out.add(plugin.getArtifactManager().createItem("abanta")); }
                 case 4 -> add(out, Material.DIAMOND_CHESTPLATE, 1);
                 case 6 -> add(out, Material.DIAMOND_LEGGINGS, 1);
                 case 7 -> add(out, Material.DIAMOND_BOOTS, 1);
                 case 9 -> add(out, Material.DIAMOND_PICKAXE, 1);
-                case 10 -> add(out, Material.DIAMOND_SWORD, 1);
+                case 10 -> { add(out, Material.DIAMOND_SWORD, 1); out.add(plugin.getArtifactManager().createItem("iaso")); }
                 case 11 -> add(out, Material.GOLD_BLOCK, 4);
                 case 13 -> add(out, Material.DIAMOND_AXE, 1);
                 case 14 -> add(out, Material.DIAMOND_SHOVEL, 1);
                 case 15 -> add(out, Material.NETHERITE_SCRAP, 4);
                 case 17 -> add(out, Material.DIAMOND, 16);
                 case 18 -> add(out, Material.ENCHANTED_GOLDEN_APPLE, 2);
-                case 19 -> add(out, Material.ANCIENT_DEBRIS, 6);
+                case 19 -> { add(out, Material.ANCIENT_DEBRIS, 6); out.add(plugin.getArtifactManager().createItem("skifa")); }
                 case 21 -> add(out, Material.NETHERITE_INGOT, 1);
                 case 22 -> add(out, Material.TOTEM_OF_UNDYING, 1);
                 case 23 -> add(out, Material.DIAMOND_BLOCK, 3);
                 case 25 -> add(out, Material.NETHERITE_SCRAP, 10);
                 case 26 -> add(out, Material.GOLDEN_APPLE, 8);
+                case 27 -> { add(out, Material.TOTEM_OF_UNDYING, 1); out.add(plugin.getArtifactManager().createItem("athena")); }
                 case 28 -> add(out, Material.NETHERITE_INGOT, 2);
                 case 29 -> add(out, Material.DIAMOND_BLOCK, 5);
                 case 30 -> {
