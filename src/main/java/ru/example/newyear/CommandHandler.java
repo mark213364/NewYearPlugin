@@ -217,6 +217,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.getTreasureHuntManager().start();
                 plugin.getGrinchManager().start();
                 plugin.getWinterWeatherManager().start();
+                plugin.getWinterTraderManager().start();
                 sender.sendMessage("§aКонфиги проверены и перезагружены! Существующие настройки сохранены.");
             }
             default -> sender.sendMessage("§e/ny admin status|start|stop|reload|hunt|boss|trader|pass|items");
