@@ -62,10 +62,6 @@ public final class AuctionManager implements Listener {
         View view = new View(page, category, false, query);
         views.put(player.getUniqueId(), view);
         fillFrame(inv);
-        for (int i = 0; i < CATEGORIES.size(); i++) {
-            inv.setItem(i, button(i == 0 ? Material.COMPASS : Material.PAPER, "§b" + CATEGORIES.get(i),
-                    i == CATEGORIES.indexOf(category) ? "§aВыбрано" : "§7Нажмите для фильтра"));
-        }
         List<String> ids = filtered(category, query);
         int start = page * ITEM_SLOTS.length;
         for (int i = 0; i < ITEM_SLOTS.length && start + i < ids.size(); i++) {
@@ -82,10 +78,12 @@ public final class AuctionManager implements Listener {
             display.setItemMeta(meta);
             inv.setItem(ITEM_SLOTS[i], display);
         }
-        inv.setItem(45, button(Material.ARROW, "§eНазад", "§7Предыдущая страница"));
-        inv.setItem(49, button(Material.CLOCK, "§aОбновить", "§7Обновить эту страницу"));
-        inv.setItem(50, button(Material.CHEST, "§bМои лоты", "§7Управление выставленными предметами"));
-        inv.setItem(53, button(Material.ARROW, "§eВперёд", "§7Следующая страница"));
+        inv.setItem(45, button(Material.SPECTRAL_ARROW, "§eПредыдущая страница", "§7Страница " + Math.max(1, page)));
+        inv.setItem(48, button(Material.COMPASS, "§bКатегория: §f" + category,
+                "§eЛКМ — следующая категория", "§eПКМ — предыдущая категория"));
+        inv.setItem(49, button(Material.ENDER_PEARL, "§aОбновить", "§7Обновить текущую страницу"));
+        inv.setItem(50, button(Material.CHEST, "§bМои лоты", "§7Предметы, выставленные вами"));
+        inv.setItem(53, button(Material.SPECTRAL_ARROW, "§eСледующая страница", "§7Страница " + (page + 2)));
         player.openInventory(inv);
     }
 
@@ -107,9 +105,10 @@ public final class AuctionManager implements Listener {
             meta.setLore(lore); display.setItemMeta(meta);
             inv.setItem(ITEM_SLOTS[i], display);
         }
-        inv.setItem(45, button(Material.ARROW, "§eНазад", "§7Предыдущая страница"));
-        inv.setItem(49, button(Material.EMERALD, "§bК аукциону", "§7Вернуться"));
-        inv.setItem(53, button(Material.ARROW, "§eВперёд", "§7Следующая страница"));
+        inv.setItem(45, button(Material.SPECTRAL_ARROW, "§eПредыдущая страница"));
+        inv.setItem(49, button(Material.ENDER_PEARL, "§aОбновить", "§7Обновить мои лоты"));
+        inv.setItem(50, button(Material.EMERALD, "§bК аукциону", "§7Вернуться"));
+        inv.setItem(53, button(Material.SPECTRAL_ARROW, "§eСледующая страница"));
         player.openInventory(inv);
     }
 
@@ -156,10 +155,14 @@ public final class AuctionManager implements Listener {
             }
             return;
         }
-        if (slot == 49) { open(player, view.page, view.category, view.search); return; }
-        if (slot == 50) { openMine(player, 0); return; }
-        if (slot < CATEGORIES.size()) {
-            open(player, 0, CATEGORIES.get(slot));
+        if (slot == 49) { if (view.mine) openMine(player, view.page); else open(player, view.page, view.category, view.search); return; }
+        if (slot == 50) { if (view.mine) open(player, 0, "Все"); else openMine(player, 0); return; }
+        if (slot == 48) {
+            int current = CATEGORIES.indexOf(view.category);
+            if (current < 0) current = 0;
+            int direction = event.isRightClick() ? -1 : 1;
+            int next = (current + direction + CATEGORIES.size()) % CATEGORIES.size();
+            open(player, 0, CATEGORIES.get(next), view.search);
             return;
         }
         int index = indexOfSlot(slot);
@@ -230,12 +233,17 @@ public final class AuctionManager implements Listener {
     private boolean matchesSearch(Material material, String query) {
         String q = query.toLowerCase(Locale.ROOT).replace('ё', 'е').trim();
         if (material.name().toLowerCase(Locale.ROOT).contains(q)) return true;
-        for (String name : russianNames(material)) if (name.contains(q) || q.contains(name)) return true;
+        for (String name : russianNames(material)) {
+            String normalized = name.replace('ё', 'е');
+            if (normalized.contains(q) || q.contains(normalized)) return true;
+        }
         return false;
     }
     private List<String> russianNames(Material m) {
         return switch (m) {
-            case DIAMOND, DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, DIAMOND_BLOCK -> List.of("алмаз", "алмазы", "алмазная руда", "алмазный блок");
+            case DIAMOND -> List.of("алмаз", "алмазы", "алмазный кристалл");
+            case DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE -> List.of("алмазная руда", "руда алмазов");
+            case DIAMOND_BLOCK -> List.of("алмазный блок", "блок алмазов");
             case IRON_INGOT -> List.of("железо", "железный слиток", "слиток железа");
             case IRON_ORE, DEEPSLATE_IRON_ORE, RAW_IRON, RAW_IRON_BLOCK, IRON_BLOCK -> List.of("железо", "железная руда", "железный блок", "сырая железная руда");
             case GOLD_INGOT -> List.of("золото", "золотой слиток", "слиток золота");
