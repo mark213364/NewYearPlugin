@@ -160,6 +160,14 @@ public class HolidayBossManager implements Listener {
     }
 
     private void treeAttack(BossState state, List<Player> nearby) {
+        if (state.ticks % 40 == 0) {
+            for (Player player : nearby) {
+                if (player.getLocation().distanceSquared(state.entity.getLocation()) <= 5 * 5) {
+                    player.damage(4.0, state.entity);
+                    player.sendMessage("§5Тёмная аура ёлки обжигает вас!");
+                }
+            }
+        }
         if (state.ticks % 80 == 0) {
             for (Player player : nearby) {
                 if (player.getLocation().distanceSquared(state.entity.getLocation()) <= 9 * 9) {
@@ -170,11 +178,13 @@ public class HolidayBossManager implements Listener {
             }
         }
         if (state.ticks % 160 == 0) {
-            Location center = state.entity.getLocation();
-            for (int i = 0; i < 5; i++) {
-                double angle = i * Math.PI * 2 / 5;
-                Location point = center.clone().add(Math.cos(angle) * 4, 0, Math.sin(angle) * 4);
-                center.getWorld().createExplosion(point, 1.4f, false, false, state.entity);
+            for (Player player : nearby) {
+                if (player.getLocation().distanceSquared(state.entity.getLocation()) <= 6 * 6) {
+                    player.damage(12.0, state.entity);
+                    player.setVelocity(player.getLocation().toVector().subtract(state.entity.getLocation().toVector())
+                            .normalize().multiply(0.9).setY(0.35));
+                    player.sendMessage("§5Проклятые шишки взорвались рядом с вами!");
+                }
             }
         }
         if (state.ticks % 240 == 0) {
