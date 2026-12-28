@@ -22,7 +22,7 @@ public class ConfigManager {
 
     /**
      * Reloads existing configuration files only.
-     * This method deliberately never creates files or inserts missing YAML keys.
+     * Missing bundled configuration files are copied once; existing user files are never overwritten.
      */
     public void reload() {
         plugin.reloadConfig();
