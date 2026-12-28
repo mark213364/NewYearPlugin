@@ -35,6 +35,7 @@ public class PotionStackManager implements Listener {
 
     @EventHandler
     public void onInventoryOpen(InventoryOpenEvent event) {
+        if (!stackingEnabled()) return;
         int limit = configuredLimit();
         normalize(event.getInventory(), limit);
         if (event.getPlayer() instanceof Player player) {
@@ -44,13 +45,20 @@ public class PotionStackManager implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTask(plugin, () ->
-                normalize(event.getPlayer().getInventory(), configuredLimit()));
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (stackingEnabled()) normalize(event.getPlayer().getInventory(), configuredLimit());
+        });
+    }
+
+    private boolean stackingEnabled() {
+        return plugin.getConfigManager().getSettings().getBoolean("potion-stacking.enabled",
+                plugin.getPotionsConfig().getBoolean("enabled", true));
     }
 
     private int configuredLimit() {
-        return Math.max(1, Math.min(99,
-                plugin.getPotionsConfig().getInt("max-stack-size", 64)));
+        int configured = plugin.getConfigManager().getSettings().getInt("potion-stacking.max-stack-size",
+                plugin.getPotionsConfig().getInt("max-stack-size", 64));
+        return Math.max(1, Math.min(99, configured));
     }
 
     private void normalize(Inventory inventory, int limit) {
