@@ -131,7 +131,7 @@ public class TreasureHuntManager {
         }
 
         activeChests.clear();
-        if (eventRarity.equals("epic") || eventRarity.equals("legendary")) {
+        if (eventRarity.equals("rare") || eventRarity.equals("epic") || eventRarity.equals("legendary")) {
             placeRareHuntLandmark();
         }
         for (Location location : locations) {
