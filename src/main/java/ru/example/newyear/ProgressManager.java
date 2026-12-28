@@ -11,6 +11,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 public class ProgressManager implements Listener {
@@ -486,11 +489,19 @@ public class ProgressManager implements Listener {
     }
 
     public void save() {
+        File temp = new File(file.getParentFile(), file.getName() + ".tmp");
         try {
             if (!file.getParentFile().exists()) file.getParentFile().mkdirs();
-            data.save(file);
+            data.save(temp);
+            try {
+                Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ex) {
+                Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException ex) {
             plugin.getLogger().severe("Не удалось сохранить progress.yml: " + ex.getMessage());
+            try { Files.deleteIfExists(temp.toPath()); } catch (IOException ignored) { }
         }
     }
 }
