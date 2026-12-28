@@ -151,8 +151,9 @@ public class TreasureHuntManager {
                 activeChests.remove(block.getLocation());
                 continue;
             }
+            // getBlockInventory() is the live inventory of this exact chest block.
+            // Do not update the stale BlockState again: it can overwrite live contents.
             fillLoot(liveChest.getBlockInventory());
-            liveChest.update(true, false);
         }
         if (activeChests.isEmpty()) {
             plugin.getLogger().severe("Treasure Hunt: no chest blocks survived placement; event spawn aborted.");
