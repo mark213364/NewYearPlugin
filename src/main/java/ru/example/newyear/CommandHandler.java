@@ -61,7 +61,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
 
     private void handleEvent(CommandSender sender, String label, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage("§eИспользование: /" + label + " event delay|gps <grinch|hunt|snow>");
+            sender.sendMessage("§eИспользование: /" + label + " event delay|gps <grinch|hunt|snow|krampus|tree|golem>");
             return;
         }
         switch (args[1].toLowerCase()) {
@@ -261,7 +261,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/ny stats [игрок] §7— статистика");
         sender.sendMessage("§e/ny top [snow|grinch|treasures|kills] §7— рекорды");
         sender.sendMessage("§e/ny event delay §7— время до следующих событий");
-        sender.sendMessage("§e/ny event gps <grinch|hunt|snow> §7— координаты активного события");
+        sender.sendMessage("§e/ny event gps <grinch|hunt|snow|krampus|tree|golem> §7— координаты активного события");
         sender.sendMessage("§e/ny snow join §7— телепорт на арену снежного боя");
         sender.sendMessage("§e/ny pass §7— новогодний пропуск");
         if (sender.hasPermission(ADMIN)) {
