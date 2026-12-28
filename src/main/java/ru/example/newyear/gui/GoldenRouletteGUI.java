@@ -76,32 +76,20 @@ public class GoldenRouletteGUI {
     private String rollReward() {
         var settings = plugin.getConfigManager().getSettings();
         var section = settings.getConfigurationSection("golden-roulette.rewards");
+        if (section == null) return "netherite_ingots";
         Map<String, Integer> weights = new LinkedHashMap<>();
-        if (section != null) {
-            for (String key : section.getKeys(false)) {
-                int weight = Math.max(0, settings.getInt("golden-roulette.rewards." + key + ".weight", 0));
-                if (weight > 0) weights.put(key, weight);
-            }
+        for (String key : section.getKeys(false)) {
+            int weight = Math.max(0, settings.getInt("golden-roulette.rewards." + key + ".weight", 0));
+            if (weight > 0) weights.put(key, weight);
         }
-        // Keep artifact rewards available even when an older settings.yml has not been updated.
-        Map<String, Integer> defaultArtifacts = Map.ofEntries(
-                Map.entry("artifact_frost", 1), Map.entry("artifact_snow_spirit", 2),
-                Map.entry("artifact_wind", 2), Map.entry("artifact_quartz", 3),
-                Map.entry("artifact_moon", 3), Map.entry("artifact_pure_energy", 2),
-                Map.entry("artifact_pearl", 1), Map.entry("artifact_ice_heart", 1),
-                Map.entry("artifact_golem", 1), Map.entry("artifact_ember_talisman", 3),
-                Map.entry("artifact_swift_talisman", 2), Map.entry("artifact_guardian_talisman", 1),
-                Map.entry("artifact_fortune_talisman", 3)
-        );
-        defaultArtifacts.forEach(weights::putIfAbsent);
         int total = weights.values().stream().mapToInt(Integer::intValue).sum();
-        if (total <= 0) return "diamond";
+        if (total <= 0) return "netherite_ingots";
         int roll = ThreadLocalRandom.current().nextInt(total);
         for (Map.Entry<String, Integer> entry : weights.entrySet()) {
             roll -= entry.getValue();
             if (roll < 0) return entry.getKey();
         }
-        return "diamond";
+        return "netherite_ingots";
     }
 
     private String artifactId(String rewardId) {
@@ -114,24 +102,28 @@ public class GoldenRouletteGUI {
         var settings = plugin.getConfigManager().getSettings();
         String type = settings.getString(path + ".type", "").toLowerCase(Locale.ROOT);
         String potionId = settings.getString(path + ".potion-id", "");
-        ItemStack preview = null;
-        if (type.equals("artifact") || rewardId.startsWith("artifact_")) {
-            String id = settings.getString(path + ".artifact-id", artifactId(rewardId));
-            preview = plugin.getArtifactManager().createItem(id);
-        } else if (type.equals("special-item")) {
-            String id = settings.getString(path + ".item-id", "");
-            if (id.equals("mega_bulldozer")) preview = plugin.getCustomEnchantmentManager().createMegaBulldozer();
-            else if (id.equals("gods_touch")) preview = plugin.getCustomEnchantmentManager().createGodsTouch();
-        } else if (type.equals("tier-tnt")) {
-            preview = plugin.getTierTntManager().createItem(settings.getString(path + ".tier", "white"), 1);
+        ItemStack preview;
+        if (type.equals("artifact")) {
+            preview = plugin.getArtifactManager().createItem(settings.getString(path + ".artifact-id", ""));
+        } else if (type.equals("package")) {
+            preview = new ItemStack(Material.BLACK_SHULKER_BOX);
+            ItemMeta meta = preview.getItemMeta();
+            if (meta != null) {
+                meta.setDisplayName(settings.getString(path + ".package", "").equalsIgnoreCase("armor")
+                        ? "§8§lНезеритовая броня" : "§8§lНезеритовые инструменты");
+                meta.setLore(List.of("§7Полный комплект", "§8Иконка рулетки — не выдаётся"));
+                preview.setItemMeta(meta);
+            }
+            return preview;
         } else if (!potionId.isBlank()) {
             preview = plugin.getPotionManager().createPotion(potionId);
+        } else {
+            preview = new ItemStack(rewardMaterial(rewardId));
         }
-        if (preview == null) preview = new ItemStack(rewardMaterial(rewardId));
+        if (preview == null) preview = new ItemStack(Material.BARRIER);
         ItemMeta meta = preview.getItemMeta();
         if (meta != null) {
-            String display = settings.getString(path + ".display-name", russianRewardName(rewardId));
-            meta.setDisplayName("§e" + display);
+            meta.setDisplayName("§e" + settings.getString(path + ".display-name", russianRewardName(rewardId)));
             preview.setItemMeta(meta);
         }
         return preview;
@@ -139,7 +131,20 @@ public class GoldenRouletteGUI {
 
     private String russianRewardName(String id) {
         return switch (id) {
-            case "artifact_frost" -> "Сфера вечной стужи";
+            case "sphere_athena" -> "Сфера Афины";
+            case "sphere_abanta" -> "Сфера Абанты";
+            case "sphere_skifa" -> "Сфера Скифа";
+            case "sphere_iaso" -> "Сфера Иасо";
+            case "sphere_epiona" -> "Сфера Эпиона";
+            case "sphere_sorana" -> "Сфера Сорана";
+            case "sphere_filona" -> "Сфера Филона";
+            case "sphere_panakeia" -> "Сфера Панакеи";
+            case "sphere_magma" -> "Сфера Магмы";
+            case "sphere_theurgy" -> "Сфера Теургии";
+            case "netherite_armor_set" -> "Незеритовая броня";
+            case "netherite_tools_set" -> "Незеритовые инструменты";
+            case "netherite_ingots" -> "Незеритовые слитки";
+            case "netherite_blocks" -> "Блоки незерита";
             case "artifact_snow_spirit" -> "Сфера снежного духа";
             case "artifact_wind" -> "Сфера ветрового странника";
             case "artifact_quartz" -> "Сфера кварцевой стойкости";
@@ -200,28 +205,34 @@ public class GoldenRouletteGUI {
 
     private void giveReward(Player player, String rewardId) {
         String path = "golden-roulette.rewards." + rewardId;
-        String rewardType = plugin.getConfigManager().getSettings().getString(path + ".type", "").toLowerCase(java.util.Locale.ROOT);
-        String potionId = plugin.getConfigManager().getSettings().getString(path + ".potion-id", "");
-        ItemStack item;
-        if (rewardType.equals("artifact") || rewardId.startsWith("artifact_")) {
-            String id = plugin.getConfigManager().getSettings().getString(path + ".artifact-id", artifactId(rewardId));
-            item = plugin.getArtifactManager().createItem(id);
-        } else if (rewardType.equals("tier-tnt")) {
-            String tier = plugin.getConfigManager().getSettings().getString(path + ".tier", "white");
-            item = plugin.getTierTntManager().createItem(tier, getRewardAmount(rewardId));
-        } else if (rewardType.equals("special-item")) {
-            String specialId = plugin.getConfigManager().getSettings().getString(path + ".item-id", "");
-            if (specialId.equals("mega_bulldozer")) item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
-            else if (specialId.equals("gods_touch")) item = plugin.getCustomEnchantmentManager().createGodsTouch();
-            else item = null;
+        var settings = plugin.getConfigManager().getSettings();
+        String rewardType = settings.getString(path + ".type", "").toLowerCase(Locale.ROOT);
+        String potionId = settings.getString(path + ".potion-id", "");
+        List<ItemStack> prizes = new ArrayList<>();
+        if (rewardType.equals("artifact")) {
+            ItemStack item = plugin.getArtifactManager().createItem(settings.getString(path + ".artifact-id", ""));
+            if (item != null && item.getType() != Material.BARRIER) prizes.add(item);
+        } else if (rewardType.equals("package")) {
+            String pack = settings.getString(path + ".package", "");
+            if (pack.equalsIgnoreCase("armor")) {
+                prizes.addAll(List.of(new ItemStack(Material.NETHERITE_HELMET), new ItemStack(Material.NETHERITE_CHESTPLATE),
+                        new ItemStack(Material.NETHERITE_LEGGINGS), new ItemStack(Material.NETHERITE_BOOTS)));
+            } else if (pack.equalsIgnoreCase("tools")) {
+                prizes.addAll(List.of(new ItemStack(Material.NETHERITE_SWORD), new ItemStack(Material.NETHERITE_AXE),
+                        new ItemStack(Material.NETHERITE_PICKAXE), new ItemStack(Material.NETHERITE_SHOVEL),
+                        new ItemStack(Material.NETHERITE_HOE)));
+            }
+        } else if (!potionId.isBlank()) {
+            ItemStack potion = plugin.getPotionManager().createPotion(potionId);
+            if (potion != null) prizes.add(potion);
         } else {
-            item = potionId.isBlank()
-                    ? new ItemStack(rewardMaterial(rewardId), getRewardAmount(rewardId))
-                    : plugin.getPotionManager().createPotion(potionId);
+            Material material = rewardMaterial(rewardId);
+            prizes.add(new ItemStack(material, getRewardAmount(rewardId)));
         }
-        if (item == null) item = new ItemStack(Material.POTION);
-        Map<Integer, ItemStack> left = player.getInventory().addItem(item);
-        left.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+        for (ItemStack item : prizes) {
+            Map<Integer, ItemStack> left = player.getInventory().addItem(item);
+            left.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+        }
     }
 
     public void stopAll() {
