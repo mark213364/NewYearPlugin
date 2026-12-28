@@ -320,7 +320,12 @@ public class GrinchManager implements Listener {
         double total = damage.values().stream().mapToDouble(Double::doubleValue).sum();
         List<Map.Entry<UUID, Double>> ranked = damage.entrySet().stream()
                 .sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).toList();
-        UUID goldenWinner = !ranked.isEmpty() && ThreadLocalRandom.current().nextDouble() < Math.max(0.0, Math.min(1.0, plugin.getConfigManager().getSettings().getDouble("grinch.golden-gift-chance", 0.10)))
+        String defeatedRarity = event.getEntity().getPersistentDataContainer()
+                .getOrDefault(rarityKey, PersistentDataType.STRING, eventRarity);
+        boolean rareOrHigher = List.of("rare", "epic", "legendary").contains(defeatedRarity);
+        UUID goldenWinner = rareOrHigher && !ranked.isEmpty()
+                && ThreadLocalRandom.current().nextDouble() < Math.max(0.0, Math.min(1.0,
+                        plugin.getConfigManager().getSettings().getDouble("grinch.golden-gift-chance", 0.05)))
                 ? ranked.get(0).getKey() : null;
         int rank = 0;
         for (Map.Entry<UUID, Double> entry : ranked) {
@@ -355,8 +360,6 @@ public class GrinchManager implements Listener {
                 plugin.getProgressManager().addPendingReward(uuid, playerName, emeralds, bottles, diamonds, goldenGift);
             }
         }
-        String defeatedRarity = event.getEntity().getPersistentDataContainer()
-                .getOrDefault(rarityKey, PersistentDataType.STRING, eventRarity);
         Location lootLocation = event.getEntity().getLocation().clone();
         Bukkit.getScheduler().runTask(plugin, () -> dropGrinchLoot(lootLocation, defeatedRarity));
         Bukkit.broadcastMessage("§2Гринч повержен! §aСпасибо всем участникам битвы!");
@@ -404,8 +407,16 @@ public class GrinchManager implements Listener {
                 if (id.equalsIgnoreCase("items")) continue;
                 String itemPath = itemRoot + "." + id;
                 int weight = Math.max(0, settings.getInt(itemPath + ".weight", 0));
+                String type = settings.getString(itemPath + ".type", "item").toLowerCase(Locale.ROOT);
                 Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
-                if (weight <= 0 || material == null || material.isAir()) continue;
+                boolean valid = switch (type) {
+                    case "custom-potion" -> !plugin.getPotionManager().getEnabledIds().isEmpty()
+                            && plugin.getPotionManager().getEnabledIds().contains(settings.getString(itemPath + ".potion-id", ""));
+                    case "artifact" -> plugin.getArtifactManager().get(settings.getString(itemPath + ".artifact-id", "")) != null;
+                    case "golden-gift" -> true;
+                    default -> material != null && !material.isAir();
+                };
+                if (weight <= 0 || !valid) continue;
                 entries.add(itemPath);
                 totalWeight += weight;
             }
@@ -433,8 +444,15 @@ public class GrinchManager implements Listener {
                     for (String id : section.getKeys(false)) {
                         String itemPath = itemRoot + "." + id;
                         int weight = Math.max(0, settings.getInt(itemPath + ".weight", 0));
+                        String type = settings.getString(itemPath + ".type", "item").toLowerCase(Locale.ROOT);
                         Material material = Material.matchMaterial(settings.getString(itemPath + ".material", ""));
-                        if (weight > 0 && material != null && !material.isAir()) {
+                        boolean valid = switch (type) {
+                            case "custom-potion" -> plugin.getPotionManager().getEnabledIds().contains(settings.getString(itemPath + ".potion-id", ""));
+                            case "artifact" -> plugin.getArtifactManager().get(settings.getString(itemPath + ".artifact-id", "")) != null;
+                            case "golden-gift" -> true;
+                            default -> material != null && !material.isAir();
+                        };
+                        if (weight > 0 && valid) {
                             entries.add(itemPath);
                             totalWeight += weight;
                         }
@@ -458,15 +476,30 @@ public class GrinchManager implements Listener {
                 }
             }
             if (selectedPath == null) continue;
+            String type = settings.getString(selectedPath + ".type", "item").toLowerCase(Locale.ROOT);
             Material material = Material.matchMaterial(settings.getString(selectedPath + ".material", ""));
-            if (material == null || material.isAir()) continue;
             int amountMin = Math.max(1, settings.getInt(selectedPath + ".amount-min", 1));
             int amountMax = Math.max(amountMin, settings.getInt(selectedPath + ".amount-max", amountMin));
             int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
-            ItemStack item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+            ItemStack item;
+            switch (type) {
+                case "custom-potion" -> item = plugin.getPotionManager().createPotion(
+                        settings.getString(selectedPath + ".potion-id", ""));
+                case "artifact" -> item = plugin.getArtifactManager().createItem(
+                        settings.getString(selectedPath + ".artifact-id", ""));
+                case "golden-gift" -> item = plugin.getGoldenGiftManager().createGift();
+                default -> {
+                    if (material == null || material.isAir()) continue;
+                    item = new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
+                }
+            }
+            if (item == null || item.getType() == Material.BARRIER) continue;
             var meta = item.getItemMeta();
             if (meta != null) {
-                meta.setLore(List.of("§7Добыча с Гринча"));
+                List<String> lore = meta.hasLore() && meta.getLore() != null
+                        ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+                lore.add("§7Добыча с Гринча");
+                meta.setLore(lore);
                 item.setItemMeta(meta);
             }
             location.getWorld().dropItemNaturally(location, item);
