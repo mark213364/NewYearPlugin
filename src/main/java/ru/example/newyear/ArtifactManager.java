@@ -3,6 +3,9 @@ package ru.example.newyear;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import org.bukkit.Bukkit;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -19,7 +22,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
 
-public class ArtifactManager {
+public class ArtifactManager implements Listener {
     public enum Kind { SPHERE, TALISMAN }
 
     public record Bonus(String attribute, double amount, String operation) {}
@@ -134,6 +137,14 @@ public class ArtifactManager {
 
     public Collection<Artifact> all() { return Collections.unmodifiableCollection(artifacts.values()); }
     public Artifact get(String id) { return artifacts.get(id); }
+    @EventHandler(ignoreCancelled = true)
+    public void onArtifactPlace(BlockPlaceEvent event) {
+        if (isArtifact(event.getItemInHand())) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cАртефакты нельзя ставить на землю. Держи их в руке.");
+        }
+    }
+
     public boolean isArtifact(ItemStack item) { return getId(item) != null; }
     public String getId(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return null;
