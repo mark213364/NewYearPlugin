@@ -41,39 +41,39 @@ public class ArtifactManager {
     }
 
     private void registerDefaults() {
-        addSphere("frost", "Сфера вечной стужи", "Легендарная", "Слот головы",
+        addSphere("frost", "Сфера вечной стужи", "Легендарная", "Любая рука",
                 "Холод древних времён застыл внутри этой сферы.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzU1N2M0YzYyYzYyYWEwZmU0NTg5ZTZiNDFjMDA0NzgzMmY1MDA4MzgyY2YyODIzZGQ5MGQzZTZiZmM5NDJhZiJ9fX0=",
                 List.of(b("MOVEMENT_SPEED", .04), b("ARMOR", 1), b("KNOCKBACK_RESISTANCE", .05)), PotionEffectType.SLOW_FALLING, 0);
-        addSphere("snow_spirit", "Сфера снежного духа", "Эпическая", "Слот головы",
+        addSphere("snow_spirit", "Сфера снежного духа", "Эпическая", "Любая рука",
                 "Лёгкая, как первый снег, и полная зимней энергии.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjk5MmMyZWNmZTI4MTk2MWM3Mjc2NzRjNjM0NjUwYzIxM2U4Zjc0NGI0ZThmNDMxNzQ3OTU4Yjg2NjMyODBlMiJ9fX0=",
                 List.of(b("MOVEMENT_SPEED", .06), b("MAX_HEALTH", 2)), PotionEffectType.NIGHT_VISION, 0);
-        addSphere("wind", "Сфера ветрового странника", "Эпическая", "Слот головы",
+        addSphere("wind", "Сфера ветрового странника", "Эпическая", "Любая рука",
                 "Ветер помогает своему владельцу двигаться быстрее.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWIyNGQ1NzhkYWYxZTg2MjRiNjJjZDY0Nzg2NDUyMmEyNmJmY2RjMDJiYWMxMTAyZjljMWQ5ZDgyZDdiMjVkMiJ9fX0=",
                 List.of(b("MOVEMENT_SPEED", .08), b("JUMP_STRENGTH", .05), b("ATTACK_SPEED", 1.0), b("ATTACK_DAMAGE", 1.5)), PotionEffectType.SPEED, 0);
-        addSphere("quartz", "Сфера кварцевой стойкости", "Редкая", "Слот головы",
+        addSphere("quartz", "Сфера кварцевой стойкости", "Редкая", "Любая рука",
                 "Кварцевая оболочка укрепляет защиту владельца.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWQ5ZDJiNWEwNjQxZjNhN2Q3YWFhYmNhYmYyOTRkNmVlMGY5ZDY2MjE2M2Y1MTYyNmFiODIzNTA5NGMyM2NlYyJ9fX0=",
                 List.of(b("ARMOR", 2), b("ARMOR_TOUGHNESS", 1)), PotionEffectType.RESISTANCE, 0);
-        addSphere("moon", "Сфера лунного света", "Редкая", "Слот головы",
+        addSphere("moon", "Сфера лунного света", "Редкая", "Любая рука",
                 "Свет луны помогает видеть даже в глубокой темноте.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTdlZmY3Zjc5YjFkNzQxMzJhNWYzY2U4NjE3MmUwMzdiNGY2MjM3NDliMDc2M2RlYjZmNjdhZjIzN2M3N2Q0MyJ9fX0=",
                 List.of(b("MOVEMENT_SPEED", .03), b("ARMOR", 1), b("MAX_HEALTH", 1)), PotionEffectType.NIGHT_VISION, 0);
-        addSphere("pure_energy", "Сфера чистой энергии", "Эпическая", "Слот головы",
+        addSphere("pure_energy", "Сфера чистой энергии", "Эпическая", "Любая рука",
                 "Чистая энергия поддерживает жизненные силы.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzc4MmRhMjI0MzUxZjYzNWZkODYzMWY2NWM2YzBjZjg0N2M2NGFmYjkzMWY1YzdjMWQ5NWJjMjg2NjVkNzUzIn19fQ==",
                 List.of(b("MAX_HEALTH", 2), b("MOVEMENT_SPEED", .03)), PotionEffectType.REGENERATION, 0);
-        addSphere("pearl", "Сфера древней жемчужины", "Легендарная", "Слот головы",
+        addSphere("pearl", "Сфера древней жемчужины", "Легендарная", "Любая рука",
                 "Древняя жемчужина хранит силу глубин.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTliZjA2MWM1NmVhYWYxMmNjOGE0OTA5OWM3NWI2Y2QwNTRjOWIyYWFkMDgwNDIyZDY2YWY3MjlhZTQ3N2ZmZiJ9fX0=",
                 List.of(b("ARMOR", 1), b("ARMOR_TOUGHNESS", 1), b("KNOCKBACK_RESISTANCE", .05)), PotionEffectType.WATER_BREATHING, 0);
-        addSphere("ice_heart", "Сфера ледяного сердца", "Легендарная", "Слот головы",
+        addSphere("ice_heart", "Сфера ледяного сердца", "Легендарная", "Любая рука",
                 "Непоколебимое ледяное сердце защищает от опасностей.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTExNWM3OTY4ZWMzNzcxZWU5ZmY2YWU2YmNhMmQ1YmEzOTYyYWE3MjdhNGZhOGQzNzYwOGU0YzliZjE1MTJiYiJ9fX0=",
                 List.of(b("MAX_HEALTH", 2), b("ARMOR", 1)), PotionEffectType.RESISTANCE, 0);
-        addSphere("golem", "Сфера каменного голема", "Легендарная", "Слот головы",
+        addSphere("golem", "Сфера каменного голема", "Легендарная", "Любая рука",
                 "Тяжёлая сила камня делает владельца почти незыблемым.",
                 "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2JlNmRkOGQ0NTY4YjVjZGY4ZjA1YzM1ODE0OTFkNDFiNDA5OWI4ZjBkNGIxZjUyYzUxNzkwOGE4MzA0YzY2MyJ9fX0=",
                 List.of(b("ARMOR", 3), b("ARMOR_TOUGHNESS", 2), b("KNOCKBACK_RESISTANCE", .10), b("MOVEMENT_SPEED", -.03), b("ATTACK_DAMAGE", 2.5)), PotionEffectType.SLOWNESS, 0);
@@ -128,7 +128,7 @@ public class ArtifactManager {
     }
     private void addTalisman(String id, String name, String rarity, String description,
                              List<Bonus> bonuses, PotionEffectType effect) {
-        artifacts.put(id, new Artifact(id, name, rarity, "Вторая рука", description,
+        artifacts.put(id, new Artifact(id, name, rarity, "Любая рука", description,
                 Material.TOTEM_OF_UNDYING, null, bonuses, effect, 0));
     }
 
@@ -217,19 +217,18 @@ public class ArtifactManager {
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 removeOurModifiers(player);
-                Artifact head = artifactIn(player.getInventory().getHelmet(), Kind.SPHERE);
-                Artifact offhand = artifactIn(player.getInventory().getItemInOffHand(), Kind.TALISMAN);
-                apply(player, head);
-                apply(player, offhand);
-                if (head != null) plugin.getProgressManager().recordArtifactUse(player, head.id());
-                if (offhand != null) plugin.getProgressManager().recordArtifactUse(player, offhand.id());
+                Artifact mainHand = artifactIn(player.getInventory().getItemInMainHand());
+                Artifact offHand = artifactIn(player.getInventory().getItemInOffHand());
+                apply(player, mainHand, "main_hand");
+                apply(player, offHand, "off_hand");
+                if (mainHand != null) plugin.getProgressManager().recordArtifactUse(player, mainHand.id());
+                if (offHand != null) plugin.getProgressManager().recordArtifactUse(player, offHand.id());
             }
         }, 1L, 20L);
     }
 
-    private Artifact artifactIn(ItemStack item, Kind expected) {
-        Artifact artifact = artifacts.get(getId(item));
-        return artifact != null && kind(artifact) == expected ? artifact : null;
+    private Artifact artifactIn(ItemStack item) {
+        return artifacts.get(getId(item));
     }
     private void removeOurModifiers(Player player) {
         for (Attribute attribute : Attribute.values()) {
@@ -242,7 +241,7 @@ public class ArtifactManager {
             }
         }
     }
-    private void apply(Player player, Artifact artifact) {
+    private void apply(Player player, Artifact artifact, String hand) {
         if (artifact == null) return;
         for (Bonus bonus : artifact.bonuses()) {
             try {
@@ -250,7 +249,7 @@ public class ArtifactManager {
                 AttributeInstance instance = player.getAttribute(attribute);
                 if (instance == null) continue;
                 AttributeModifier.Operation operation = AttributeModifier.Operation.valueOf(bonus.operation());
-                instance.addModifier(new AttributeModifier(new NamespacedKey(plugin, "artifact_" + artifact.id() + "_" + bonus.attribute().toLowerCase(Locale.ROOT)),
+                instance.addModifier(new AttributeModifier(new NamespacedKey(plugin, "artifact_" + hand + "_" + artifact.id() + "_" + bonus.attribute().toLowerCase(Locale.ROOT)),
                         bonus.amount(), operation));
             } catch (IllegalArgumentException ignored) {
                 plugin.getLogger().warning("Unsupported artifact attribute: " + bonus.attribute());
