@@ -453,7 +453,10 @@ public class TreasureHuntManager {
         int amount = ThreadLocalRandom.current().nextInt(amountMin, amountMax + 1);
 
         ItemStack item;
-        if (type.equals("custom-potion")) {
+        if (type.equals("tier-tnt")) {
+            item = plugin.getTierTntManager().createItem(settings.getString(path + ".tier", "white"), amount);
+            if (item == null) return null;
+        } else if (type.equals("custom-potion")) {
             item = plugin.getPotionManager().createPotion(settings.getString(path + ".potion-id", ""));
             if (item == null) return null;
         } else if (type.equals("special-item")) {
