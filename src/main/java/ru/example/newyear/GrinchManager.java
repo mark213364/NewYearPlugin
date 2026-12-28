@@ -548,13 +548,15 @@ public class GrinchManager implements Listener {
                 location.getWorld().dropItemNaturally(location, godsTouch);
             }
         }
-        double potionChance = Math.max(0.0, Math.min(1.0,
-                settings.getDouble("grinch.custom-potion-drop-chance", 0.25)));
-        List<String> potionIds = plugin.getPotionManager().getEnabledIds();
-        if (!potionIds.isEmpty() && ThreadLocalRandom.current().nextDouble() < potionChance) {
-            String potionId = potionIds.get(ThreadLocalRandom.current().nextInt(potionIds.size()));
-            ItemStack potion = plugin.getPotionManager().createPotion(potionId);
-            if (potion != null) location.getWorld().dropItemNaturally(location, potion);
+        if (List.of("rare", "epic", "legendary").contains(rarity)) {
+            double potionChance = Math.max(0.0, Math.min(1.0,
+                    settings.getDouble("grinch.custom-potion-drop-chance", 0.0)));
+            List<String> potionIds = plugin.getPotionManager().getEnabledIds();
+            if (!potionIds.isEmpty() && ThreadLocalRandom.current().nextDouble() < potionChance) {
+                String potionId = potionIds.get(ThreadLocalRandom.current().nextInt(potionIds.size()));
+                ItemStack potion = plugin.getPotionManager().createPotion(potionId);
+                if (potion != null) location.getWorld().dropItemNaturally(location, potion);
+            }
         }
     }
 
