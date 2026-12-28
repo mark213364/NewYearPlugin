@@ -67,6 +67,8 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
         getServer().getPluginManager().registerEvents(new SnowFightListener(this), this);
         getServer().getPluginManager().registerEvents(new TreasureHuntListener(this), this);
+        getServer().getPluginManager().registerEvents(artifactManager, this);
+        getServer().getPluginManager().registerEvents(goldenGiftManager, this);
         getServer().getPluginManager().registerEvents(grinchManager, this);
         getServer().getPluginManager().registerEvents(customEnchantmentManager, this);
         getServer().getPluginManager().registerEvents(new AdvancedEnchantmentListener(this), this);
