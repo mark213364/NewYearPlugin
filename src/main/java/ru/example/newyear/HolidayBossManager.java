@@ -322,7 +322,8 @@ public class HolidayBossManager implements Listener {
         private final BossBar bar;
         private final Map<UUID, Double> damage;
         private BukkitTask task;
-        private int ticks;\n        private int phase = 1;
+        private int ticks;
+        private int phase = 1;
 
         private BossState(String id, LivingEntity entity, BossBar bar, Map<UUID, Double> damage) {
             this.id = id;
