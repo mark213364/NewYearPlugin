@@ -39,13 +39,13 @@ snow-fight:
 
 # Постоянная зима: снегопад и постепенное замерзание открытой воды.
 winter:
-  enabled: true
+  enabled: false
   # Пустой список означает все загруженные миры. Иначе перечислите имена миров.
   worlds:
     - world
-  update-interval-ticks: 200
+  update-interval-ticks: 0
   ice:
-    enabled: true
+    enabled: false
     # Радиус замерзания вокруг каждого игрока (1-12 блоков).
     radius: 4
 
@@ -251,47 +251,47 @@ treasure-hunt:
   enabled: true
   interval-minutes: 30
   lifetime-minutes: 15
-  min-radius: 150
-  max-radius: 1200
+  min-radius: 75
+  max-radius: 2500
   loot-rolls-min: 4
-  loot-rolls-max: 7
+  loot-rolls-max: 10
   # Редкость события определяет число сундуков, время открытия и пул наград.
   event-rarity-weights:
-    common: 400
-    uncommon: 300
+    common: 300
+    uncommon: 250
     rare: 200
-    epic: 80
-    legendary: 20
+    epic: 150
+    legendary: 100
   event-rarities:
     common:
       name: "Обычная"
       color: "§7"
-      loot-rolls-min: 3
-      loot-rolls-max: 4
+      loot-rolls-min: 20
+      loot-rolls-max: 20
       opening-minutes: 2
     uncommon:
       name: "Необычная"
       color: "§a"
-      loot-rolls-min: 4
-      loot-rolls-max: 5
+      loot-rolls-min: 24
+      loot-rolls-max: 24
       opening-minutes: 2
     rare:
       name: "Редкая"
       color: "§b"
-      loot-rolls-min: 5
-      loot-rolls-max: 6
+      loot-rolls-min: 30
+      loot-rolls-max: 30
       opening-minutes: 3
     epic:
       name: "Эпическая"
       color: "§d"
-      loot-rolls-min: 6
-      loot-rolls-max: 7
+      loot-rolls-min: 36
+      loot-rolls-max: 36
       opening-minutes: 4
     legendary:
       name: "Легендарная"
       color: "§6"
-      loot-rolls-min: 7
-      loot-rolls-max: 9
+      loot-rolls-min: 36
+      loot-rolls-max: 36
       opening-minutes: 5
 
   # Сумма весов равна 1000. Спавнер имеет вес 1 = 0.1% на каждый бросок лута.
@@ -1240,8 +1240,8 @@ grinch:
   attack-damage: 12.0
   scale: 2.0
   attack-interval-ticks: 40
-  golden-gift-chance: 0.10
-  custom-potion-drop-chance: 0.25
+  golden-gift-chance: 0.05
+  custom-potion-drop-chance: 0.0
   mega-bulldozer-drop-chance: 0.03
   gods-touch-drop-chance: 0.03
   # Редкость назначается самому ивенту при спавне и определяет силу босса и пул наград.
@@ -1257,36 +1257,36 @@ grinch:
       color: "§7"
       health-multiplier: 1.5
       damage-multiplier: 0.7
-      loot-rolls-min: 3
-      loot-rolls-max: 4
+      loot-rolls-min: 4
+      loot-rolls-max: 5
     uncommon:
       name: "Необычная"
       color: "§a"
       health-multiplier: 1.8
       damage-multiplier: 0.9
-      loot-rolls-min: 3
-      loot-rolls-max: 4
+      loot-rolls-min: 5
+      loot-rolls-max: 6
     rare:
       name: "Редкая"
       color: "§b"
       health-multiplier: 2.2
       damage-multiplier: 1.1
-      loot-rolls-min: 3
-      loot-rolls-max: 4
+      loot-rolls-min: 6
+      loot-rolls-max: 7
     epic:
       name: "Эпическая"
       color: "§d"
       health-multiplier: 2.7
       damage-multiplier: 1.4
-      loot-rolls-min: 2
-      loot-rolls-max: 3
+      loot-rolls-min: 7
+      loot-rolls-max: 8
     legendary:
       name: "Легендарная"
       color: "§6"
       health-multiplier: 3.4
       damage-multiplier: 1.8
-      loot-rolls-min: 2
-      loot-rolls-max: 3
+      loot-rolls-min: 8
+      loot-rolls-max: 10
   # Награды за убийство: несколько небольших выпадений, состав зависит от редкости.
   # Вес внутри пула влияет на шанс конкретного предмета.
   drops:
@@ -1777,10 +1777,10 @@ grinch:
           amount-max: 1
   rewards:
     # Небольшая награда за участие и вклад в урон.
-    emerald-base: 2
-    emerald-percentage: 10
-    emerald-min: 2
-    emerald-max: 12
+    emerald-base: 4
+    emerald-percentage: 32
+    emerald-min: 4
+    emerald-max: 36
     experience-base: 4
     experience-percentage: 12
     experience-max: 16
