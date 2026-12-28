@@ -506,66 +506,41 @@ treasure-hunt:
       potion-type: STRENGTH
       weight: 15
       pool: rare
-    frost_rage_potion:
+    firecracker_potion:
       type: custom-potion
-      potion-id: frost_rage
+      potion-id: firecracker
       weight: 12
       pool: epic
-    winter_guard_potion:
+    paladin_potion:
       type: custom-potion
-      potion-id: winter_guard
+      potion-id: paladin
       weight: 10
       pool: epic
-    hunter_focus_potion:
+    anger_potion:
       type: custom-potion
-      potion-id: hunter_focus
+      potion-id: anger
       weight: 14
       pool: rare
-    swift_wind_potion:
+    holy_water_potion:
       type: custom-potion
-      potion-id: swift_wind
+      potion-id: holy_water
       weight: 12
       pool: uncommon
-    miner_blessing_potion:
+    assassin_potion:
       type: custom-potion
-      potion-id: miner_blessing
+      potion-id: assassin
       weight: 12
+      pool: rare
+    ramashin_potion:
+      type: custom-potion
+      potion-id: ramashin
+      weight: 10
+      pool: rare
+    sleeping_potion:
+      type: custom-potion
+      potion-id: sleeping
+      weight: 10
       pool: uncommon
-    deep_breath_potion:
-      type: custom-potion
-      potion-id: deep_breath
-      weight: 10
-      pool: rare
-    healing_mist_potion:
-      type: custom-potion
-      potion-id: healing_mist
-      weight: 10
-      pool: uncommon
-    snow_runner_potion:
-      type: custom-potion
-      potion-id: snow_runner
-      weight: 10
-      pool: rare
-    guardian_ward_potion:
-      type: custom-potion
-      potion-id: guardian_ward
-      weight: 8
-      pool: epic
-    lucky_harvest_potion:
-      type: custom-potion
-      potion-id: lucky_harvest
-      weight: 10
-      pool: rare
-    ember_resolve_potion:
-      type: custom-potion
-      potion-id: ember_resolve
-      weight: 8
-      pool: epic
-    night_scout_potion:
-      type: custom-potion
-      potion-id: night_scout
-      weight: 10
-      pool: rare
     ender_pearls:
       material: ENDER_PEARL
       weight: 20
@@ -1183,64 +1158,39 @@ golden-roulette:
       material: DIAMOND
       weight: 17
       amount: 16
-    frost_rage_potion:
-      material: POTION
-      potion-id: frost_rage
+    firecracker_potion:
+      material: SPLASH_POTION
+      potion-id: firecracker
       weight: 5
       amount: 1
-    winter_guard_potion:
+    paladin_potion:
       material: POTION
-      potion-id: winter_guard
+      potion-id: paladin
       weight: 4
       amount: 1
-    hunter_focus_potion:
+    anger_potion:
       material: POTION
-      potion-id: hunter_focus
+      potion-id: anger
       weight: 5
       amount: 1
-    swift_wind_potion:
+    holy_water_potion:
       material: POTION
-      potion-id: swift_wind
+      potion-id: holy_water
       weight: 4
       amount: 1
-    miner_blessing_potion:
+    assassin_potion:
       material: POTION
-      potion-id: miner_blessing
+      potion-id: assassin
       weight: 4
       amount: 1
-    deep_breath_potion:
+    ramashin_potion:
       material: POTION
-      potion-id: deep_breath
+      potion-id: ramashin
       weight: 3
       amount: 1
-    healing_mist_potion:
-      material: SPLASH_POTION
-      potion-id: healing_mist
-      weight: 3
-      amount: 1
-    snow_runner_potion:
+    sleeping_potion:
       material: POTION
-      potion-id: snow_runner
-      weight: 4
-      amount: 1
-    guardian_ward_potion:
-      material: POTION
-      potion-id: guardian_ward
-      weight: 3
-      amount: 1
-    lucky_harvest_potion:
-      material: POTION
-      potion-id: lucky_harvest
-      weight: 3
-      amount: 1
-    ember_resolve_potion:
-      material: SPLASH_POTION
-      potion-id: ember_resolve
-      weight: 3
-      amount: 1
-    night_scout_potion:
-      material: POTION
-      potion-id: night_scout
+      potion-id: sleeping
       weight: 3
       amount: 1
     mega_bulldozer:
