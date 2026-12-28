@@ -14,9 +14,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.Objects;
 
 /**
- * Applies potion stack-size metadata without periodically replacing a player's
- * entire inventory. Rewriting storage contents while a container click is being
- * processed can race Bukkit's inventory transaction and cause item loss/duplication.
+ * Applies the configured stack size to every potion type, vanilla and custom.
+ * Inventory normalization is event-driven to avoid racing Bukkit inventory transactions.
  */
 public class PotionStackManager implements Listener {
     private final NewYearPlugin plugin;
@@ -64,7 +63,7 @@ public class PotionStackManager implements Listener {
     private void normalize(Inventory inventory, int limit) {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
-            if (item == null || !isPotion(item) || !plugin.getPotionManager().isCustomPotion(item)) continue;
+            if (item == null || !isPotion(item)) continue;
 
             ItemMeta meta = item.getItemMeta();
             if (meta == null || Objects.equals(meta.getMaxStackSize(), limit)) continue;
