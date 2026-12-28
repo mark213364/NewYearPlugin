@@ -99,7 +99,13 @@ public class ArtifactManager implements Listener {
         }
     }
 
-    private Bonus b(String attribute, double amount) { return new Bonus(attribute, amount, "ADD_NUMBER"); }
+    private Bonus b(String attribute, double amount) {
+        String operation = switch (attribute) {
+            case "MOVEMENT_SPEED", "ATTACK_SPEED", "KNOCKBACK_RESISTANCE", "JUMP_STRENGTH" -> "ADD_SCALAR";
+            default -> "ADD_NUMBER";
+        };
+        return new Bonus(attribute, amount, operation);
+    }
     private void addSphere(String id, String name, String rarity, String slot, String description,
                            String texture, List<Bonus> bonuses, PotionEffectType effect, int amplifier) {
         artifacts.put(id, new Artifact(id, name, rarity, slot, description, Material.PLAYER_HEAD, texture, bonuses, effect, amplifier));
