@@ -384,6 +384,19 @@ public class SnowFightManager {
         return Math.max(0, diff / 1000L);
     }
 
+    public Location getEventLocation() {
+        String worldName = plugin.getConfigManager().getSettings().getString("snow-fight.world", "arena");
+        World world = findWorld(worldName);
+        if (world == null) return null;
+        if (plugin.getConfigManager().getSettings().contains("snow-fight.spawn.x")) {
+            return new Location(world,
+                    plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.x", 0),
+                    plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.y", 64),
+                    plugin.getConfigManager().getSettings().getDouble("snow-fight.spawn.z", 0));
+        }
+        return world.getSpawnLocation().clone();
+    }
+
     public boolean isActive() {
         return active;
     }
