@@ -38,12 +38,16 @@ public class NewYearPlugin extends JavaPlugin {
     private TierTntManager tierTntManager;
     private HolidayBossManager holidayBossManager;
     private NewYearPassManager newYearPassManager;
+    private SnowCoinManager snowCoinManager;
+    private AuctionManager auctionManager;
+    private SidebarManager sidebarManager;
 
     @Override
     public void onEnable() {
         TextUtil.init(this);
         if (!new File(getDataFolder(), "settings.yml").exists()) saveResource("settings.yml", false);
         configManager = new ConfigManager(this);
+        snowCoinManager = new SnowCoinManager(this);
         playerDataManager = new PlayerDataManager(this);
         potionManager = new PotionManager(this);
         giftManager = new GiftManager(this);
@@ -67,8 +71,12 @@ public class NewYearPlugin extends JavaPlugin {
         enchantmentGUI = new EnchantmentGUI(this);
         potionStackManager = new PotionStackManager(this);
         tierTntManager = new TierTntManager(this);
+        auctionManager = new AuctionManager(this);
+        sidebarManager = new SidebarManager(this);
 
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
+        getServer().getPluginManager().registerEvents(auctionManager, this);
+        getServer().getPluginManager().registerEvents(sidebarManager, this);
         getServer().getPluginManager().registerEvents(new GiftProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new SantaBagListener(this), this);
         getServer().getPluginManager().registerEvents(new GUIListener(this), this);
@@ -86,12 +94,19 @@ public class NewYearPlugin extends JavaPlugin {
         CommandHandler cmd = new CommandHandler(this);
         getCommand("newyear").setExecutor(cmd);
         getCommand("newyear").setTabCompleter(cmd);
+        AuctionCommand auctionCommand = new AuctionCommand(this);
+        getCommand("ah").setExecutor(auctionCommand);
+        getCommand("ah").setTabCompleter(auctionCommand);
+        SnowCoinCommand snowCoinCommand = new SnowCoinCommand(this);
+        getCommand("snowcoin").setExecutor(snowCoinCommand);
+        getCommand("snowcoin").setTabCompleter(snowCoinCommand);
 
         snowFightManager.start();
         treasureHuntManager.start();
         grinchManager.start();
         winterWeatherManager.start();
         potionStackManager.start();
+        sidebarManager.start();
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new NewYearPlaceholderExpansion(this).register();
@@ -119,6 +134,8 @@ public class NewYearPlugin extends JavaPlugin {
         if (potionStackManager != null) potionStackManager.stop();
         if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
         if (progressManager != null) progressManager.save();
+        if (snowCoinManager != null) snowCoinManager.save();
+        if (sidebarManager != null) sidebarManager.stop();
     }
 
     public ConfigManager getConfigManager() { return configManager; }
@@ -146,4 +163,7 @@ public class NewYearPlugin extends JavaPlugin {
     public EnchantmentGUI getEnchantmentGUI() { return enchantmentGUI; }
     public HolidayBossManager getHolidayBossManager() { return holidayBossManager; }
     public NewYearPassManager getNewYearPassManager() { return newYearPassManager; }
+    public SnowCoinManager getSnowCoinManager() { return snowCoinManager; }
+    public AuctionManager getAuctionManager() { return auctionManager; }
+    public SidebarManager getSidebarManager() { return sidebarManager; }
 }
