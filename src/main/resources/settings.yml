@@ -2025,8 +2025,8 @@ holiday-bosses:
 # Странствующий зимний торговец. Спавнится в случайной точке среди загруженных чанков.
 winter-trader:
   enabled: true
-  interval-minutes: 45
-  interval-max-minutes: 75
-  lifetime-minutes: 15
+  interval-minutes: 30
+  interval-max-minutes: 30
+  lifetime-minutes: 30
   min-radius: 150
   max-radius: 1200
