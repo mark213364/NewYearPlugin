@@ -43,6 +43,12 @@ public class ArtifactManager implements Listener {
         startEffects();
     }
 
+    public void reload() {
+        artifacts.clear();
+        registerDefaults();
+        loadOverrides();
+    }
+
     private void registerDefaults() {
         addSphere("athena", "Сфера Афина", "Легендарная", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWRhNWMxZTllNTQxODI5ODBjYmM0NGE3N2FjZTFiMDgyNDAyZTNjNTNkYzBkY2EwOTEzMGUyZTZkYWNhYjA3OSJ9fX0=", List.of(b("MOVEMENT_SPEED", .15), b("ATTACK_SPEED", .15), b("ATTACK_DAMAGE", 3), b("MAX_HEALTH", -2)), null, 0);
         addSphere("abanta", "Сфера Абанты", "Эпическая", "Любая рука", "Старая сфера FunTime с оригинальными характеристиками.", "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDU3MGMxYmJkOGM0ZDA1ZDdiZWE2ZDk2MGUwYTZlYWI2MDBjOGViMjY2MzQ3OTkxNzZiMzExZGJmZjViMWI5OCJ9fX0=", List.of(b("LUCK", 1), b("MAX_HEALTH", 2)), null, 0);
