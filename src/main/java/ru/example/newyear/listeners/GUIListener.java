@@ -1,6 +1,7 @@
 package ru.example.newyear.listeners;
 
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -148,9 +149,11 @@ public class GUIListener implements Listener {
 
     @EventHandler
     public void onMobKill(EntityDeathEvent event) {
-        if (event.getEntity().getKiller() != null && !plugin.getGrinchManager().isBoss(event.getEntity())
-                && !plugin.getHolidayBossManager().isBoss(event.getEntity())) {
-            plugin.getProgressManager().addStat(event.getEntity().getKiller(), "kills", 1);
-        }
+        if (!(event.getEntity() instanceof Monster) || event.getEntity().getKiller() == null) return;
+        if (plugin.getGrinchManager().isBoss(event.getEntity())
+                || plugin.getGrinchManager().isMinion(event.getEntity())
+                || plugin.getHolidayBossManager().isBoss(event.getEntity())
+                || plugin.getHolidayBossManager().isBossMinion(event.getEntity())) return;
+        plugin.getProgressManager().addStat(event.getEntity().getKiller(), "kills", 1);
     }
 }
