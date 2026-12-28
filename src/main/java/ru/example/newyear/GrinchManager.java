@@ -90,7 +90,7 @@ public class GrinchManager implements Listener {
             return;
         }
         var raritySettings = plugin.getConfigManager().getSettings();
-        String rarityPath = "grinch.rarities." + eventRarity;
+        String rarityPath = "grinch.rarities." + rarity;
         eventDamageMultiplier = Math.max(0.1, raritySettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
         Zombie boss = (Zombie) location.getWorld().spawnEntity(location, EntityType.ZOMBIE);
         boss.setAdult();
@@ -355,7 +355,10 @@ public class GrinchManager implements Listener {
                 plugin.getProgressManager().addPendingReward(uuid, playerName, emeralds, bottles, diamonds, goldenGift);
             }
         }
-        dropGrinchLoot(event.getEntity().getLocation());
+        String defeatedRarity = event.getEntity().getPersistentDataContainer()
+                .getOrDefault(rarityKey, PersistentDataType.STRING, eventRarity);
+        Location lootLocation = event.getEntity().getLocation().clone();
+        Bukkit.getScheduler().runTask(plugin, () -> dropGrinchLoot(lootLocation, defeatedRarity));
         Bukkit.broadcastMessage("§2Гринч повержен! §aСпасибо всем участникам битвы!");
         if (goldenWinner != null) {
             Bukkit.broadcastMessage("§6✦ §eГринч оставил один золотой подарок! Его получил лучший боец."); 
@@ -363,7 +366,7 @@ public class GrinchManager implements Listener {
         stopBoss();
     }
 
-    private void dropGrinchLoot(Location location) {
+    private void dropGrinchLoot(Location location, String rarity) {
         var settings = plugin.getConfigManager().getSettings();
         String rarityPath = "grinch.rarities." + eventRarity;
         int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min", settings.getInt("grinch.drop-rolls-min", 1)));
@@ -372,7 +375,7 @@ public class GrinchManager implements Listener {
 
         // Та же схема пулов, что и в охоте за подарками:
         // каждый уровень включает указанные нижние пулы.
-        List<String> allowedPools = switch (eventRarity.toLowerCase(Locale.ROOT)) {
+        List<String> allowedPools = switch (rarity.toLowerCase(Locale.ROOT)) {
             case "common" -> List.of("common");
             case "uncommon" -> List.of("uncommon", "common");
             case "rare" -> List.of("rare", "uncommon");
@@ -409,7 +412,7 @@ public class GrinchManager implements Listener {
         }
         // If a customized/legacy config has no matching tier entries, use the nearest configured lower pools.
         if (entries.isEmpty()) {
-            List<String> fallbackTiers = switch (eventRarity) {
+            List<String> fallbackTiers = switch (rarity) {
                 case "uncommon" -> List.of("common");
                 case "rare" -> List.of("uncommon", "common");
                 case "epic" -> List.of("rare", "uncommon", "common");
@@ -439,7 +442,7 @@ public class GrinchManager implements Listener {
                 }
                 if (!entries.isEmpty()) break;
             }
-            if (!entries.isEmpty()) plugin.getLogger().warning("Grinch loot: configured " + eventRarity
+            if (!entries.isEmpty()) plugin.getLogger().warning("Grinch loot: configured " + rarity
                     + " pools were empty; using a lower-tier fallback pool.");
         }
         if (entries.isEmpty()) plugin.getLogger().severe("Grinch loot: no valid weighted drops found in settings.yml.");
@@ -470,7 +473,7 @@ public class GrinchManager implements Listener {
         }
 
         // Особые кирки доступны только на редкости от редкой и выше.
-        if (List.of("rare", "epic", "legendary").contains(eventRarity)) {
+        if (List.of("rare", "epic", "legendary").contains(rarity)) {
             double megaChance = Math.max(0.0, Math.min(1.0, settings.getDouble("grinch.mega-bulldozer-drop-chance", 0.03)));
             if (ThreadLocalRandom.current().nextDouble() < megaChance) {
                 ItemStack mega = plugin.getCustomEnchantmentManager().createMegaBulldozer();
