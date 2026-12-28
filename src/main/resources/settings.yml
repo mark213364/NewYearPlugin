@@ -61,87 +61,180 @@ roulette:
   spin-delay: 2
   spin-steps: 20
 
+  # Шансы указаны весами. Сумма всех весов = 100, поэтому вес равен проценту.
+  # Незеритовый слиток выпадает ровно с шансом 5%.
   rewards:
-    diamond:
-      material: DIAMOND
-      amount: 8
-      weight: 30
-    iron:
-      material: IRON_INGOT
-      amount: 16
-      weight: 25
-    gold:
-      material: GOLD_INGOT
-      amount: 16
-      weight: 20
-    netherite:
+    netherite_ingot:
       material: NETHERITE_INGOT
       amount: 1
       weight: 5
-    present:
-      material: PLAYER_HEAD
-      amount: 3
-      weight: 20
-    frost_rage_potion:
-      material: POTION
-      potion-id: frost_rage
+    diamonds_2:
+      material: DIAMOND
+      amount: 2
+      weight: 1
+    golden_apples_2:
+      material: GOLDEN_APPLE
+      amount: 2
+      weight: 1
+    enchanted_golden_apple:
+      material: ENCHANTED_GOLDEN_APPLE
       amount: 1
-      weight: 4
-    winter_guard_potion:
-      material: POTION
-      potion-id: winter_guard
+      weight: 0 # ВНИМАНИЕ: вес должен быть целым положительным числом; см. примечание ниже.
+    diamond_block:
+      material: DIAMOND_BLOCK
       amount: 1
-      weight: 3
-    hunter_focus_potion:
-      material: POTION
-      potion-id: hunter_focus
-      amount: 1
-      weight: 5
-    swift_wind_potion:
-      material: POTION
-      potion-id: swift_wind
-      amount: 1
-      weight: 4
-    miner_blessing_potion:
-      material: POTION
-      potion-id: miner_blessing
-      amount: 1
-      weight: 3
-    deep_breath_potion:
-      material: POTION
-      potion-id: deep_breath
+      weight: 1
+    emerald_blocks:
+      material: EMERALD_BLOCK
+      amount: 2
+      weight: 1
+    ancient_debris:
+      material: ANCIENT_DEBRIS
+      amount: 2
+      weight: 1
+
+    diamonds:
+      material: DIAMOND
       amount: 1
       weight: 3
-    healing_mist_potion:
-      material: SPLASH_POTION
-      potion-id: healing_mist
-      amount: 1
+    gold_ingots:
+      material: GOLD_INGOT
+      amount: 8
       weight: 3
-    snow_runner_potion:
-      material: POTION
-      potion-id: snow_runner
-      amount: 1
-      weight: 4
-    guardian_ward_potion:
-      material: POTION
-      potion-id: guardian_ward
+    iron_blocks:
+      material: IRON_BLOCK
+      amount: 4
+      weight: 3
+    emeralds:
+      material: EMERALD
+      amount: 8
+      weight: 3
+    golden_apple:
+      material: GOLDEN_APPLE
       amount: 1
       weight: 2
-    lucky_harvest_potion:
+    totem:
+      material: TOTEM_OF_UNDYING
+      amount: 1
+      weight: 1
+    experience_bottles_10:
+      material: EXPERIENCE_BOTTLE
+      amount: 10
+      weight: 2
+    diamond_pickaxe:
+      material: DIAMOND_PICKAXE
+      amount: 1
+      weight: 1
+    diamond_sword:
+      material: DIAMOND_SWORD
+      amount: 1
+      weight: 1
+    diamond_chestplate:
+      material: DIAMOND_CHESTPLATE
+      amount: 1
+      weight: 1
+    healing_potions:
       material: POTION
-      potion-id: lucky_harvest
-      amount: 1
-      weight: 3
-    ember_resolve_potion:
-      material: SPLASH_POTION
-      potion-id: ember_resolve
-      amount: 1
-      weight: 3
-    night_scout_potion:
+      amount: 2
+      weight: 2
+    fire_resistance_potions:
       material: POTION
-      potion-id: night_scout
+      amount: 2
+      weight: 2
+    enchanted_book:
+      material: ENCHANTED_BOOK
       amount: 1
+      weight: 2
+
+    iron_ingots:
+      material: IRON_INGOT
+      amount: 16
+      weight: 5
+    gold_16:
+      material: GOLD_INGOT
+      amount: 16
+      weight: 4
+    coal:
+      material: COAL
+      amount: 32
+      weight: 4
+    redstone:
+      material: REDSTONE
+      amount: 32
       weight: 3
+    lapis:
+      material: LAPIS_LAZULI
+      amount: 32
+      weight: 3
+    emeralds_3:
+      material: EMERALD
+      amount: 3
+      weight: 3
+    cooked_beef:
+      material: COOKED_BEEF
+      amount: 16
+      weight: 3
+    arrows:
+      material: ARROW
+      amount: 32
+      weight: 2
+    torches:
+      material: TORCH
+      amount: 32
+      weight: 2
+    experience_bottles_5:
+      material: EXPERIENCE_BOTTLE
+      amount: 5
+      weight: 2
+    ender_pearls:
+      material: ENDER_PEARL
+      amount: 4
+      weight: 2
+    obsidian:
+      material: OBSIDIAN
+      amount: 8
+      weight: 2
+
+    iron_ingots_8:
+      material: IRON_INGOT
+      amount: 8
+      weight: 5
+    coal_16:
+      material: COAL
+      amount: 16
+      weight: 4
+    bread:
+      material: BREAD
+      amount: 16
+      weight: 4
+    arrows_16:
+      material: ARROW
+      amount: 16
+      weight: 3
+    oak_logs:
+      material: OAK_LOG
+      amount: 16
+      weight: 3
+    stone:
+      material: STONE
+      amount: 32
+      weight: 3
+    gold_4:
+      material: GOLD_INGOT
+      amount: 4
+      weight: 3
+    carrots:
+      material: CARROT
+      amount: 16
+      weight: 2
+    potatoes:
+      material: POTATO
+      amount: 16
+      weight: 2
+    leather:
+      material: LEATHER
+      amount: 8
+      weight: 1
 
   modes:
     single:
