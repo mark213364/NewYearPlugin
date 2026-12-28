@@ -538,6 +538,9 @@ public class TreasureHuntManager {
         } else if (type.equals("custom-potion")) {
             item = plugin.getPotionManager().createPotion(settings.getString(path + ".potion-id", ""));
             if (item == null) return null;
+        } else if (type.equals("winter-consumable")) {
+            item = plugin.getWinterConsumablesManager().createItem(settings.getString(path + ".item-id", ""));
+            if (item == null) return null;
         } else if (type.equals("special-item")) {
             String specialId = settings.getString(path + ".item-id", "");
             if (specialId.equals("mega_bulldozer")) item = plugin.getCustomEnchantmentManager().createMegaBulldozer();
