@@ -81,7 +81,7 @@ public class HolidayBossManager implements Listener {
         }
         if (id.equals("krampus") && entity.getEquipment() != null) {
             entity.getEquipment().setHelmet(new ItemStack(Material.CARVED_PUMPKIN));
-            entity.getEquipment().setItemInMainHand(new ItemStack(Material.CHAIN));
+            entity.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
         }
         if (id.equals("golem") && entity instanceof Snowman snowman) {
             snowman.setDerp(true);
