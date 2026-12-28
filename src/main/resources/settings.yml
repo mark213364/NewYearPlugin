@@ -1968,3 +1968,16 @@ potion-stacking:
   enabled: true
   max-stack-size: 64
 
+
+
+# Настройки новых боссов
+holiday-bosses:
+  krampus:
+    health: 600
+    attack-damage: 10
+  tree:
+    health: 800
+    attack-damage: 8
+  golem:
+    health: 450
+    attack-damage: 6
