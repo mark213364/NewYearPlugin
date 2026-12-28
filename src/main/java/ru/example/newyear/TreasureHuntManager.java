@@ -151,14 +151,26 @@ public class TreasureHuntManager {
                 activeChests.remove(block.getLocation());
                 continue;
             }
-            // getBlockInventory() is the live inventory of this exact chest block.
-            // Do not update the stale BlockState again: it can overwrite live contents.
-            fillLoot(liveChest.getBlockInventory());
+            // Fill inventories one tick after every chest block has been placed.
+            // This avoids later block/chest state updates overwriting an inventory populated mid-placement.
         }
         if (activeChests.isEmpty()) {
             plugin.getLogger().severe("Treasure Hunt: no chest blocks survived placement; event spawn aborted.");
             return;
         }
+        // Populate only after the complete chest group exists and all block-state updates are finished.
+        List<Location> chestsToFill = new ArrayList<>(activeChests);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (Location chestLocation : chestsToFill) {
+                Block chestBlock = chestLocation.getBlock();
+                if (!(chestBlock.getState() instanceof Chest liveChest)) {
+                    plugin.getLogger().severe("Treasure Hunt: chest disappeared before loot fill at "
+                            + chestLocation.getBlockX() + " " + chestLocation.getBlockY() + " " + chestLocation.getBlockZ());
+                    continue;
+                }
+                fillLoot(liveChest.getBlockInventory());
+            }
+        });
         activeChest = activeChests.get(0).clone();
         openingCompleted = false;
         openingDurationMillis = openingDurationForRarity();
