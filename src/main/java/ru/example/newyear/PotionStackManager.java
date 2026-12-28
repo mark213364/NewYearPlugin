@@ -64,7 +64,7 @@ public class PotionStackManager implements Listener {
     private void normalize(Inventory inventory, int limit) {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
-            if (item == null || !isPotion(item)) continue;
+            if (item == null || !isPotion(item) || !plugin.getPotionManager().isCustomPotion(item)) continue;
 
             ItemMeta meta = item.getItemMeta();
             if (meta == null || Objects.equals(meta.getMaxStackSize(), limit)) continue;
