@@ -51,7 +51,7 @@ public final class WinterConsumablesManager implements Listener {
             case ICE_TRAP -> {
                 material = Material.BLUE_ICE;
                 name = "§b§lЛедяная ловушка";
-                lore = List.of("§7Расходник • Контроль территории", "§fПКМ — заморозить существ вокруг", "§8Радиус 5 блоков • 5 секунд");
+                lore = List.of("§7Расходник • PvP-трапка", "§fПКМ — заключить противника в ледяную клетку", "§8Ледяная клетка существует 15 секунд");
             }
             case NORTH_WIND -> {
                 material = Material.ECHO_SHARD;
@@ -105,8 +105,8 @@ public final class WinterConsumablesManager implements Listener {
         int affected = 0;
         for (LivingEntity entity : center.getWorld().getNearbyLivingEntities(center, 5, 3, 5)) {
             if (entity == player || entity.isDead() || (!(entity instanceof Monster) && !(entity instanceof Player))) continue;
-            entity.setFreezeTicks(Math.max(entity.getFreezeTicks(), 100));
-            entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 3, true, true, true));
+            entity.setFreezeTicks(Math.max(entity.getFreezeTicks(), 300));
+            entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 300, 3, true, true, true));
             affected++;
         }
         center.getWorld().spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1, 0), 90, 4, 1.2, 4, 0.08);
