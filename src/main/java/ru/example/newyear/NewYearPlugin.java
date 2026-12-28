@@ -68,6 +68,7 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(grinchManager, this);
         getServer().getPluginManager().registerEvents(customEnchantmentManager, this);
         getServer().getPluginManager().registerEvents(new AdvancedEnchantmentListener(this), this);
+        getServer().getPluginManager().registerEvents(potionStackManager, this);
 
         CommandHandler cmd = new CommandHandler(this);
         getCommand("newyear").setExecutor(cmd);
