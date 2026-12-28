@@ -150,18 +150,19 @@ public class ProgressManager implements Listener {
             if (value >= 25) unlock(player, "grinch_25", 100);
             if (value >= 50) unlock(player, "grinch_50", 200);
         }
-        checkSecretAchievements(player);
+        checkSecretAchievements(player, stat);
         updatePrestige(player);
     }
 
-    private void checkSecretAchievements(Player player) {
+    private void checkSecretAchievements(Player player, String stat) {
         UUID uuid = player.getUniqueId();
         int krampus = getStat(uuid, "krampus_kills");
         int tree = getStat(uuid, "cursed_tree_kills");
         int golem = getStat(uuid, "snow_golem_kills");
         if (krampus + tree + golem >= 1) unlockSecretAchievement(player, "secret_first_boss", 10);
         long worldTime = player.getWorld().getTime();
-        if (krampus + tree + golem >= 1 && worldTime >= 13000 && worldTime <= 23000)
+        boolean bossKillStat = stat.equals("krampus_kills") || stat.equals("cursed_tree_kills") || stat.equals("snow_golem_kills");
+        if (bossKillStat && krampus + tree + golem >= 1 && worldTime >= 13000 && worldTime <= 23000)
             unlockSecretAchievement(player, "secret_night_owl", 20);
         if (krampus >= 1 && tree >= 1 && golem >= 1) unlockSecretAchievement(player, "secret_boss_trio", 35);
         if (getStat(uuid, "treasures") >= 100) unlockSecretAchievement(player, "secret_hoarder", 25);
