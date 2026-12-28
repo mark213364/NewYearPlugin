@@ -2020,3 +2020,13 @@ holiday-bosses:
   golem:
     health: 450
     attack-damage: 6
+
+
+# Странствующий зимний торговец. Спавнится в случайной точке среди загруженных чанков.
+winter-trader:
+  enabled: true
+  interval-minutes: 45
+  interval-max-minutes: 75
+  lifetime-minutes: 15
+  min-radius: 150
+  max-radius: 1200
