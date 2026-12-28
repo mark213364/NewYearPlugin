@@ -85,6 +85,9 @@ public final class AdminItemsGUI {
         }
         items.add(plugin.getCustomEnchantmentManager().createMegaBulldozer());
         items.add(plugin.getCustomEnchantmentManager().createGodsTouch());
+        items.add(plugin.getWinterConsumablesManager().createItem(ru.example.newyear.WinterConsumablesManager.ICE_TRAP));
+        items.add(plugin.getWinterConsumablesManager().createItem(ru.example.newyear.WinterConsumablesManager.NORTH_WIND));
+        items.add(plugin.getWinterConsumablesManager().createItem(ru.example.newyear.WinterConsumablesManager.SNOW_WALL));
         return items;
     }
 
