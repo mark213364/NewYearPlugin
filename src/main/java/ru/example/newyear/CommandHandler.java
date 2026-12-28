@@ -108,7 +108,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 2) {
-            sender.sendMessage("§e/ny admin status|start|stop|reload|grinch|hunt|pass");
+            sender.sendMessage("§e/ny admin status|start|stop|reload|grinch|hunt|pass|items");
             return;
         }
         switch (args[1].toLowerCase()) {
@@ -125,6 +125,10 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
                 plugin.getNewYearPassManager().setPremium(target.getUniqueId(), true);
                 sender.sendMessage("§aПремиум-ветка пропуска открыта игроку §e" + target.getName());
                 if (target.isOnline()) target.getPlayer().sendMessage("§dВам открыта премиум-ветка новогоднего пропуска!");
+            }
+            case "items" -> {
+                if (sender instanceof Player player) plugin.getAdminItemsGUI().open(player, 0);
+                else sender.sendMessage("§cКоманда доступна только из игры.");
             }
             case "status" -> {
                 sender.sendMessage("§6--- Состояние новогодних событий ---");
@@ -319,7 +323,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         }
         if (!admin || !args[0].equalsIgnoreCase("admin")) return out;
         if (args.length == 2) {
-            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt", "pass"));
+            out.addAll(List.of("status", "start", "stop", "reload", "grinch", "hunt", "pass", "items"));
             return filter(out, args[1]);
         }
         if (args.length == 3 && (args[1].equalsIgnoreCase("start") || args[1].equalsIgnoreCase("stop"))) {
