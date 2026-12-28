@@ -90,7 +90,7 @@ public class GrinchManager implements Listener {
             return;
         }
         var raritySettings = plugin.getConfigManager().getSettings();
-        String rarityPath = "grinch.rarities." + rarity;
+        String rarityPath = "grinch.rarities." + eventRarity;
         eventDamageMultiplier = Math.max(0.1, raritySettings.getDouble(rarityPath + ".damage-multiplier", 1.0));
         Zombie boss = (Zombie) location.getWorld().spawnEntity(location, EntityType.ZOMBIE);
         boss.setAdult();
@@ -368,7 +368,7 @@ public class GrinchManager implements Listener {
 
     private void dropGrinchLoot(Location location, String rarity) {
         var settings = plugin.getConfigManager().getSettings();
-        String rarityPath = "grinch.rarities." + eventRarity;
+        String rarityPath = "grinch.rarities." + rarity;
         int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min", settings.getInt("grinch.drop-rolls-min", 1)));
         int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max", settings.getInt("grinch.drop-rolls-max", 3)));
         int rolls = ThreadLocalRandom.current().nextInt(min, max + 1);
