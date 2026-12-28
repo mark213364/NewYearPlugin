@@ -43,15 +43,12 @@ public final class SidebarManager implements Listener {
         int prestige = plugin.getProgressManager().getPrestige(id);
         long coins = plugin.getSnowCoinManager().getBalance(id);
         boolean premium = plugin.getNewYearPassManager().isPremium(id);
-        int level = plugin.getNewYearPassManager().getLevel(id);
         String[] lines = {
                 ChatColor.GRAY + "Игрок: " + ChatColor.WHITE + player.getName(),
                 ChatColor.GRAY + "К/Д: " + ChatColor.WHITE + kills + "/" + deaths,
                 ChatColor.AQUA + "❄ " + String.format("%,d", coins),
                 ChatColor.GRAY + "Престиж: " + ChatColor.LIGHT_PURPLE + prestige,
-                ChatColor.GRAY + "Пропуск: " + (premium ? ChatColor.GOLD + "Premium" : ChatColor.GREEN + "Free"),
-                ChatColor.GRAY + "Уровень: " + ChatColor.WHITE + level,
-                ChatColor.DARK_GRAY + "play.example.net"
+                ChatColor.GRAY + "Пасс: " + (premium ? ChatColor.GOLD + "Premium" : ChatColor.GREEN + "Free")
         };
         int score = lines.length;
         for (String line : lines) objective.getScore(line).setScore(score--);
