@@ -1,0 +1,738 @@
+# Настройки плагина. Изменения применяются после /ny reload.
+
+grinch:
+  auto-spawn: true
+  interval-minutes: 360
+  world: "world"
+  spawn-radius: 5000
+  health: 600.0
+  attack-damage: 12.0
+  scale: 2.0
+  attack-interval-ticks: 40
+  golden-gift-chance: 0.05
+  custom-potion-drop-chance: 0.0
+  mega-bulldozer-drop-chance: 0.03
+  gods-touch-drop-chance: 0.03
+  drop-rolls-min: 4
+  drop-rolls-max: 10
+  # Редкость назначается самому ивенту при спавне и определяет силу босса и пул наград.
+  event-rarity-weights:
+    common: 400
+    uncommon: 300
+    rare: 180
+    epic: 90
+    legendary: 30
+  rarities:
+    common:
+      name: "Обычная"
+      color: "§7"
+      health-multiplier: 1.5
+      damage-multiplier: 0.7
+      loot-rolls-min: 4
+      loot-rolls-max: 5
+    uncommon:
+      name: "Необычная"
+      color: "§a"
+      health-multiplier: 1.8
+      damage-multiplier: 0.9
+      loot-rolls-min: 5
+      loot-rolls-max: 6
+    rare:
+      name: "Редкая"
+      color: "§b"
+      health-multiplier: 2.2
+      damage-multiplier: 1.1
+      loot-rolls-min: 6
+      loot-rolls-max: 7
+    epic:
+      name: "Эпическая"
+      color: "§d"
+      health-multiplier: 2.7
+      damage-multiplier: 1.4
+      loot-rolls-min: 7
+      loot-rolls-max: 8
+    legendary:
+      name: "Легендарная"
+      color: "§6"
+      health-multiplier: 3.4
+      damage-multiplier: 1.8
+      loot-rolls-min: 8
+      loot-rolls-max: 10
+  # Награды за убийство: несколько небольших выпадений, состав зависит от редкости.
+  # Вес внутри пула влияет на шанс конкретного предмета.
+  drops:
+    common:
+      items:
+        redstone:
+          material: REDSTONE
+          weight: 30
+          amount-min: 16
+          amount-max: 32
+        slime_blocks:
+          material: SLIME_BLOCK
+          weight: 12
+          amount-min: 4
+          amount-max: 8
+        lapis:
+          material: LAPIS_LAZULI
+          weight: 20
+          amount-min: 16
+          amount-max: 32
+        quartz:
+          material: QUARTZ
+          weight: 20
+          amount-min: 16
+          amount-max: 32
+        iron:
+          material: IRON_INGOT
+          weight: 25
+          amount-min: 12
+          amount-max: 24
+        gold:
+          material: GOLD_INGOT
+          weight: 18
+          amount-min: 8
+          amount-max: 16
+    uncommon:
+      items:
+        north_wind:
+          type: winter-consumable
+          item-id: north_wind_aura
+          weight: 8
+        emeralds:
+          material: EMERALD
+          weight: 24
+          amount-min: 6
+          amount-max: 12
+        amethyst:
+          material: AMETHYST_SHARD
+          weight: 20
+          amount-min: 12
+          amount-max: 24
+        iron:
+          material: IRON_INGOT
+          weight: 15
+          amount-min: 16
+          amount-max: 28
+        gold:
+          material: GOLD_INGOT
+          weight: 18
+          amount-min: 12
+          amount-max: 20
+        ender_pearls:
+          material: ENDER_PEARL
+          weight: 12
+          amount-min: 4
+          amount-max: 6
+        chicken_eggs:
+          material: EGG
+          weight: 8
+          amount-min: 8
+          amount-max: 16
+    rare:
+      items:
+        ice_trap:
+          type: winter-consumable
+          item-id: ice_trap
+          weight: 10
+        snow_wall:
+          type: winter-consumable
+          item-id: snow_wall
+          weight: 5
+        sphere_athena:
+          type: artifact
+          artifact-id: athena
+          weight: 2
+          pool: rare
+        sphere_abanta:
+          type: artifact
+          artifact-id: abanta
+          weight: 2
+          pool: rare
+        sphere_skifa:
+          type: artifact
+          artifact-id: skifa
+          weight: 2
+          pool: rare
+        sphere_iaso:
+          type: artifact
+          artifact-id: iaso
+          weight: 2
+          pool: rare
+        sphere_epiona:
+          type: artifact
+          artifact-id: epiona
+          weight: 2
+          pool: rare
+        sphere_sorana:
+          type: artifact
+          artifact-id: sorana
+          weight: 2
+          pool: rare
+        sphere_filona:
+          type: artifact
+          artifact-id: filona
+          weight: 2
+          pool: rare
+        sphere_panakeia:
+          type: artifact
+          artifact-id: panakeia
+          weight: 2
+          pool: rare
+        sphere_magma:
+          type: artifact
+          artifact-id: magma
+          weight: 2
+          pool: rare
+        sphere_theurgy:
+          type: artifact
+          artifact-id: theurgy
+          weight: 2
+          pool: rare
+        talisman_healer:
+          type: artifact
+          artifact-id: healer
+          weight: 2
+          pool: rare
+        talisman_manes:
+          type: artifact
+          artifact-id: manes
+          weight: 2
+          pool: rare
+        talisman_krait:
+          type: artifact
+          artifact-id: krait
+          weight: 2
+          pool: rare
+        talisman_hephaestus:
+          type: artifact
+          artifact-id: hephaestus
+          weight: 2
+          pool: rare
+        talisman_fugu:
+          type: artifact
+          artifact-id: fugu
+          weight: 2
+          pool: rare
+        talisman_aegis:
+          type: artifact
+          artifact-id: aegis
+          weight: 2
+          pool: rare
+        talisman_dionysus:
+          type: artifact
+          artifact-id: dionysus
+          weight: 2
+          pool: rare
+        talisman_hauberka:
+          type: artifact
+          artifact-id: hauberka
+          weight: 2
+          pool: rare
+        talisman_cobra:
+          type: artifact
+          artifact-id: cobra
+          weight: 2
+          pool: rare
+        talisman_crusher:
+          type: artifact
+          artifact-id: crusher
+          weight: 2
+          pool: rare
+        enchanted_golden_apples:
+          material: ENCHANTED_GOLDEN_APPLE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
+        diamonds:
+          material: DIAMOND
+          weight: 24
+          amount-min: 4
+          amount-max: 8
+        golden_apples:
+          material: GOLDEN_APPLE
+          weight: 20
+          amount-min: 2
+          amount-max: 4
+        emeralds:
+          material: EMERALD
+          weight: 18
+          amount-min: 8
+          amount-max: 14
+        totems:
+          material: TOTEM_OF_UNDYING
+          weight: 4
+          amount-min: 1
+          amount-max: 1
+        armor_trim_coast:
+          material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 5
+          amount-min: 1
+          amount-max: 1
+    epic:
+      items:
+        north_wind:
+          type: winter-consumable
+          item-id: north_wind_aura
+          weight: 4
+        snow_wall:
+          type: winter-consumable
+          item-id: snow_wall
+          weight: 4
+        sphere_athena:
+          type: artifact
+          artifact-id: athena
+          weight: 2
+          pool: epic
+        sphere_abanta:
+          type: artifact
+          artifact-id: abanta
+          weight: 2
+          pool: epic
+        sphere_skifa:
+          type: artifact
+          artifact-id: skifa
+          weight: 2
+          pool: epic
+        sphere_iaso:
+          type: artifact
+          artifact-id: iaso
+          weight: 2
+          pool: epic
+        sphere_epiona:
+          type: artifact
+          artifact-id: epiona
+          weight: 2
+          pool: epic
+        sphere_sorana:
+          type: artifact
+          artifact-id: sorana
+          weight: 2
+          pool: epic
+        sphere_filona:
+          type: artifact
+          artifact-id: filona
+          weight: 2
+          pool: epic
+        sphere_panakeia:
+          type: artifact
+          artifact-id: panakeia
+          weight: 2
+          pool: epic
+        sphere_magma:
+          type: artifact
+          artifact-id: magma
+          weight: 2
+          pool: epic
+        sphere_theurgy:
+          type: artifact
+          artifact-id: theurgy
+          weight: 2
+          pool: epic
+        talisman_healer:
+          type: artifact
+          artifact-id: healer
+          weight: 2
+          pool: epic
+        talisman_manes:
+          type: artifact
+          artifact-id: manes
+          weight: 2
+          pool: epic
+        talisman_krait:
+          type: artifact
+          artifact-id: krait
+          weight: 2
+          pool: epic
+        talisman_hephaestus:
+          type: artifact
+          artifact-id: hephaestus
+          weight: 2
+          pool: epic
+        talisman_fugu:
+          type: artifact
+          artifact-id: fugu
+          weight: 2
+          pool: epic
+        talisman_aegis:
+          type: artifact
+          artifact-id: aegis
+          weight: 2
+          pool: epic
+        talisman_dionysus:
+          type: artifact
+          artifact-id: dionysus
+          weight: 2
+          pool: epic
+        talisman_hauberka:
+          type: artifact
+          artifact-id: hauberka
+          weight: 2
+          pool: epic
+        talisman_cobra:
+          type: artifact
+          artifact-id: cobra
+          weight: 2
+          pool: epic
+        talisman_crusher:
+          type: artifact
+          artifact-id: crusher
+          weight: 2
+          pool: epic
+        netherite_ingots:
+          material: NETHERITE_INGOT
+          weight: 18
+          amount-min: 1
+          amount-max: 2
+        enchanted_golden_apples:
+          material: ENCHANTED_GOLDEN_APPLE
+          weight: 12
+          amount-min: 1
+          amount-max: 1
+        totems:
+          material: TOTEM_OF_UNDYING
+          weight: 10
+          amount-min: 1
+          amount-max: 1
+        armor_trim_templates:
+          material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 10
+          amount-min: 1
+          amount-max: 1
+        armor_trim_dune:
+          material: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
+        diamonds:
+          material: DIAMOND
+          weight: 16
+          amount-min: 6
+          amount-max: 10
+        spawner:
+          material: SPAWNER
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+    legendary:
+      items:
+        sphere_athena:
+          type: artifact
+          artifact-id: athena
+          weight: 1
+          pool: legendary
+        sphere_abanta:
+          type: artifact
+          artifact-id: abanta
+          weight: 1
+          pool: legendary
+        sphere_skifa:
+          type: artifact
+          artifact-id: skifa
+          weight: 1
+          pool: legendary
+        sphere_iaso:
+          type: artifact
+          artifact-id: iaso
+          weight: 1
+          pool: legendary
+        sphere_epiona:
+          type: artifact
+          artifact-id: epiona
+          weight: 1
+          pool: legendary
+        sphere_sorana:
+          type: artifact
+          artifact-id: sorana
+          weight: 1
+          pool: legendary
+        sphere_filona:
+          type: artifact
+          artifact-id: filona
+          weight: 1
+          pool: legendary
+        sphere_panakeia:
+          type: artifact
+          artifact-id: panakeia
+          weight: 1
+          pool: legendary
+        sphere_magma:
+          type: artifact
+          artifact-id: magma
+          weight: 1
+          pool: legendary
+        sphere_theurgy:
+          type: artifact
+          artifact-id: theurgy
+          weight: 1
+          pool: legendary
+        talisman_healer:
+          type: artifact
+          artifact-id: healer
+          weight: 1
+          pool: legendary
+        talisman_manes:
+          type: artifact
+          artifact-id: manes
+          weight: 1
+          pool: legendary
+        talisman_krait:
+          type: artifact
+          artifact-id: krait
+          weight: 1
+          pool: legendary
+        talisman_hephaestus:
+          type: artifact
+          artifact-id: hephaestus
+          weight: 1
+          pool: legendary
+        talisman_fugu:
+          type: artifact
+          artifact-id: fugu
+          weight: 1
+          pool: legendary
+        talisman_aegis:
+          type: artifact
+          artifact-id: aegis
+          weight: 1
+          pool: legendary
+        talisman_dionysus:
+          type: artifact
+          artifact-id: dionysus
+          weight: 1
+          pool: legendary
+        talisman_hauberka:
+          type: artifact
+          artifact-id: hauberka
+          weight: 1
+          pool: legendary
+        talisman_cobra:
+          type: artifact
+          artifact-id: cobra
+          weight: 1
+          pool: legendary
+        talisman_crusher:
+          type: artifact
+          artifact-id: crusher
+          weight: 1
+          pool: legendary
+        enchanted_golden_apples:
+          material: ENCHANTED_GOLDEN_APPLE
+          weight: 12
+          amount-min: 2
+          amount-max: 3
+        netherite_ingots:
+          material: NETHERITE_INGOT
+          weight: 18
+          amount-min: 2
+          amount-max: 3
+        armor_trim_tide:
+          material: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
+        armor_trim_ward:
+          material: WARD_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 8
+          amount-min: 1
+          amount-max: 1
+        armor_trim_silence:
+          material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+        spawner:
+          material: SPAWNER
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+        # Spawn eggs (rare tier)
+        creeper_spawn_egg:
+          material: CREEPER_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        skeleton_spawn_egg:
+          material: SKELETON_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        zombie_spawn_egg:
+          material: ZOMBIE_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        spider_spawn_egg:
+          material: SPIDER_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        stray_spawn_egg:
+          material: STRAY_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        slime_spawn_egg:
+          material: SLIME_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        husk_spawn_egg:
+          material: HUSK_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        parched_spawn_egg:
+          material: PARCHED_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        bogged_spawn_egg:
+          material: BOGGED_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        # Spawn eggs (epic tier)
+        sniffer_spawn_egg:
+          material: SNIFFER_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        vindicator_spawn_egg:
+          material: VINDICATOR_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        pillager_spawn_egg:
+          material: PILLAGER_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        iron_golem_spawn_egg:
+          material: IRON_GOLEM_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        enderman_spawn_egg:
+          material: ENDERMAN_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        witch_spawn_egg:
+          material: WITCH_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        # Spawn eggs (legendary tier)
+        zombie_villager_spawn_egg:
+          material: ZOMBIE_VILLAGER_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        villager_spawn_egg:
+          material: VILLAGER_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        evoker_spawn_egg:
+          material: EVOKER_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        wither_skeleton_spawn_egg:
+          material: WITHER_SKELETON_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        blaze_spawn_egg:
+          material: BLAZE_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+  rewards:
+    # Небольшая награда за участие и вклад в урон.
+    emerald-base: 4
+    emerald-percentage: 32
+    emerald-min: 4
+    emerald-max: 36
+    experience-base: 4
+    experience-percentage: 12
+    experience-max: 16
+    first-place-diamonds: 8
+
+# Золотая рулетка: только новые зелья, артефакты и незеритовые комплекты.
+
+holiday-bosses:
+  rarities:
+    common:
+      name: "Обычная"
+      color: "§7"
+      health-multiplier: 1.0
+      damage-multiplier: 0.8
+      reward-multiplier: 1.0
+      loot-rolls-min: 2
+      loot-rolls-max: 3
+    uncommon:
+      name: "Необычная"
+      color: "§a"
+      health-multiplier: 1.3
+      damage-multiplier: 0.95
+      reward-multiplier: 1.2
+      loot-rolls-min: 2
+      loot-rolls-max: 3
+    rare:
+      name: "Редкая"
+      color: "§b"
+      health-multiplier: 1.7
+      damage-multiplier: 1.15
+      reward-multiplier: 1.5
+      loot-rolls-min: 3
+      loot-rolls-max: 4
+    epic:
+      name: "Эпическая"
+      color: "§d"
+      health-multiplier: 2.2
+      damage-multiplier: 1.4
+      reward-multiplier: 2.0
+      loot-rolls-min: 4
+      loot-rolls-max: 5
+    legendary:
+      name: "Легендарная"
+      color: "§6"
+      health-multiplier: 3.0
+      damage-multiplier: 1.8
+      reward-multiplier: 3.0
+      loot-rolls-min: 5
+      loot-rolls-max: 6
+  krampus:
+    health: 600
+    attack-damage: 10
+  tree:
+    health: 800
+    attack-damage: 8
+  golem:
+    health: 450
+    attack-damage: 6
+
+
+# Странствующий зимний торговец. Спавнится в случайной точке среди загруженных чанков.
