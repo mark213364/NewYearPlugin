@@ -74,7 +74,6 @@ public final class ItemNames {
             case EVOKER_SPAWN_EGG -> "Яйцо призыва заклинателя";
             case WITHER_SKELETON_SPAWN_EGG -> "Яйцо призыва визер-скелета";
             case BLAZE_SPAWN_EGG -> "Яйцо призыва ифрита";
-            case PARCHED_SPAWN_EGG -> "Яйцо призыва иссушённого";
             case COAST_ARMOR_TRIM_SMITHING_TEMPLATE -> "Кузнечный шаблон «Берег»";
             case SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE -> "Кузнечный шаблон «Дозорный»";
             case DUNE_ARMOR_TRIM_SMITHING_TEMPLATE -> "Кузнечный шаблон «Дюны»";
