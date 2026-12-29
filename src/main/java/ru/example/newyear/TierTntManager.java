@@ -40,7 +40,7 @@ public final class TierTntManager implements Listener {
         if (!normalized.equals("white") && !normalized.equals("black")) return null;
         ItemStack item = new ItemStack(Material.TNT, Math.max(1, Math.min(64, amount)));
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(normalized.equals("white") ? "§f§lTNT TIER WHITE" : "§0§lTNT TIER BLACK");
+        meta.setDisplayName(ru.example.newyear.util.ItemStyle.boldGradient(normalized.equals("white") ? "[★] TNT TIER WHITE" : "[★] TNT TIER BLACK", normalized.equals("white") ? 7 : 10));
         meta.setLore(normalized.equals("white")
                 ? java.util.List.of("§7Особый динамит повышенной мощности.", "§eПоставьте и подожгите как обычный TNT.")
                 : java.util.List.of("§7Мощнейший особый динамит.", "§cРазрушает даже обсидиан.", "§eПоставьте и подожгите как обычный TNT."));
