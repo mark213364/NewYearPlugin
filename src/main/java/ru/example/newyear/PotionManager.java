@@ -10,6 +10,7 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import ru.example.newyear.util.ItemStyle;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +48,7 @@ public class PotionManager {
         }
         ItemStack item = new ItemStack(material);
         if (!(item.getItemMeta() instanceof PotionMeta meta)) return null;
-        meta.setDisplayName(config.getString(path + ".name", id));
+        meta.setDisplayName(ItemStyle.boldGradient(config.getString(path + ".name", id), id.hashCode()));
         List<String> lore = config.getStringList(path + ".lore");
         if (lore.isEmpty()) lore = List.of("§8✦ §7Особое зелье NewYear");
         meta.setLore(lore);
