@@ -437,7 +437,7 @@ public class HolidayBossManager implements Listener {
         if (stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()) {
             displayName = stack.getItemMeta().getDisplayName();
         } else {
-            displayName = stack.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+            displayName = ru.example.newyear.util.ItemNames.russian(stack.getType());
         }
         dropped.setCustomName("§e" + displayName);
         dropped.setCustomNameVisible(true);
