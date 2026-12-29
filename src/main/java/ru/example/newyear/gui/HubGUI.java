@@ -47,15 +47,17 @@ public class HubGUI {
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i > 44 || i % 9 == 0 || i % 9 == 8) inv.setItem(i, item(panes[0], "§b✦"));
         }
+        inv.setItem(4, item(Material.NETHER_STAR, TextUtil.gradient("✦ Новогодний сезон"),
+                "§7Выберите нужный раздел ниже", "§8Все возможности сервера в одном месте"));
         inv.setItem(10, item(Material.ENCHANTED_BOOK, TextUtil.gradient("✧ Артефакты"),
                 "§7Сферы и талисманы", "§eТолько просмотр — забрать предметы нельзя"));
         inv.setItem(12, item(Material.WRITABLE_BOOK, TextUtil.gradient("✧ Достижения"), "§7Ваш прогресс и награды"));
         inv.setItem(14, item(Material.GOLDEN_HELMET, TextUtil.gradient("✧ Престиж и титулы"), "§7Ваш ранг и путь развития"));
         inv.setItem(16, item(Material.NETHER_STAR, TextUtil.gradient("✧ Глобальные рекорды"), "§7Лучшие игроки сервера"));
-        inv.setItem(20, item(Material.WRITABLE_BOOK, TextUtil.gradient("✧ Новогодний пропуск"), "§730 уровней наград", "§eНажмите, чтобы открыть"));
-        inv.setItem(29, item(Material.SNOWBALL, TextUtil.gradient("✧ События"), "§7Снежный бой, охота за сокровищами", "§7и битва с Гринчем"));
-        inv.setItem(31, item(Material.GOLD_BLOCK, TextUtil.gradient("✧ Золотая рулетка"), "§7Используйте золотой подарок Гринча"));
-        inv.setItem(33, item(Material.CHEST, TextUtil.gradient("✧ Мешок Санты"), "§7Открыть обмен обычных подарков"));
+        inv.setItem(19, item(Material.WRITABLE_BOOK, TextUtil.gradient("✧ Новогодний пропуск"), "§730 уровней наград", "§eНажмите, чтобы открыть"));
+        inv.setItem(21, item(Material.SNOWBALL, TextUtil.gradient("✧ События"), "§7Снежный бой, охота за сокровищами", "§7и битва с Гринчем"));
+        inv.setItem(23, item(Material.GOLD_BLOCK, TextUtil.gradient("✧ Золотая рулетка"), "§7Используйте золотой подарок Гринча"));
+        inv.setItem(25, item(Material.CHEST, TextUtil.gradient("✧ Мешок Санты"), "§7Открыть обмен обычных подарков"));
         inv.setItem(49, item(Material.BARRIER, "§cЗакрыть"));
         player.openInventory(inv);
         animate(player, inv);
@@ -271,10 +273,10 @@ public class HubGUI {
             case 12 -> openAchievements(player);
             case 14 -> openPrestige(player);
             case 16 -> openRecords(player);
-            case 20 -> openPass(player);
-            case 29 -> openEvents(player);
-            case 31 -> plugin.getGoldenRouletteGUI().open(player);
-            case 33 -> plugin.getExchangeGUI().open(player);
+            case 19 -> openPass(player);
+            case 21 -> openEvents(player);
+            case 23 -> plugin.getGoldenRouletteGUI().open(player);
+            case 25 -> plugin.getExchangeGUI().open(player);
             case 49 -> player.closeInventory();
             default -> { }
         }
