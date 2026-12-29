@@ -1,6 +1,8 @@
 package ru.example.newyear.listeners;
 
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,6 +28,7 @@ public final class CombatTagListener implements Listener {
     private static final String BYPASS_PERMISSION = "newyear.combat.bypass";
 
     private final Map<UUID, Long> taggedUntil = new ConcurrentHashMap<>();
+    private final Set<UUID> forcedDropDeaths = ConcurrentHashMap.newKeySet();
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDamage(EntityDamageByEntityEvent event) {
@@ -73,14 +76,18 @@ public final class CombatTagListener implements Listener {
 
         // Trigger Bukkit's regular death flow while the player is still online,
         // allowing PlayerDeathEvent and the server's item-drop handling to run.
+        forcedDropDeaths.add(player.getUniqueId());
         player.setHealth(0.0);
         taggedUntil.remove(player.getUniqueId());
     }
 
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
-        taggedUntil.remove(event.getEntity().getUniqueId());
-        // Enforce item drops even if keepInventory is enabled in the world.
+        UUID playerId = event.getEntity().getUniqueId();
+        taggedUntil.remove(playerId);
+        if (!forcedDropDeaths.remove(playerId)) return;
+
+        // Enforce item drops for combat logout even if keepInventory is enabled.
         if (event.getKeepInventory()) {
             for (org.bukkit.inventory.ItemStack item : event.getEntity().getInventory().getContents()) {
                 if (item != null && !item.getType().isAir()) event.getDrops().add(item.clone());
