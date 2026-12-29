@@ -41,6 +41,7 @@ public final class WinterConsumablesManager implements Listener {
     private final Set<Location> temporaryWallBlocks = new HashSet<>();
     private final Map<Location, BlockState> iceTrapOriginals = new LinkedHashMap<>();
     private final Set<Location> iceTrapBlocks = new HashSet<>();
+    private final Set<Location> iceTrapIceBlocks = new HashSet<>();
     private static final long CONSUMABLE_COOLDOWN_MILLIS = 30_000L;
     private final Map<java.util.UUID, Map<String, Long>> consumableCooldowns = new java.util.HashMap<>();
 
@@ -183,9 +184,25 @@ public final class WinterConsumablesManager implements Listener {
             }
         }
 
-        // Не допускаем наложения двух временных клеток: иначе восстановление
-        // одной ловушки могло бы разрушить другую.
+        // Внутренность клетки тоже резервируем: очищаем случайно попавшие
+        // туда блоки и запрещаем игрокам ставить/ломать блоки внутри.
+        List<Location> interior = new ArrayList<>();
+        for (int y = 0; y <= 2; y++) {
+            for (int x = -2; x <= 1; x++) {
+                for (int z = -2; z <= 1; z++) {
+                    interior.add(feet.clone().add(x, y, z).getBlock().getLocation());
+                }
+            }
+        }
+
+        // Не допускаем наложения двух временных клеток.
         for (Location location : structure) {
+            if (iceTrapBlocks.contains(location)) {
+                player.sendMessage("§cЗдесь уже действует ледяная ловушка.");
+                return false;
+            }
+        }
+        for (Location location : interior) {
             if (iceTrapBlocks.contains(location)) {
                 player.sendMessage("§cЗдесь уже действует ледяная ловушка.");
                 return false;
@@ -194,10 +211,17 @@ public final class WinterConsumablesManager implements Listener {
 
         for (Location location : structure) {
             Block block = location.getBlock();
-            BlockState original = block.getState();
-            iceTrapOriginals.put(location, original);
+            iceTrapOriginals.put(location, block.getState());
             iceTrapBlocks.add(location);
+            iceTrapIceBlocks.add(location);
             block.setType(Material.BLUE_ICE, false);
+            placed.add(location);
+        }
+        for (Location location : interior) {
+            Block block = location.getBlock();
+            iceTrapOriginals.put(location, block.getState());
+            iceTrapBlocks.add(location);
+            if (!block.getType().isAir()) block.setType(Material.AIR, false);
             placed.add(location);
         }
 
@@ -216,8 +240,13 @@ public final class WinterConsumablesManager implements Listener {
             iceTrapBlocks.remove(location);
             if (original == null) continue;
             Block current = location.getBlock();
-            // Не затираем изменения, если блок был изменён внешним плагином.
-            if (current.getType() == Material.BLUE_ICE) original.update(true, false);
+            // Стенки восстанавливаем только если на месте ещё наша синяя льдина;
+            // внутренние клетки — только если они всё ещё пустые.
+            if (iceTrapIceBlocks.remove(location)) {
+                if (current.getType() == Material.BLUE_ICE) original.update(true, false);
+            } else if (current.getType().isAir()) {
+                original.update(true, false);
+            }
         }
     }
 
@@ -346,12 +375,10 @@ public final class WinterConsumablesManager implements Listener {
     }
 
     public void shutdown() {
-        Map<Location, BlockState> trapSnapshot = new LinkedHashMap<>(iceTrapOriginals);
-        for (Map.Entry<Location, BlockState> entry : trapSnapshot.entrySet()) {
-            if (entry.getKey().getBlock().getType() == Material.BLUE_ICE) entry.getValue().update(true, false);
-        }
+        restoreIceTrap(new ArrayList<>(iceTrapOriginals.keySet()));
         iceTrapOriginals.clear();
         iceTrapBlocks.clear();
+        iceTrapIceBlocks.clear();
         for (Location location : new HashSet<>(temporaryWallBlocks)) {
             Block block = location.getBlock();
             if (block.getType() == Material.SNOW_BLOCK) block.setType(Material.AIR, false);
