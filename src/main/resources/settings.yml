@@ -563,36 +563,123 @@ treasure-hunt:
       amount-max: 4
       pool: uncommon
 
-    zombie_egg:
-      material: ZOMBIE_SPAWN_EGG
-      weight: 24
-      amount-min: 1
-      amount-max: 2
-      pool: common
-    skeleton_egg:
-      material: SKELETON_SPAWN_EGG
-      weight: 24
-      amount-min: 1
-      amount-max: 2
-      pool: common
-    spider_egg:
-      material: SPIDER_SPAWN_EGG
-      weight: 20
-      amount-min: 1
-      amount-max: 2
-      pool: uncommon
+    # Редкий пул: эти яйца также доступны в эпических и легендарных событиях.
     creeper_egg:
       material: CREEPER_SPAWN_EGG
       weight: 10
       pool: rare
-    wolf_egg:
-      material: WOLF_SPAWN_EGG
+    skeleton_eggs:
+      material: SKELETON_SPAWN_EGG
       weight: 10
+      amount-min: 2
+      amount-max: 2
       pool: rare
-    horse_egg:
-      material: HORSE_SPAWN_EGG
+    zombie_eggs:
+      material: ZOMBIE_SPAWN_EGG
       weight: 10
-      pool: uncommon
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    spider_eggs:
+      material: SPIDER_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: rare
+    stray_eggs:
+      material: STRAY_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    slime_eggs:
+      material: SLIME_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: rare
+    husk_eggs:
+      material: HUSK_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    parched_eggs:
+      material: PARCHED_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    bogged_eggs:
+      material: BOGGED_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+
+    # Эпический пул: включает весь редкий пул.
+    sniffer_egg:
+      material: SNIFFER_SPAWN_EGG
+      weight: 10
+      pool: epic
+    vindicator_eggs:
+      material: VINDICATOR_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: epic
+    pillager_eggs:
+      material: PILLAGER_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: epic
+    iron_golem_eggs:
+      material: IRON_GOLEM_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: epic
+    enderman_eggs:
+      material: ENDERMAN_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: epic
+    witch_egg:
+      material: WITCH_SPAWN_EGG
+      weight: 10
+      pool: epic
+
+    # Легендарный пул: включает редкие и эпические яйца.
+    zombie_villager_eggs:
+      material: ZOMBIE_VILLAGER_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: legendary
+    villager_egg:
+      material: VILLAGER_SPAWN_EGG
+      weight: 10
+      pool: legendary
+    evoker_eggs:
+      material: EVOKER_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: legendary
+    wither_skeleton_eggs:
+      material: WITHER_SKELETON_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: legendary
+    blaze_eggs:
+      material: BLAZE_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: legendary
 
     santa_gift:
       type: gift
