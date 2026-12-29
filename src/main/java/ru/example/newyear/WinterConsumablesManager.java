@@ -138,8 +138,8 @@ public final class WinterConsumablesManager implements Listener {
         List<Location> placed = new ArrayList<>();
         List<Location> structure = new ArrayList<>();
 
-        // Внешний размер клетки — 7x7x7. Оставляем четыре выхода
-        // у углов каждой стены (проём 1x2) и четыре отверстия в потолке.
+        // Внешний размер клетки — 7x7x7. Оставляем отверстия 1x1
+        // у углов каждой стены и четыре отверстия в потолке.
         for (int y = -1; y <= 5; y++) {
             for (int x = -3; x <= 3; x++) {
                 for (int z = -3; z <= 3; z++) {
@@ -150,9 +150,9 @@ public final class WinterConsumablesManager implements Listener {
                     // По одному блоку от каждого угла потолка: координаты ±2, ±2.
                     if (y == 5 && Math.abs(x) == 2 && Math.abs(z) == 2) continue;
 
-                    // На каждой из четырёх стен — проходы высотой 2 блока
-                    // возле обоих углов стены.
-                    boolean cornerExit = y >= 1 && y <= 2
+                    // На каждой из четырёх стен — отверстия ровно 1x1
+                    // возле обоих углов стены (один блок по ширине и высоте).
+                    boolean cornerExit = y == 1
                             && ((Math.abs(x) == 3 && Math.abs(z) == 2)
                             || (Math.abs(z) == 3 && Math.abs(x) == 2));
                     if (cornerExit) continue;
