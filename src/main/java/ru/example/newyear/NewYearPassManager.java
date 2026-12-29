@@ -3,6 +3,9 @@ package ru.example.newyear;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -19,11 +22,14 @@ public class NewYearPassManager {
     private final NewYearPlugin plugin;
     private final File file;
     private final YamlConfiguration data;
+    private final NamespacedKey premiumAccessKey;
+    public static final int MAX_LEVEL = 60;
 
     public NewYearPassManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "new-year-pass.yml");
         this.data = YamlConfiguration.loadConfiguration(file);
+        this.premiumAccessKey = new NamespacedKey(plugin, "premium_pass_access");
     }
 
     private String base(UUID uuid) { return "players." + uuid + "."; }
@@ -33,7 +39,7 @@ public class NewYearPassManager {
     public int getLevel(UUID uuid) {
         int xp = getXp(uuid);
         int level = 0;
-        while (level < 30 && xp >= xpForNextLevel(level)) {
+        while (level < MAX_LEVEL && xp >= xpForNextLevel(level)) {
             xp -= xpForNextLevel(level);
             level++;
         }
@@ -64,6 +70,22 @@ public class NewYearPassManager {
             player.sendMessage("§b+" + amount + " XP §7к новогоднему пропуску §8(" + reason + ")");
         }
         save();
+    }
+
+    public ItemStack createPremiumAccessItem() {
+        ItemStack item = new ItemStack(Material.PAPER);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName("§6§l✦ ПРЕМИУМ ДОСТУП");
+        meta.setLore(List.of("§7Одноразовый предмет", "§7Открывает премиум-ветку", "§eПКМ — активировать доступ"));
+        meta.getPersistentDataContainer().set(premiumAccessKey, PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public boolean isPremiumAccessItem(ItemStack item) {
+        if (item == null || item.getType() != Material.PAPER || !item.hasItemMeta()) return false;
+        Byte marker = item.getItemMeta().getPersistentDataContainer().get(premiumAccessKey, PersistentDataType.BYTE);
+        return marker != null && marker == (byte) 1;
     }
 
     public boolean isPremium(UUID uuid) {
@@ -192,7 +214,11 @@ public class NewYearPassManager {
                 case 28 -> add(out, Material.NETHERITE_SCRAP, 6);
                 case 29 -> add(out, Material.DIAMOND_BLOCK, 2);
                 case 30 -> { add(out, Material.TOTEM_OF_UNDYING, 1); add(out, Material.DIAMOND, 16); }
-                default -> { }
+                default -> {
+                    if (level % 10 == 0) add(out, Material.DIAMOND, 4 + level / 10);
+                    else if (level % 5 == 0) add(out, Material.GOLD_INGOT, 12 + level);
+                    else add(out, Material.IRON_INGOT, 16 + level);
+                }
             }
         }
         return out;
