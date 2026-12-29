@@ -103,7 +103,7 @@ public class NewYearPassManager {
 
     public boolean claim(Player player, int level, boolean premium) {
         UUID uuid = player.getUniqueId();
-        if (level < 1 || level > 30 || getLevel(uuid) < level) return false;
+        if (level < 1 || level > MAX_LEVEL || getLevel(uuid) < level) return false;
         if (premium && !isPremium(uuid)) return false;
         if (isClaimed(uuid, level, premium)) return false;
         String claimPath = base(uuid) + "claimed." + (premium ? "premium." : "free.") + level;
