@@ -1,0 +1,23 @@
+# Настройки плагина. Изменения применяются после /ny reload.
+
+mob-drops:
+  chance: 0.25
+  amount:
+    min: 1
+    max: 1
+  cooldown-seconds: 0
+  hostile-mobs:
+    - ZOMBIE
+    - SKELETON
+    - CREEPER
+    - SPIDER
+    - ENDERMAN
+    - WITCH
+    - DROWNED
+    - PHANTOM
+    - HUSK
+    - STRAY
+    - CAVE_SPIDER
+    - ZOMBIE_VILLAGER
+
+# Настройки снежного боя и арены.
