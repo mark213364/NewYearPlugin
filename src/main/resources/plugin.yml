@@ -1,7 +1,7 @@
 name: NewYearPlugin
 version: 2.0.0
 main: ru.example.newyear.NewYearPlugin
-api-version: '1.21'
+api-version: '26.3'
 author: mark213364
 softdepend: [PlaceholderAPI]
 
