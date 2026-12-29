@@ -89,14 +89,31 @@ public final class WinterConsumablesManager implements Listener {
     @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = false)
     public void onUse(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
-        // Срабатываем по ПКМ в воздух; не пропускаем событие, даже если другой плагин его отменил.
-        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR) return;
+        // Расходники активируются как по воздуху, так и по блоку.
+        // Отменяем взаимодействие до ванильной установки предмета (особенно снежного блока).
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR
+                && event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) return;
         ItemStack held = event.getItem();
+        if (held == null) return;
+        Player player = event.getPlayer();
+
+        // ПРЕМИУМ ДОСТУП — одноразовый расходник для активации премиум-ветки пропуска.
+        if (plugin.getNewYearPassManager().isPremiumAccessItem(held)) {
+            event.setCancelled(true);
+            if (plugin.getNewYearPassManager().isPremium(player.getUniqueId())) {
+                player.sendMessage("§eПремиум-доступ к пропуску уже активирован.");
+                return;
+            }
+            plugin.getNewYearPassManager().setPremium(player.getUniqueId(), true);
+            consume(player, held);
+            player.sendMessage("§6✦ §aПремиум-доступ к новогоднему пропуску активирован!");
+            return;
+        }
+
         if (!isConsumable(held)) return;
         String id = held.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.STRING);
         if (id == null) return;
         event.setCancelled(true);
-        Player player = event.getPlayer();
         long remaining = getCooldownRemaining(player, id);
         if (remaining > 0L) {
             player.sendMessage("§cПредмет перезаряжается! Подождите §f" + ((remaining + 999L) / 1000L) + " сек.");
