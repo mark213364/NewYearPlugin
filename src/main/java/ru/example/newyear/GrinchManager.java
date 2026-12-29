@@ -565,10 +565,7 @@ public class GrinchManager implements Listener {
         if (origin.getWorld() == null || stack == null || stack.getType().isAir()) return;
         Item dropped = origin.getWorld().dropItem(origin.clone().add(0.0, 0.8, 0.0), stack);
         dropped.setPickupDelay(10);
-        String displayName = stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()
-                ? stack.getItemMeta().getDisplayName()
-                : ru.example.newyear.util.ItemNames.russian(stack.getType());
-        dropped.setCustomName("§e" + displayName);
+        dropped.setCustomName(ru.example.newyear.util.ItemNames.dropName(stack));
         dropped.setCustomNameVisible(true);
         double angle = ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
         double horizontalSpeed = ThreadLocalRandom.current().nextDouble(0.65, 0.86);
