@@ -42,6 +42,7 @@ public class NewYearPlugin extends JavaPlugin {
     private AdminItemsGUI adminItemsGUI;
     private WinterConsumablesManager winterConsumablesManager;
     private WinterTraderManager winterTraderManager;
+    private PlayerUtilityManager playerUtilityManager;
 
     @Override
     public void onEnable() {
@@ -74,7 +75,9 @@ public class NewYearPlugin extends JavaPlugin {
         tierTntManager = new TierTntManager(this);
         auctionManager = new AuctionManager(this);
         sidebarManager = new SidebarManager(this);
+        playerUtilityManager = new PlayerUtilityManager(this);
 
+        getServer().getPluginManager().registerEvents(playerUtilityManager, this);
         getServer().getPluginManager().registerEvents(new MobListener(this), this);
         getServer().getPluginManager().registerEvents(new CombatTagListener(), this);
         getServer().getPluginManager().registerEvents(progressManager, this);
@@ -141,6 +144,7 @@ public class NewYearPlugin extends JavaPlugin {
         if (sidebarManager != null) sidebarManager.stop();
         if (winterConsumablesManager != null) winterConsumablesManager.shutdown();
         if (winterTraderManager != null) winterTraderManager.shutdown();
+        if (playerUtilityManager != null) playerUtilityManager.saveAll();
     }
 
     public ConfigManager getConfigManager() { return configManager; }
