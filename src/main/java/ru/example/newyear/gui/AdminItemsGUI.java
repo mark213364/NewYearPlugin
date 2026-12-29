@@ -83,11 +83,21 @@ public final class AdminItemsGUI {
             ItemStack potion = plugin.getPotionManager().createPotion(id);
             if (potion != null) items.add(potion);
         }
+        // Особые инструменты с кастомными зачарованиями.
         items.add(plugin.getCustomEnchantmentManager().createMegaBulldozer());
         items.add(plugin.getCustomEnchantmentManager().createGodsTouch());
+
+        // Новые расходники и особые виды TNT.
         items.add(plugin.getWinterConsumablesManager().createItem(ru.example.newyear.WinterConsumablesManager.ICE_TRAP));
         items.add(plugin.getWinterConsumablesManager().createItem(ru.example.newyear.WinterConsumablesManager.NORTH_WIND));
         items.add(plugin.getWinterConsumablesManager().createItem(ru.example.newyear.WinterConsumablesManager.SNOW_WALL));
+        items.add(plugin.getTierTntManager().createItem("white", 1));
+        items.add(plugin.getTierTntManager().createItem("black", 1));
+
+        // Подарки и предметы новогоднего хаба.
+        items.add(plugin.getGiftManager().createGift());
+        items.add(plugin.getGoldenGiftManager().createGift());
+        items.add(plugin.getSantaBagManager().createBag());
         return items;
     }
 
