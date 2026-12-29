@@ -1,5 +1,7 @@
 package ru.example.newyear;
 
+import ru.example.newyear.util.GuiStyle;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -280,8 +282,7 @@ public final class AuctionManager implements Listener {
     }
 
     private void fillFrame(Inventory inv) {
-        ItemStack pane = button(Material.LIGHT_BLUE_STAINED_GLASS_PANE, " ");
-        for (int i = 0; i < 54; i++) if (i < 9 || i > 44 || i % 9 == 0 || i % 9 == 8) inv.setItem(i, pane);
+        GuiStyle.fill(inv);
     }
 
     private ItemStack button(Material material, String name, String... lore) {
