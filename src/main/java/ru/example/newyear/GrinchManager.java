@@ -532,7 +532,7 @@ public class GrinchManager implements Listener {
                 // различающийся ItemMeta мешает складывать одинаковые предметы в стак.
                 item.setItemMeta(meta);
             }
-            location.getWorld().dropItemNaturally(location, item);
+            launchBossLoot(location, item);
         }
 
         // Особые кирки доступны только на редкости от редкой и выше.
@@ -540,12 +540,12 @@ public class GrinchManager implements Listener {
             double megaChance = Math.max(0.0, Math.min(1.0, settings.getDouble("grinch.mega-bulldozer-drop-chance", 0.03)));
             if (ThreadLocalRandom.current().nextDouble() < megaChance) {
                 ItemStack mega = plugin.getCustomEnchantmentManager().createMegaBulldozer();
-                location.getWorld().dropItemNaturally(location, mega);
+                launchBossLoot(location, mega);
             }
             double godsTouchChance = Math.max(0.0, Math.min(1.0, settings.getDouble("grinch.gods-touch-drop-chance", 0.03)));
             if (ThreadLocalRandom.current().nextDouble() < godsTouchChance) {
                 ItemStack godsTouch = plugin.getCustomEnchantmentManager().createGodsTouch();
-                location.getWorld().dropItemNaturally(location, godsTouch);
+                launchBossLoot(location, godsTouch);
             }
         }
         if (List.of("rare", "epic", "legendary").contains(rarity)) {
@@ -555,10 +555,28 @@ public class GrinchManager implements Listener {
             if (!potionIds.isEmpty() && ThreadLocalRandom.current().nextDouble() < potionChance) {
                 String potionId = potionIds.get(ThreadLocalRandom.current().nextInt(potionIds.size()));
                 ItemStack potion = plugin.getPotionManager().createPotion(potionId);
-                if (potion != null) location.getWorld().dropItemNaturally(location, potion);
+                if (potion != null) launchBossLoot(location, potion);
             }
         }
     }
+
+    /** Throws boss loot away from the boss and shows the item's display name above it. */
+    private void launchBossLoot(Location origin, ItemStack stack) {
+        if (origin.getWorld() == null || stack == null || stack.getType().isAir()) return;
+        Item dropped = origin.getWorld().dropItem(origin.clone().add(0.0, 0.8, 0.0), stack);
+        dropped.setPickupDelay(10);
+        String displayName = stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()
+                ? stack.getItemMeta().getDisplayName()
+                : stack.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        dropped.setCustomName("§e" + displayName);
+        dropped.setCustomNameVisible(true);
+        double angle = ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
+        double horizontalSpeed = ThreadLocalRandom.current().nextDouble(0.65, 0.86);
+        double verticalSpeed = ThreadLocalRandom.current().nextDouble(0.42, 0.53);
+        dropped.setVelocity(new Vector(Math.cos(angle) * horizontalSpeed, verticalSpeed,
+                Math.sin(angle) * horizontalSpeed));
+    }
+
 
     private String normalizeRarity(String requested) {
         if (requested == null || requested.isBlank() || requested.equalsIgnoreCase("random")) {
