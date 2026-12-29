@@ -75,8 +75,8 @@ public class NewYearPassManager {
     public ItemStack createPremiumAccessItem() {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName("§6§l✦ ПРЕМИУМ ДОСТУП");
-        meta.setLore(List.of("§7Одноразовый предмет", "§7Открывает премиум-ветку", "§eПКМ — активировать доступ"));
+        meta.setDisplayName("§6§l✦ §e§lПРЕМИУМ §f§lДОСТУП");
+        meta.setLore(List.of("§fОдноразовый предмет", "§eОткрывает §6премиум-ветку", "§6ПКМ §f— §eактивировать доступ"));
         meta.getPersistentDataContainer().set(premiumAccessKey, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
