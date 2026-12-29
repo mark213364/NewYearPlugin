@@ -40,7 +40,7 @@ commands:
     description: Отменить или отклонить запрос на телепортацию
     permission: newyear.use
   nick:
-    description: Купить собственный ник
+    description: Настроить цвет и форматирование своего ника
     aliases: [nickname]
     permission: newyear.use
 
