@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -19,17 +20,31 @@ import java.util.Objects;
  */
 public class PotionStackManager implements Listener {
     private final NewYearPlugin plugin;
+    private BukkitTask normalizationTask;
 
     public PotionStackManager(NewYearPlugin plugin) {
         this.plugin = plugin;
     }
 
     public void start() {
-        // Inventory updates are event-driven; never rewrite inventories on a timer.
+        if (normalizationTask != null) normalizationTask.cancel();
+        normalizationTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (!stackingEnabled()) return;
+            int limit = configuredLimit();
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                normalize(player.getInventory(), limit);
+                if (player.getOpenInventory() != null) {
+                    normalize(player.getOpenInventory().getTopInventory(), limit);
+                }
+            }
+        }, 1L, 20L);
     }
 
     public void stop() {
-        // No repeating task.
+        if (normalizationTask != null) {
+            normalizationTask.cancel();
+            normalizationTask = null;
+        }
     }
 
     @EventHandler
@@ -40,6 +55,14 @@ public class PotionStackManager implements Listener {
         if (event.getPlayer() instanceof Player player) {
             normalize(player.getInventory(), limit);
         }
+    }
+
+    @EventHandler
+    public void onPotionPickup(EntityPickupItemEvent event) {
+        if (!stackingEnabled() || !(event.getEntity() instanceof Player)) return;
+        ItemStack item = event.getItem().getItemStack();
+        applyStackLimit(item, configuredLimit());
+        event.getItem().setItemStack(item);
     }
 
     @EventHandler
@@ -65,13 +88,16 @@ public class PotionStackManager implements Listener {
             ItemStack item = inventory.getItem(slot);
             if (item == null || !isPotion(item)) continue;
 
-            ItemMeta meta = item.getItemMeta();
-            if (meta == null || Objects.equals(meta.getMaxStackSize(), limit)) continue;
-
-            meta.setMaxStackSize(limit);
-            item.setItemMeta(meta);
+            applyStackLimit(item, limit);
             inventory.setItem(slot, item);
         }
+    }
+
+    private void applyStackLimit(ItemStack item, int limit) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null || Objects.equals(meta.getMaxStackSize(), limit)) return;
+        meta.setMaxStackSize(limit);
+        item.setItemMeta(meta);
     }
 
     private boolean isPotion(ItemStack item) {
