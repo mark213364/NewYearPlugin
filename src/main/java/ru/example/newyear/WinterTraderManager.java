@@ -158,7 +158,7 @@ public final class WinterTraderManager implements Listener {
                 int x = (chunk.getX() << 4) + ThreadLocalRandom.current().nextInt(16);
                 int z = (chunk.getZ() << 4) + ThreadLocalRandom.current().nextInt(16);
                 var ground = chunk.getWorld().getHighestBlockAt(x, z);
-                while (ground.getType() == Material.SNOW) ground = ground.getRelative(0, -1, 0).getBlock();
+                while (ground.getType() == Material.SNOW) ground = ground.getRelative(0, -1, 0);
                 Location loc = ground.getLocation().add(0.5, 1, 0.5);
                 Material type = ground.getType();
                 if (!type.isSolid() || ground.isLiquid() || type.name().contains("LEAVES")
