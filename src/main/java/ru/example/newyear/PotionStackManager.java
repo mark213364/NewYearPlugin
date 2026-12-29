@@ -85,12 +85,37 @@ public class PotionStackManager implements Listener {
     }
 
     private void normalize(Inventory inventory, int limit) {
+        // First apply the stack limit to every potion already in this inventory.
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
-            if (item == null || !isPotion(item)) continue;
+            if (item != null && isPotion(item)) {
+                applyStackLimit(item, limit);
+                inventory.setItem(slot, item);
+            }
+        }
 
-            applyStackLimit(item, limit);
-            inventory.setItem(slot, item);
+        // Then merge matching potion stacks that were already sitting in separate slots.
+        for (int targetSlot = 0; targetSlot < inventory.getSize(); targetSlot++) {
+            ItemStack target = inventory.getItem(targetSlot);
+            if (target == null || !isPotion(target) || target.getAmount() >= limit) continue;
+
+            for (int sourceSlot = targetSlot + 1;
+                 sourceSlot < inventory.getSize() && target.getAmount() < limit;
+                 sourceSlot++) {
+                ItemStack source = inventory.getItem(sourceSlot);
+                if (source == null || !isPotion(source) || !target.isSimilar(source)) continue;
+
+                int moved = Math.min(limit - target.getAmount(), source.getAmount());
+                target.setAmount(target.getAmount() + moved);
+                int remaining = source.getAmount() - moved;
+                if (remaining <= 0) {
+                    inventory.setItem(sourceSlot, null);
+                } else {
+                    source.setAmount(remaining);
+                    inventory.setItem(sourceSlot, source);
+                }
+            }
+            inventory.setItem(targetSlot, target);
         }
     }
 
