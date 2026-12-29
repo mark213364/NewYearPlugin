@@ -1,0 +1,29 @@
+# Настройки плагина. Изменения применяются после /ny reload.
+
+custom-enchantments:
+  enabled: true
+  # Бульдозер I копает 3x3, II — 5x5.
+  enchants:
+    bulldozer:
+      enabled: true
+      max-level: 2
+    magnet:
+      enabled: true
+      max-level: 1
+    autosmelt:
+      enabled: true
+      max-level: 1
+    lumberjack:
+      enabled: true
+      max-level: 1
+    pinger:
+      enabled: true
+      max-level: 1
+
+potion-stacking:
+  enabled: true
+  max-stack-size: 64
+
+
+
+# Настройки новых боссов
