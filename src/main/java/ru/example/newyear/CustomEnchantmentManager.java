@@ -278,6 +278,10 @@ public class CustomEnchantmentManager implements Listener {
         updateUnifiedEnchantmentLore(item);
     }
 
+    public void refreshEnchantmentLore(ItemStack item) {
+        updateUnifiedEnchantmentLore(item);
+    }
+
     private void updateUnifiedEnchantmentLore(ItemStack item) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) return;
         ItemMeta meta = item.getItemMeta();
