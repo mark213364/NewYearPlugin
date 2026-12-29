@@ -155,22 +155,21 @@ public final class WinterConsumablesManager implements Listener {
         List<Location> placed = new ArrayList<>();
         List<Location> structure = new ArrayList<>();
 
-        // Клетка: 4x4 блока по ширине/длине, стены высотой 3 блока.
-        // Пол находится на y=-1, стены — y=0..2, крыша — y=3.
-        // На каждой стене оставляем по одному отверстию 1x1 прямо у пола.
+        // Внутреннее пространство: 4x4 блока между стенами.
+        // Наружный размер клетки — 6x6, стены высотой 3 блока (y=0..2).
+        // Пол расположен на y=-1, потолок — на y=3.
+        // В потолке оставляем четыре отверстия 1x1 по центру (2x2).
         for (int y = -1; y <= 3; y++) {
-            for (int x = -2; x <= 1; x++) {
-                for (int z = -2; z <= 1; z++) {
-                    boolean wall = x == -2 || x == 1 || z == -2 || z == 1;
+            for (int x = -3; x <= 2; x++) {
+                for (int z = -3; z <= 2; z++) {
+                    boolean wall = x == -3 || x == 2 || z == -3 || z == 2;
                     boolean floorOrRoof = y == -1 || y == 3;
                     if (!wall && !floorOrRoof) continue;
 
-                    // По два отверстия 1x1 у обоих углов каждой стены,
-                    // на самом нижнем ряду стен.
-                    boolean floorExit = y == 0
-                            && ((Math.abs(z) == 2 && (x == -1 || x == 0))
-                            || ((x == -2 || x == 1) && (z == -1 || z == 0)));
-                    if (floorExit) continue;
+                    boolean ceilingOpening = y == 3
+                            && (x == -1 || x == 0)
+                            && (z == -1 || z == 0);
+                    if (ceilingOpening) continue;
 
                     structure.add(feet.clone().add(x, y, z).getBlock().getLocation());
                 }
@@ -198,7 +197,7 @@ public final class WinterConsumablesManager implements Listener {
         Location center = player.getLocation();
         center.getWorld().spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1, 0), 140, 1.8, 1.5, 1.8, 0.06);
         center.getWorld().playSound(center, Sound.BLOCK_GLASS_PLACE, 1.5f, 0.65f);
-        player.sendMessage("§b❄ Вы заключены в ледяную клетку 4×4, высотой 3 блока, на 15 секунд!");
+        player.sendMessage("§b❄ Ледяная ловушка: внутри 4×4, высота 3 блока, 4 отверстия в потолке. 15 секунд!");
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> restoreIceTrap(placed), 300L);
         return true;
