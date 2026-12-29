@@ -1762,6 +1762,129 @@ grinch:
           weight: 2
           amount-min: 1
           amount-max: 1
+        # Spawn eggs (rare tier)
+        creeper_spawn_egg:
+          material: CREEPER_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        skeleton_spawn_egg:
+          material: SKELETON_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        zombie_spawn_egg:
+          material: ZOMBIE_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        spider_spawn_egg:
+          material: SPIDER_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        stray_spawn_egg:
+          material: STRAY_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        slime_spawn_egg:
+          material: SLIME_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        husk_spawn_egg:
+          material: HUSK_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        parched_spawn_egg:
+          material: PARCHED_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        bogged_spawn_egg:
+          material: BOGGED_SPAWN_EGG
+          weight: 3
+          amount-min: 1
+          amount-max: 1
+          pool: rare
+        # Spawn eggs (epic tier)
+        sniffer_spawn_egg:
+          material: SNIFFER_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        vindicator_spawn_egg:
+          material: VINDICATOR_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        pillager_spawn_egg:
+          material: PILLAGER_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        iron_golem_spawn_egg:
+          material: IRON_GOLEM_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        enderman_spawn_egg:
+          material: ENDERMAN_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        witch_spawn_egg:
+          material: WITCH_SPAWN_EGG
+          weight: 2
+          amount-min: 1
+          amount-max: 1
+          pool: epic
+        # Spawn eggs (legendary tier)
+        zombie_villager_spawn_egg:
+          material: ZOMBIE_VILLAGER_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        villager_spawn_egg:
+          material: VILLAGER_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        evoker_spawn_egg:
+          material: EVOKER_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        wither_skeleton_spawn_egg:
+          material: WITHER_SKELETON_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
+        blaze_spawn_egg:
+          material: BLAZE_SPAWN_EGG
+          weight: 1
+          amount-min: 1
+          amount-max: 1
+          pool: legendary
   rewards:
     # Небольшая награда за участие и вклад в урон.
     emerald-base: 4
