@@ -377,12 +377,11 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
         else if (slot == 23) data.set(root + "underlined", !data.getBoolean(root + "underlined", false));
         else if (slot == 25) data.set(root + "strikethrough", !data.getBoolean(root + "strikethrough", false));
         else if (slot == 53) {
-            data.set(root, null);
-            if (!save()) player.sendMessage("§cНе удалось сбросить оформление.");
-            else player.sendMessage("§aОформление ника сброшено.");
-            applyNickname(player);
-            renderNickEditor(player, top);
-            return;
+            data.set(root + "color", "white");
+            data.set(root + "bold", false);
+            data.set(root + "italic", false);
+            data.set(root + "underlined", false);
+            data.set(root + "strikethrough", false);
         } else if (slot == 49) {
             String current = serializeNickStyle(owner);
             String previous = data.getString(root + "purchased", "white:false:false:false:false");
