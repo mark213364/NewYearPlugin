@@ -1,0 +1,829 @@
+# Настройки плагина. Изменения применяются после /ny reload.
+
+snow-fight:
+  enabled: true
+  world: "arena"
+  interval-minutes: 30
+  warn-minutes: 5
+  duration-minutes: 4
+  return-delay-seconds: 10
+  knockback:
+    horizontal: 0.6
+    vertical: 0.35
+  spawn:
+    x: 0
+    y: 64
+    z: 0
+    yaw: 0
+    pitch: 0
+
+# Постоянная зима: снегопад и постепенное замерзание открытой воды.
+
+winter:
+  enabled: false
+  # Пустой список означает все загруженные миры. Иначе перечислите имена миров.
+  worlds:
+    - world
+  update-interval-ticks: 0
+  ice:
+    enabled: false
+    # Радиус замерзания вокруг каждого игрока (1-12 блоков).
+    radius: 4
+
+treasure-hunt:
+  enabled: true
+  interval-minutes: 30
+  lifetime-minutes: 15
+  min-radius: 75
+  max-radius: 2500
+  loot-rolls-min: 4
+  loot-rolls-max: 10
+  # Редкость события определяет число сундуков, время открытия и пул наград.
+  event-rarity-weights:
+    common: 300
+    uncommon: 250
+    rare: 200
+    epic: 150
+    legendary: 100
+  event-rarities:
+    common:
+      name: "Обычная"
+      color: "§7"
+      loot-rolls-min: 20
+      loot-rolls-max: 20
+      opening-minutes: 2
+    uncommon:
+      name: "Необычная"
+      color: "§a"
+      loot-rolls-min: 24
+      loot-rolls-max: 24
+      opening-minutes: 2
+    rare:
+      name: "Редкая"
+      color: "§b"
+      loot-rolls-min: 30
+      loot-rolls-max: 30
+      opening-minutes: 3
+    epic:
+      name: "Эпическая"
+      color: "§d"
+      loot-rolls-min: 36
+      loot-rolls-max: 36
+      opening-minutes: 4
+    legendary:
+      name: "Легендарная"
+      color: "§6"
+      loot-rolls-min: 36
+      loot-rolls-max: 36
+      opening-minutes: 5
+
+  # Веса относительные; итоговый шанс зависит от редкости события и доступных пулов.
+  loot:
+    winter_ice_trap:
+      type: winter-consumable
+      item-id: ice_trap
+      weight: 16
+      pool: rare
+    winter_north_wind:
+      type: winter-consumable
+      item-id: north_wind_aura
+      weight: 10
+      pool: rare
+    winter_snow_wall:
+      type: winter-consumable
+      item-id: snow_wall
+      weight: 8
+      pool: epic
+    iron_helmet:
+      material: IRON_HELMET
+      weight: 45
+      amount-min: 1
+      amount-max: 1
+      pool: common
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_chestplate:
+      material: IRON_CHESTPLATE
+      weight: 45
+      pool: common
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_leggings:
+      material: IRON_LEGGINGS
+      weight: 45
+      pool: common
+      enchants:
+        protection: 3
+        unbreaking: 3
+    iron_boots:
+      material: IRON_BOOTS
+      weight: 45
+      pool: common
+      enchants:
+        protection: 3
+        unbreaking: 3
+        feather_falling: 2
+    iron_helmet_plain:
+      material: IRON_HELMET
+      weight: 8
+      pool: common
+    iron_chestplate_plain:
+      material: IRON_CHESTPLATE
+      weight: 8
+      pool: common
+    iron_leggings_plain:
+      material: IRON_LEGGINGS
+      weight: 8
+      pool: common
+    iron_boots_plain:
+      material: IRON_BOOTS
+      weight: 8
+      pool: common
+    iron_sword:
+      material: IRON_SWORD
+      weight: 40
+      pool: common
+      enchants:
+        sharpness: 3
+        unbreaking: 2
+    iron_pickaxe:
+      material: IRON_PICKAXE
+      weight: 40
+      pool: common
+      enchants:
+        efficiency: 3
+        unbreaking: 3
+    iron_axe:
+      material: IRON_AXE
+      weight: 30
+      pool: common
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    iron_shovel:
+      material: IRON_SHOVEL
+      weight: 20
+      pool: common
+      enchants:
+        efficiency: 3
+        unbreaking: 2
+    iron_sword_plain:
+      material: IRON_SWORD
+      weight: 6
+      pool: common
+    iron_pickaxe_plain:
+      material: IRON_PICKAXE
+      weight: 6
+      pool: common
+    iron_axe_plain:
+      material: IRON_AXE
+      weight: 6
+      pool: common
+    iron_shovel_plain:
+      material: IRON_SHOVEL
+      weight: 6
+      pool: common
+
+    diamond_helmet:
+      material: DIAMOND_HELMET
+      weight: 8
+      pool: rare
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_chestplate:
+      material: DIAMOND_CHESTPLATE
+      weight: 8
+      pool: rare
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_leggings:
+      material: DIAMOND_LEGGINGS
+      weight: 8
+      pool: rare
+      enchants:
+        protection: 2
+        unbreaking: 2
+    diamond_boots:
+      material: DIAMOND_BOOTS
+      weight: 8
+      pool: rare
+      enchants:
+        protection: 2
+        unbreaking: 2
+        feather_falling: 2
+    diamond_helmet_plain:
+      material: DIAMOND_HELMET
+      weight: 2
+      pool: rare
+    diamond_chestplate_plain:
+      material: DIAMOND_CHESTPLATE
+      weight: 2
+      pool: rare
+    diamond_leggings_plain:
+      material: DIAMOND_LEGGINGS
+      weight: 2
+      pool: rare
+    diamond_boots_plain:
+      material: DIAMOND_BOOTS
+      weight: 2
+      pool: rare
+    diamond_sword:
+      material: DIAMOND_SWORD
+      weight: 8
+      pool: rare
+      enchants:
+        sharpness: 2
+        unbreaking: 2
+    diamond_pickaxe:
+      material: DIAMOND_PICKAXE
+      weight: 8
+      pool: rare
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_axe:
+      material: DIAMOND_AXE
+      weight: 6
+      pool: rare
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_shovel:
+      material: DIAMOND_SHOVEL
+      weight: 4
+      pool: rare
+      enchants:
+        efficiency: 2
+        unbreaking: 2
+    diamond_sword_plain:
+      material: DIAMOND_SWORD
+      weight: 2
+      pool: rare
+    diamond_pickaxe_plain:
+      material: DIAMOND_PICKAXE
+      weight: 2
+      pool: rare
+    diamond_axe_plain:
+      material: DIAMOND_AXE
+      weight: 2
+      pool: rare
+    diamond_shovel_plain:
+      material: DIAMOND_SHOVEL
+      weight: 2
+      pool: rare
+
+    golden_apple:
+      material: GOLDEN_APPLE
+      weight: 45
+      amount-min: 1
+      amount-max: 3
+      pool: uncommon
+    cooked_beef:
+      material: COOKED_BEEF
+      weight: 35
+      amount-min: 8
+      amount-max: 16
+      pool: common
+    arrows:
+      material: ARROW
+      weight: 40
+      amount-min: 16
+      amount-max: 32
+      pool: common
+    healing_potion:
+      material: POTION
+      potion-type: HEALING
+      weight: 35
+      pool: uncommon
+    strength_potion:
+      material: POTION
+      potion-type: STRENGTH
+      weight: 15
+      pool: rare
+    firecracker_potion:
+      type: custom-potion
+      potion-id: firecracker
+      weight: 12
+      pool: epic
+    paladin_potion:
+      type: custom-potion
+      potion-id: paladin
+      weight: 10
+      pool: epic
+    anger_potion:
+      type: custom-potion
+      potion-id: anger
+      weight: 14
+      pool: rare
+    holy_water_potion:
+      type: custom-potion
+      potion-id: holy_water
+      weight: 12
+      pool: uncommon
+    assassin_potion:
+      type: custom-potion
+      potion-id: assassin
+      weight: 12
+      pool: rare
+    ramashin_potion:
+      type: custom-potion
+      potion-id: ramashin
+      weight: 10
+      pool: rare
+    sleeping_potion:
+      type: custom-potion
+      potion-id: sleeping
+      weight: 10
+      pool: uncommon
+    ender_pearls:
+      material: ENDER_PEARL
+      weight: 20
+      amount-min: 2
+      amount-max: 4
+      pool: uncommon
+
+    # Редкий пул: эти яйца также доступны в эпических и легендарных событиях.
+    creeper_egg:
+      material: CREEPER_SPAWN_EGG
+      weight: 10
+      pool: rare
+    skeleton_eggs:
+      material: SKELETON_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    zombie_eggs:
+      material: ZOMBIE_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    spider_eggs:
+      material: SPIDER_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: rare
+    stray_eggs:
+      material: STRAY_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    slime_eggs:
+      material: SLIME_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: rare
+    husk_eggs:
+      material: HUSK_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    parched_eggs:
+      material: PARCHED_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+    bogged_eggs:
+      material: BOGGED_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: rare
+
+    # Эпический пул: включает весь редкий пул.
+    sniffer_egg:
+      material: SNIFFER_SPAWN_EGG
+      weight: 10
+      pool: epic
+    vindicator_eggs:
+      material: VINDICATOR_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: epic
+    pillager_eggs:
+      material: PILLAGER_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: epic
+    iron_golem_eggs:
+      material: IRON_GOLEM_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: epic
+    enderman_eggs:
+      material: ENDERMAN_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: epic
+    witch_egg:
+      material: WITCH_SPAWN_EGG
+      weight: 10
+      pool: epic
+
+    # Легендарный пул: включает редкие и эпические яйца.
+    zombie_villager_eggs:
+      material: ZOMBIE_VILLAGER_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: legendary
+    villager_egg:
+      material: VILLAGER_SPAWN_EGG
+      weight: 10
+      pool: legendary
+    evoker_eggs:
+      material: EVOKER_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: legendary
+    wither_skeleton_eggs:
+      material: WITHER_SKELETON_SPAWN_EGG
+      weight: 10
+      amount-min: 4
+      amount-max: 4
+      pool: legendary
+    blaze_eggs:
+      material: BLAZE_SPAWN_EGG
+      weight: 10
+      amount-min: 2
+      amount-max: 2
+      pool: legendary
+
+    santa_gift:
+      type: gift
+      weight: 200
+      amount-min: 1
+      amount-max: 2
+      pool: epic
+
+    experience_bottles:
+      material: EXPERIENCE_BOTTLE
+      weight: 25
+      amount-min: 8
+      amount-max: 16
+      pool: uncommon
+    emeralds:
+      material: EMERALD
+      weight: 25
+      amount-min: 4
+      amount-max: 8
+      pool: uncommon
+    diamonds:
+      material: DIAMOND
+      weight: 21
+      amount-min: 1
+      amount-max: 3
+      pool: rare
+
+    tnt_tier_white:
+      type: tier-tnt
+      tier: white
+      weight: 8
+      amount-min: 4
+      amount-max: 6
+      pool: epic
+    tnt_tier_black:
+      type: tier-tnt
+      tier: black
+      weight: 4
+      amount-min: 2
+      amount-max: 4
+      pool: epic
+
+    zombie_spawner:
+      type: spawner
+      material: SPAWNER
+      entity: ZOMBIE
+      weight: 1
+      pool: legendary
+
+    # Дополнительные награды — усиленный пул редких и высших редкостей.
+    enchanted_diamond_sword:
+      material: DIAMOND_SWORD
+      weight: 12
+      pool: rare
+      enchants:
+        sharpness: 3
+        unbreaking: 3
+        fire_aspect: 2
+    enchanted_diamond_pickaxe:
+      material: DIAMOND_PICKAXE
+      weight: 10
+      pool: rare
+      enchants:
+        efficiency: 3
+        unbreaking: 3
+        fortune: 2
+    diamond_helmet_pro:
+      material: DIAMOND_HELMET
+      weight: 8
+      pool: rare
+      enchants:
+        protection: 3
+        unbreaking: 3
+    diamond_chestplate_pro:
+      material: DIAMOND_CHESTPLATE
+      weight: 8
+      pool: rare
+      enchants:
+        protection: 3
+        unbreaking: 3
+    totem_of_undying:
+      material: TOTEM_OF_UNDYING
+      weight: 12
+      pool: epic
+    enchanted_golden_apple:
+      material: ENCHANTED_GOLDEN_APPLE
+      weight: 10
+      amount-min: 1
+      amount-max: 2
+      pool: epic
+    netherite_sword:
+      material: NETHERITE_SWORD
+      weight: 7
+      pool: epic
+      enchants:
+        sharpness: 3
+        unbreaking: 3
+        fire_aspect: 2
+    netherite_chestplate:
+      material: NETHERITE_CHESTPLATE
+      weight: 6
+      pool: epic
+      enchants:
+        protection: 3
+        unbreaking: 3
+    netherite_pickaxe:
+      material: NETHERITE_PICKAXE
+      weight: 6
+      pool: epic
+      enchants:
+        efficiency: 3
+        unbreaking: 3
+        fortune: 2
+    netherite_block:
+      material: NETHERITE_BLOCK
+      weight: 2
+      pool: legendary
+    elytra:
+      material: ELYTRA
+      weight: 2
+      pool: legendary
+      enchants:
+        unbreaking: 3
+        mending: 1
+    dragon_breath:
+      material: DRAGON_BREATH
+      weight: 3
+      amount-min: 4
+      amount-max: 8
+      pool: legendary
+    shulker_shells:
+      material: SHULKER_SHELL
+      weight: 5
+      amount-min: 2
+      amount-max: 4
+      pool: epic
+    obsidian:
+      material: OBSIDIAN
+      weight: 20
+      amount-min: 8
+      amount-max: 16
+      pool: uncommon
+    experience_bottles_large:
+      material: EXPERIENCE_BOTTLE
+      weight: 15
+      amount-min: 16
+      amount-max: 32
+      pool: uncommon
+    emerald_blocks:
+      material: EMERALD_BLOCK
+      weight: 8
+      amount-min: 1
+      amount-max: 2
+      pool: rare
+
+    sphere_athena_epic:
+      type: artifact
+      artifact-id: athena
+      weight: 2
+      pool: epic
+    sphere_abanta_epic:
+      type: artifact
+      artifact-id: abanta
+      weight: 2
+      pool: epic
+    sphere_skifa_epic:
+      type: artifact
+      artifact-id: skifa
+      weight: 2
+      pool: epic
+    sphere_iaso_epic:
+      type: artifact
+      artifact-id: iaso
+      weight: 2
+      pool: epic
+    sphere_epiona_epic:
+      type: artifact
+      artifact-id: epiona
+      weight: 2
+      pool: epic
+    sphere_sorana_epic:
+      type: artifact
+      artifact-id: sorana
+      weight: 2
+      pool: epic
+    sphere_filona_epic:
+      type: artifact
+      artifact-id: filona
+      weight: 2
+      pool: epic
+    sphere_panakeia_epic:
+      type: artifact
+      artifact-id: panakeia
+      weight: 2
+      pool: epic
+    sphere_magma_epic:
+      type: artifact
+      artifact-id: magma
+      weight: 2
+      pool: epic
+    sphere_theurgy_epic:
+      type: artifact
+      artifact-id: theurgy
+      weight: 2
+      pool: epic
+    talisman_healer_epic:
+      type: artifact
+      artifact-id: healer
+      weight: 2
+      pool: epic
+    talisman_manes_epic:
+      type: artifact
+      artifact-id: manes
+      weight: 2
+      pool: epic
+    talisman_krait_epic:
+      type: artifact
+      artifact-id: krait
+      weight: 2
+      pool: epic
+    talisman_hephaestus_epic:
+      type: artifact
+      artifact-id: hephaestus
+      weight: 2
+      pool: epic
+    talisman_fugu_epic:
+      type: artifact
+      artifact-id: fugu
+      weight: 2
+      pool: epic
+    talisman_aegis_epic:
+      type: artifact
+      artifact-id: aegis
+      weight: 2
+      pool: epic
+    talisman_dionysus_epic:
+      type: artifact
+      artifact-id: dionysus
+      weight: 2
+      pool: epic
+    talisman_hauberka_epic:
+      type: artifact
+      artifact-id: hauberka
+      weight: 2
+      pool: epic
+    talisman_cobra_epic:
+      type: artifact
+      artifact-id: cobra
+      weight: 2
+      pool: epic
+    talisman_crusher_epic:
+      type: artifact
+      artifact-id: crusher
+      weight: 2
+      pool: epic
+    sphere_athena_legendary:
+      type: artifact
+      artifact-id: athena
+      weight: 1
+      pool: legendary
+    sphere_abanta_legendary:
+      type: artifact
+      artifact-id: abanta
+      weight: 1
+      pool: legendary
+    sphere_skifa_legendary:
+      type: artifact
+      artifact-id: skifa
+      weight: 1
+      pool: legendary
+    sphere_iaso_legendary:
+      type: artifact
+      artifact-id: iaso
+      weight: 1
+      pool: legendary
+    sphere_epiona_legendary:
+      type: artifact
+      artifact-id: epiona
+      weight: 1
+      pool: legendary
+    sphere_sorana_legendary:
+      type: artifact
+      artifact-id: sorana
+      weight: 1
+      pool: legendary
+    sphere_filona_legendary:
+      type: artifact
+      artifact-id: filona
+      weight: 1
+      pool: legendary
+    sphere_panakeia_legendary:
+      type: artifact
+      artifact-id: panakeia
+      weight: 1
+      pool: legendary
+    sphere_magma_legendary:
+      type: artifact
+      artifact-id: magma
+      weight: 1
+      pool: legendary
+    sphere_theurgy_legendary:
+      type: artifact
+      artifact-id: theurgy
+      weight: 1
+      pool: legendary
+    talisman_healer_legendary:
+      type: artifact
+      artifact-id: healer
+      weight: 1
+      pool: legendary
+    talisman_manes_legendary:
+      type: artifact
+      artifact-id: manes
+      weight: 1
+      pool: legendary
+    talisman_krait_legendary:
+      type: artifact
+      artifact-id: krait
+      weight: 1
+      pool: legendary
+    talisman_hephaestus_legendary:
+      type: artifact
+      artifact-id: hephaestus
+      weight: 1
+      pool: legendary
+    talisman_fugu_legendary:
+      type: artifact
+      artifact-id: fugu
+      weight: 1
+      pool: legendary
+    talisman_aegis_legendary:
+      type: artifact
+      artifact-id: aegis
+      weight: 1
+      pool: legendary
+    talisman_dionysus_legendary:
+      type: artifact
+      artifact-id: dionysus
+      weight: 1
+      pool: legendary
+    talisman_hauberka_legendary:
+      type: artifact
+      artifact-id: hauberka
+      weight: 1
+      pool: legendary
+    talisman_cobra_legendary:
+      type: artifact
+      artifact-id: cobra
+      weight: 1
+      pool: legendary
+    talisman_crusher_legendary:
+      type: artifact
+      artifact-id: crusher
+      weight: 1
+      pool: legendary
+# Классические сферы и талисманы FunTime 2023.
+
+winter-trader:
+  enabled: true
+  interval-minutes: 30
+  interval-max-minutes: 30
+  lifetime-minutes: 30
+  min-radius: 150
+  max-radius: 1200
