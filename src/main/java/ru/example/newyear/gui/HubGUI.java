@@ -43,24 +43,25 @@ public class HubGUI {
         Inventory inv = Bukkit.createInventory(null, 54, TextUtil.gradient("✦ Зимний хаб ✦"));
         register(inv, "main");
         GuiStyle.fill(inv);
-        Material[] panes = {Material.LIGHT_BLUE_STAINED_GLASS_PANE, Material.WHITE_STAINED_GLASS_PANE};
-        for (int i = 0; i < 54; i++) {
-            if (i < 9 || i > 44 || i % 9 == 0 || i % 9 == 8) inv.setItem(i, item(panes[0], "§b✦"));
-        }
-        inv.setItem(4, item(Material.NETHER_STAR, TextUtil.gradient("✦ Новогодний сезон"),
-                "§7Выберите нужный раздел ниже", "§8Все возможности сервера в одном месте"));
-        inv.setItem(10, item(Material.ENCHANTED_BOOK, TextUtil.gradient("✧ Артефакты"),
-                "§7Сферы и талисманы", "§eТолько просмотр — забрать предметы нельзя"));
-        inv.setItem(12, item(Material.WRITABLE_BOOK, TextUtil.gradient("✧ Достижения"), "§7Ваш прогресс и награды"));
-        inv.setItem(14, item(Material.GOLDEN_HELMET, TextUtil.gradient("✧ Престиж и титулы"), "§7Ваш ранг и путь развития"));
-        inv.setItem(16, item(Material.NETHER_STAR, TextUtil.gradient("✧ Глобальные рекорды"), "§7Лучшие игроки сервера"));
-        inv.setItem(19, item(Material.WRITABLE_BOOK, TextUtil.gradient("✧ Новогодний пропуск"), "§730 уровней наград", "§eНажмите, чтобы открыть"));
-        inv.setItem(21, item(Material.SNOWBALL, TextUtil.gradient("✧ События"), "§7Снежный бой, охота за сокровищами", "§7и битва с Гринчем"));
-        inv.setItem(23, item(Material.GOLD_BLOCK, TextUtil.gradient("✧ Золотая рулетка"), "§7Используйте золотой подарок Гринча"));
-        inv.setItem(25, item(Material.CHEST, TextUtil.gradient("✧ Мешок Санты"), "§7Открыть обмен обычных подарков"));
-        inv.setItem(49, item(Material.BARRIER, "§cЗакрыть"));
+        inv.setItem(4, item(Material.NETHER_STAR, TextUtil.gradient("✦ ЗИМНИЙ СЕЗОН ✦"),
+                "§8━━━━━━━━━━━━━━━━━━━━",
+                "§7Праздничные активности, развитие и награды",
+                "§7Выберите раздел, чтобы продолжить.",
+                "§8━━━━━━━━━━━━━━━━━━━━"));
+        GuiStyle.accent(inv, 2);
+        GuiStyle.accent(inv, 4);
+        inv.setItem(10, item(Material.ENCHANTED_BOOK, "§b§lАРТЕФАКТЫ",
+                "§7Коллекция сфер и талисманов", "§8Просмотр коллекции"));
+        inv.setItem(12, item(Material.WRITABLE_BOOK, "§a§lДОСТИЖЕНИЯ", "§7Испытания и полученные награды"));
+        inv.setItem(14, item(Material.GOLDEN_HELMET, "§6§lПРЕСТИЖ И ТИТУЛЫ", "§7Ваш статус и доступные титулы"));
+        inv.setItem(16, item(Material.NETHER_STAR, "§d§lРЕКОРДЫ", "§7Лучшие результаты игроков"));
+        inv.setItem(19, item(Material.WRITABLE_BOOK, "§b§lНОВОГОДНИЙ ПРОПУСК", "§7Уровни, задания и награды", "§eОткрыть прогресс"));
+        inv.setItem(21, item(Material.SNOWBALL, "§f§lСОБЫТИЯ", "§7Снежный бой и охота за сокровищами", "§7Праздничные битвы"));
+        inv.setItem(23, item(Material.GOLD_BLOCK, "§6§lЗОЛОТАЯ РУЛЕТКА", "§7Испытайте удачу с подарком Гринча"));
+        inv.setItem(25, item(Material.CHEST, "§c§lМЕШОК САНТЫ", "§7Обмен праздничных подарков"));
+        inv.setItem(49, item(Material.BARRIER, "§c§lЗАКРЫТЬ", "§7Вернуться в игру"));
         player.openInventory(inv);
-        animate(player, inv);
+
     }
 
     private void animate(Player player, Inventory inv) {
