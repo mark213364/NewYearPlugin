@@ -4,10 +4,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryCreativeEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
@@ -49,6 +51,29 @@ public class PotionStackManager implements Listener {
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
         if (event.getWhoClicked() instanceof Player player) scheduleNormalize(player);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCreativeInventoryClick(InventoryCreativeEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player) || !stackingEnabled()) return;
+
+        ItemStack cursor = event.getCursor();
+        if (isPotion(cursor)) {
+            applyStackLimit(cursor, configuredLimit());
+            event.setCursor(cursor);
+        }
+
+        // Creative actions may place or clone the item after the click transaction.
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline() || !stackingEnabled()) return;
+            ItemStack carried = player.getItemOnCursor();
+            if (isPotion(carried)) {
+                applyStackLimit(carried, configuredLimit());
+                player.setItemOnCursor(carried);
+            }
+            int limit = configuredLimit();
+            normalize(player.getInventory(), limit);
+        });
     }
 
     private void scheduleNormalize(Player player) {
