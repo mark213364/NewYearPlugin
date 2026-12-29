@@ -30,6 +30,19 @@ commands:
   delhome:
     description: Удалить точку дома
     permission: newyear.use
+  tpa:
+    description: Запросить телепортацию к игроку
+    permission: newyear.use
+  tpaccept:
+    description: Принять запрос на телепортацию
+    permission: newyear.use
+  tpacancel:
+    description: Отменить или отклонить запрос на телепортацию
+    permission: newyear.use
+  nick:
+    description: Купить собственный ник
+    aliases: [nickname]
+    permission: newyear.use
 
 permissions:
   newyear.use:
