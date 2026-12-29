@@ -36,10 +36,10 @@ import java.util.UUID;
 
 public final class PlayerUtilityManager implements Listener, CommandExecutor, TabCompleter {
     private static final int PAGE_SIZE = 54;
-    private static final int INITIAL_SLOTS = 54;
-    private static final int MAX_SLOTS = 108;
+    private static final int INITIAL_SLOTS = 27;
+    private static final int MAX_SLOTS = 54;
     private static final int EXPANSION_STEP = 9;
-    private static final long BASE_EXPANSION_COST = 10_000L;
+    private static final long[] EXPANSION_COSTS = {10_000L, 25_000L, 50_000L};
     private static final int MAX_HOMES = 3;
 
     private final NewYearPlugin plugin;
@@ -98,11 +98,11 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
         UUID uuid = player.getUniqueId();
         int unlocked = getUnlockedSlots(uuid);
         if (unlocked >= MAX_SLOTS) {
-            player.sendMessage("§aВаш эндер-сундук уже расширен до максимума — 108 слотов.");
+            player.sendMessage("§aВаш эндер-сундук уже расширен до максимума — 54 слота.");
             return;
         }
         int expansions = (unlocked - INITIAL_SLOTS) / EXPANSION_STEP;
-        long cost = BASE_EXPANSION_COST * (expansions + 1L);
+        long cost = EXPANSION_COSTS[Math.min(expansions, EXPANSION_COSTS.length - 1)];
         if (plugin.getSnowCoinManager().getBalance(uuid) < cost) {
             player.sendMessage("§cНедостаточно Снегокоинов. Нужно §b" + format(cost) + " ❄§c.");
             return;
@@ -120,7 +120,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
             return;
         }
         player.sendMessage("§a✦ Эндер-сундук расширен: §f" + unlocked + " §7→ §b" + next + " слотов§a.");
-        player.sendMessage("§7Следующая страница: §e/ec 2 §8(если уже открыта).");
+        if (next < MAX_SLOTS) player.sendMessage("§7Следующее расширение: §e" + format(EXPANSION_COSTS[expansions + 1]) + " Снегокоинов§7.");
     }
 
     private void openEnderChest(Player player, int page) {
@@ -146,8 +146,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
         }
         sessions.put(inventory, new EnderSession(player.getUniqueId(), page, available));
         player.openInventory(inventory);
-        player.sendMessage("§7Открыта страница §b" + page + "§7. Всего доступно §f" + unlocked
-                + "§7 слотов. §8/ec expand §7— расширить, §8/ec 2 §7— следующая страница.");
+        player.sendMessage("§7Доступно §f" + unlocked + "§7/54 слотов. §8/ec expand §7— открыть ещё 9 слотов.");
     }
 
     private ItemStack lockedSlot() {
