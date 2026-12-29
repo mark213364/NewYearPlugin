@@ -16,6 +16,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -46,6 +48,8 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
     private final File file;
     private final YamlConfiguration data;
     private final Map<Inventory, EnderSession> sessions = new HashMap<>();
+    private final Map<UUID, UUID> incomingRequests = new HashMap<>();
+    private final Map<UUID, UUID> outgoingRequests = new HashMap<>();
 
     private record EnderSession(UUID owner, int page, int unlockedOnPage) { }
 
@@ -67,6 +71,10 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
             case "sethome" -> setHome(player, args.length > 0 ? args[0] : "home");
             case "home" -> teleportHome(player, args.length > 0 ? args[0] : "home");
             case "delhome" -> deleteHome(player, args.length > 0 ? args[0] : "home");
+            case "tpa" -> requestTeleport(player, args);
+            case "tpaccept" -> acceptTeleport(player, args);
+            case "tpacancel" -> cancelTeleport(player);
+            case "nick", "nickname" -> purchaseNickname(player, args);
             default -> { return false; }
         }
         return true;
@@ -196,6 +204,125 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
         save();
     }
 
+
+    private void requestTeleport(Player player, String[] args) {
+        if (args.length != 1) { player.sendMessage("§eИспользование: /tpa <игрок>"); return; }
+        Player target = Bukkit.getPlayerExact(args[0]);
+        if (target == null) { player.sendMessage("§cИгрок не найден или не в сети."); return; }
+        if (target.equals(player)) { player.sendMessage("§cНельзя отправить запрос самому себе."); return; }
+        UUID requesterId = player.getUniqueId(), targetId = target.getUniqueId();
+        if (outgoingRequests.containsKey(requesterId)) { player.sendMessage("§cУ вас уже есть активный запрос. Используйте §e/tpacancel§c."); return; }
+        UUID previous = incomingRequests.put(targetId, requesterId);
+        if (previous != null) {
+            outgoingRequests.remove(previous);
+            Player previousPlayer = Bukkit.getPlayer(previous);
+            if (previousPlayer != null) previousPlayer.sendMessage("§eВаш запрос заменён новым запросом.");
+        }
+        outgoingRequests.put(requesterId, targetId);
+        player.sendMessage("§aЗапрос на телепортацию отправлен игроку §f" + target.getName() + "§a.");
+        target.sendMessage("§b✦ §f" + player.getName() + " §7хочет телепортироваться к вам.");
+        target.sendMessage("§7Принять: §a/tpaccept " + player.getName() + " §8| §7Отклонить: §c/tpacancel");
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (targetId.equals(outgoingRequests.get(requesterId))) {
+                outgoingRequests.remove(requesterId);
+                incomingRequests.remove(targetId, requesterId);
+                Player p = Bukkit.getPlayer(requesterId), t = Bukkit.getPlayer(targetId);
+                if (p != null) p.sendMessage("§cЗапрос на телепортацию истёк.");
+                if (t != null) t.sendMessage("§7Запрос на телепортацию истёк.");
+            }
+        }, 1200L);
+    }
+
+    private void acceptTeleport(Player target, String[] args) {
+        UUID requesterId = incomingRequests.get(target.getUniqueId());
+        if (requesterId == null) { target.sendMessage("§cУ вас нет входящих запросов на телепортацию."); return; }
+        Player requester = Bukkit.getPlayer(requesterId);
+        if (requester == null) {
+            incomingRequests.remove(target.getUniqueId()); outgoingRequests.remove(requesterId);
+            target.sendMessage("§cИгрок уже не в сети."); return;
+        }
+        if (args.length > 1 || (args.length == 1 && !requester.getName().equalsIgnoreCase(args[0]))) {
+            target.sendMessage("§cНет активного запроса от указанного игрока."); return;
+        }
+        incomingRequests.remove(target.getUniqueId()); outgoingRequests.remove(requesterId);
+        if (requester.teleport(target.getLocation())) {
+            requester.sendMessage("§aВы телепортированы к §f" + target.getName() + "§a.");
+            target.sendMessage("§aЗапрос игрока §f" + requester.getName() + " §aпринят.");
+        } else {
+            requester.sendMessage("§cНе удалось выполнить телепортацию.");
+            target.sendMessage("§cНе удалось выполнить телепортацию.");
+        }
+    }
+
+    private void cancelTeleport(Player player) {
+        UUID id = player.getUniqueId(), targetId = outgoingRequests.remove(id);
+        if (targetId != null) {
+            incomingRequests.remove(targetId, id);
+            Player target = Bukkit.getPlayer(targetId);
+            if (target != null) target.sendMessage("§7Игрок §f" + player.getName() + " §7отменил запрос.");
+            player.sendMessage("§aЗапрос на телепортацию отменён."); return;
+        }
+        UUID requesterId = incomingRequests.remove(id);
+        if (requesterId != null) {
+            outgoingRequests.remove(requesterId);
+            Player requester = Bukkit.getPlayer(requesterId);
+            if (requester != null) requester.sendMessage("§cИгрок §f" + player.getName() + " §cотклонил запрос.");
+            player.sendMessage("§aЗапрос на телепортацию отклонён."); return;
+        }
+        player.sendMessage("§cУ вас нет активных запросов на телепортацию.");
+    }
+
+    private void purchaseNickname(Player player, String[] args) {
+        if (args.length != 1) { player.sendMessage("§eИспользование: /nick <ник>"); return; }
+        String nickname = args[0];
+        if (!nickname.matches("[A-Za-z0-9_]{3,16}")) {
+            player.sendMessage("§cНик должен содержать 3–16 символов: латиница, цифры или _."); return;
+        }
+        UUID uuid = player.getUniqueId();
+        String path = "nicknames." + uuid, old = data.getString(path, "");
+        if (nickname.equalsIgnoreCase(old) || (old.isEmpty() && nickname.equalsIgnoreCase(player.getName()))) {
+            player.sendMessage("§cЭтот ник уже установлен."); return;
+        }
+        if (!plugin.getSnowCoinManager().withdraw(uuid, 5_000L, "покупка ника " + nickname)) {
+            player.sendMessage("§cДля покупки ника нужно §b5 000 ❄ Снегокоинов§c."); return;
+        }
+        data.set(path, nickname);
+        if (!save()) {
+            data.set(path, old.isEmpty() ? null : old);
+            plugin.getSnowCoinManager().deposit(uuid, 5_000L, "возврат за неудачную покупку ника");
+            player.sendMessage("§cНе удалось сохранить ник. Снегокоины возвращены."); return;
+        }
+        applyNickname(player, nickname);
+        player.sendMessage("§a✦ Вы приобрели ник §f" + nickname + " §aза §b5 000 ❄§a.");
+    }
+
+    private void applyNickname(Player player, String nickname) {
+        String shown = nickname == null || nickname.isEmpty() ? player.getName() : nickname;
+        player.setDisplayName(shown);
+        player.setPlayerListName(shown);
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        applyNickname(event.getPlayer(), data.getString("nicknames." + event.getPlayer().getUniqueId(), ""));
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId(), targetId = outgoingRequests.remove(id);
+        if (targetId != null) {
+            incomingRequests.remove(targetId, id);
+            Player target = Bukkit.getPlayer(targetId);
+            if (target != null) target.sendMessage("§7Запрос отменён: игрок вышел.");
+        }
+        UUID requesterId = incomingRequests.remove(id);
+        if (requesterId != null) {
+            outgoingRequests.remove(requesterId);
+            Player requester = Bukkit.getPlayer(requesterId);
+            if (requester != null) requester.sendMessage("§7Запрос отменён: игрок вышел.");
+        }
+    }
+
     private void setHome(Player player, String rawName) {
         String name = normalizeHomeName(rawName);
         if (name == null) {
@@ -282,7 +409,10 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
                 suggestions.add("1");
                 if (sender instanceof Player player && getUnlockedSlots(player.getUniqueId()) > PAGE_SIZE) suggestions.add("2");
             }
-        } else if (sender instanceof Player player && args.length == 1) {
+        } else if (command.getName().equalsIgnoreCase("tpa") && args.length == 1) {
+            for (Player online : Bukkit.getOnlinePlayers()) suggestions.add(online.getName());
+        } else if (sender instanceof Player player && args.length == 1
+                && (command.getName().equalsIgnoreCase("home") || command.getName().equalsIgnoreCase("delhome") || command.getName().equalsIgnoreCase("sethome"))) {
             suggestions.addAll(getHomeNames(player.getUniqueId()));
         }
         String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
