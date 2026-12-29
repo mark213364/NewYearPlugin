@@ -107,7 +107,7 @@ public final class TierTntManager implements Listener {
         Location center = primed.getLocation().clone();
         World world = center.getWorld();
         // Vanilla TNT power is 4.0: white = 10x, black = 20x.
-        float power = tier.equals("black") ? 80.0f : 40.0f;
+        float power = 40.0f;
         primed.remove();
         world.createExplosion(center, power, false, true);
 
@@ -119,7 +119,7 @@ public final class TierTntManager implements Listener {
                     for (int z = -radius; z <= radius; z++) {
                         if (x*x + y*y + z*z > radius*radius) continue;
                         Block block = world.getBlockAt(cx + x, cy + y, cz + z);
-                        if (block.getType() == Material.OBSIDIAN || block.getType() == Material.CRYING_OBSIDIAN) {
+                        if (isBlackTntBreakable(block.getType())) {
                             Location dropAt = block.getLocation().add(0.5, 0.5, 0.5);
                             Material drop = block.getType();
                             block.setType(Material.AIR, false);
@@ -129,6 +129,15 @@ public final class TierTntManager implements Listener {
                 }
             }
         }
+    }
+
+    private boolean isBlackTntBreakable(Material material) {
+        return material == Material.OBSIDIAN
+                || material == Material.CRYING_OBSIDIAN
+                || material == Material.RESPAWN_ANCHOR
+                || material == Material.ENDER_CHEST
+                || material == Material.ANCIENT_DEBRIS
+                || material == Material.NETHERITE_BLOCK;
     }
 
     private void savePlacedTnt() {
