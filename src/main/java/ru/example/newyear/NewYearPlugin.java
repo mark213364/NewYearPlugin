@@ -32,7 +32,6 @@ public class NewYearPlugin extends JavaPlugin {
     private WinterWeatherManager winterWeatherManager;
     private CustomEnchantmentManager customEnchantmentManager;
     private EnchantmentGUI enchantmentGUI;
-    private PotionStackManager potionStackManager;
     private PotionManager potionManager;
     private TierTntManager tierTntManager;
     private HolidayBossManager holidayBossManager;
@@ -72,7 +71,6 @@ public class NewYearPlugin extends JavaPlugin {
         winterWeatherManager = new WinterWeatherManager(this);
         customEnchantmentManager = new CustomEnchantmentManager(this);
         enchantmentGUI = new EnchantmentGUI(this);
-        potionStackManager = new PotionStackManager(this);
         tierTntManager = new TierTntManager(this);
         auctionManager = new AuctionManager(this);
         sidebarManager = new SidebarManager(this);
@@ -95,7 +93,6 @@ public class NewYearPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(holidayBossManager, this);
         getServer().getPluginManager().registerEvents(customEnchantmentManager, this);
         getServer().getPluginManager().registerEvents(new AdvancedEnchantmentListener(this), this);
-        getServer().getPluginManager().registerEvents(potionStackManager, this);
         getServer().getPluginManager().registerEvents(tierTntManager, this);
 
         CommandHandler cmd = new CommandHandler(this);
@@ -112,7 +109,6 @@ public class NewYearPlugin extends JavaPlugin {
         treasureHuntManager.start();
         grinchManager.start();
         winterWeatherManager.start();
-        potionStackManager.start();
         sidebarManager.start();
         winterTraderManager.start();
 
@@ -139,7 +135,6 @@ public class NewYearPlugin extends JavaPlugin {
         if (holidayBossManager != null) holidayBossManager.shutdown();
         if (newYearPassManager != null) newYearPassManager.save();
         if (winterWeatherManager != null) winterWeatherManager.stop();
-        if (potionStackManager != null) potionStackManager.stop();
         if (goldenRouletteGUI != null) goldenRouletteGUI.stopAll();
         if (progressManager != null) progressManager.save();
         if (snowCoinManager != null) snowCoinManager.save();
