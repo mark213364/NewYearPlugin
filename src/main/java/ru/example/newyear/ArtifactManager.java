@@ -151,7 +151,7 @@ public class ArtifactManager implements Listener {
             meta = skull;
         }
         meta.getPersistentDataContainer().set(artifactKey, PersistentDataType.STRING, id);
-        meta.setDisplayName("§l✦ " + artifact.name() + " ✦");
+        meta.setDisplayName("§l[★] " + artifact.name());
         List<String> lore = new ArrayList<>();
         lore.add("§8━━━━━━━━━━━━━━━━━━━━");
         lore.add("§6✧ " + artifact.rarity().toUpperCase(Locale.ROOT) + " АРТЕФАКТ");
