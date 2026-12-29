@@ -81,7 +81,7 @@ public class CustomEnchantmentManager implements Listener {
     public ItemStack createMegaBulldozer() {
         ItemStack item = new ItemStack(Material.NETHERITE_PICKAXE);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName("§6§lМега-Бульдозер");
+        meta.setDisplayName("§6§l[★] Мега-Бульдозер");
         meta.setLore(List.of("§8✦ §6Мега-Бульдозер", "§7Вскапывает область 9×9×5.", "§cНе разрушает бедрок.", "§cНе подлежит починке."));
         meta.getPersistentDataContainer().set(specialToolKey, PersistentDataType.STRING, "mega_bulldozer");
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, "mega_bulldozer:1");
@@ -93,7 +93,7 @@ public class CustomEnchantmentManager implements Listener {
     public ItemStack createGodsTouch() {
         ItemStack item = new ItemStack(Material.GOLDEN_PICKAXE);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName("§d§lБожье Касание");
+        meta.setDisplayName("§d§l[★] Божье Касание");
         meta.setLore(List.of("§8✦ §dБожье Касание", "§7Позволяет добыть один спавнер.", "§cПосле добычи спавнера кирка исчезнет.", "§cНе может разрушать бедрок."));
         meta.getPersistentDataContainer().set(specialToolKey, PersistentDataType.STRING, "gods_touch");
         item.setItemMeta(meta);
