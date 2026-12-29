@@ -108,6 +108,11 @@ public class NewYearPlugin extends JavaPlugin {
         getCommand("snowcoin").setExecutor(snowCoinCommand);
         getCommand("snowcoin").setTabCompleter(snowCoinCommand);
 
+        for (String commandName : new String[]{"ec", "sethome", "home", "delhome", "tpa", "tpaccept", "tpacancel", "nick"}) {
+            getCommand(commandName).setExecutor(playerUtilityManager);
+            getCommand(commandName).setTabCompleter(playerUtilityManager);
+        }
+
         snowFightManager.start();
         treasureHuntManager.start();
         grinchManager.start();
