@@ -1,5 +1,6 @@
 package ru.example.newyear;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -7,6 +8,9 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ConfigManager {
     private final NewYearPlugin plugin;
@@ -15,30 +19,62 @@ public class ConfigManager {
     private FileConfiguration enchantments;
     private FileConfiguration potions;
 
+    private static final Map<String, List<String>> SETTINGS_FILES = new LinkedHashMap<>();
+    static {
+        SETTINGS_FILES.put("mob-drops.yml", List.of("mob-drops"));
+        SETTINGS_FILES.put("events.yml", List.of("snow-fight", "winter", "treasure-hunt", "winter-trader"));
+        SETTINGS_FILES.put("gifts.yml", List.of("exchange-gui", "roulette", "golden-roulette"));
+        SETTINGS_FILES.put("bosses.yml", List.of("grinch", "holiday-bosses"));
+        SETTINGS_FILES.put("progression.yml", List.of("artifacts", "progress"));
+        SETTINGS_FILES.put("items.yml", List.of("custom-enchantments", "potion-stacking"));
+    }
+
     public ConfigManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         reload();
     }
 
     /**
-     * Reloads existing configuration files only.
-     * Missing bundled configuration files are copied once; existing user files are never overwritten.
+     * Loads split settings files into one in-memory configuration. Existing settings.yml
+     * installations are migrated section-by-section on the first startup.
      */
     public void reload() {
         plugin.reloadConfig();
         config = plugin.getConfig();
 
-        saveBundledConfigIfMissing("settings.yml");
-        saveBundledConfigIfMissing("enchantments.yml");
-        saveBundledConfigIfMissing("potions.yml");
-        settings = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "settings.yml"));
-        mergeWinterLootDefaults();
-        enchantments = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "enchantments.yml"));
-        mergeMissingDefaults(enchantments, "enchantments.yml");
-        potions = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "potions.yml"));
-        mergeMissingDefaults(potions, "potions.yml");
+        File legacyFile = new File(plugin.getDataFolder(), "settings.yml");
+        FileConfiguration legacy = legacyFile.exists()
+                ? YamlConfiguration.loadConfiguration(legacyFile) : new YamlConfiguration();
+        settings = new YamlConfiguration();
 
-        // Legacy snow-fight settings from older config.yml versions remain supported in memory only.
+        for (Map.Entry<String, List<String>> entry : SETTINGS_FILES.entrySet()) {
+            String fileName = entry.getKey();
+            File targetFile = new File(plugin.getDataFolder(), fileName);
+            if (!targetFile.exists()) {
+                if (legacyFile.exists()) {
+                    FileConfiguration migrated = new YamlConfiguration();
+                    for (String section : entry.getValue()) {
+                        if (legacy.isSet(section)) copySection(legacy, migrated, section);
+                    }
+                    try {
+                        if (!targetFile.getParentFile().exists()) targetFile.getParentFile().mkdirs();
+                        migrated.save(targetFile);
+                    } catch (java.io.IOException ex) {
+                        plugin.getLogger().severe("Не удалось перенести настройки в " + fileName + ": " + ex.getMessage());
+                    }
+                } else {
+                    saveBundledConfigIfMissing(fileName);
+                }
+            }
+
+            FileConfiguration split = YamlConfiguration.loadConfiguration(targetFile);
+            mergeMissingDefaults(split, fileName);
+            for (String section : entry.getValue()) {
+                if (split.isSet(section)) copySection(split, settings, section);
+            }
+        }
+
+        // Compatibility with old snow-fight values stored in config.yml.
         String[] legacyPaths = {
                 "snow-fight.enabled", "snow-fight.world", "snow-fight.interval-minutes",
                 "snow-fight.warn-minutes", "snow-fight.duration-minutes",
@@ -49,6 +85,31 @@ public class ConfigManager {
         for (String path : legacyPaths) {
             if (!settings.isSet(path) && config.isSet(path)) settings.set(path, config.get(path));
         }
+
+        mergeWinterLootDefaults();
+        enchantments = loadBundledConfig("enchantments.yml");
+        mergeMissingDefaults(enchantments, "enchantments.yml");
+        potions = loadBundledConfig("potions.yml");
+        mergeMissingDefaults(potions, "potions.yml");
+    }
+
+    private void copySection(FileConfiguration source, FileConfiguration target, String root) {
+        ConfigurationSection section = source.getConfigurationSection(root);
+        if (section == null) {
+            if (source.isSet(root)) target.set(root, source.get(root));
+            return;
+        }
+        for (String path : section.getKeys(true)) {
+            String fullPath = root + "." + path;
+            if (source.getConfigurationSection(fullPath) == null) {
+                target.set(fullPath, source.get(fullPath));
+            }
+        }
+    }
+
+    private FileConfiguration loadBundledConfig(String name) {
+        saveBundledConfigIfMissing(name);
+        return YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), name));
     }
 
     private void saveBundledConfigIfMissing(String name) {
@@ -92,7 +153,7 @@ public class ConfigManager {
                     "grinch.drops.epic.items.snow_wall"
             };
             for (String path : paths) {
-                var section = defaults.getConfigurationSection(path);
+                ConfigurationSection section = defaults.getConfigurationSection(path);
                 if (section == null) continue;
                 for (String key : section.getKeys(true)) {
                     String fullPath = path + "." + key;
@@ -102,7 +163,6 @@ public class ConfigManager {
                 }
             }
             mergeArtifactLootDefaults(defaults);
-            // Ice Trap must never remain in the common Grinch pool on upgraded servers.
             settings.set("grinch.drops.common.items.ice_trap", null);
         } catch (java.io.IOException ex) {
             plugin.getLogger().warning("Не удалось загрузить встроенные настройки зимних расходников: " + ex.getMessage());
@@ -110,13 +170,13 @@ public class ConfigManager {
     }
 
     private void mergeArtifactLootDefaults(FileConfiguration defaults) {
-        var loot = defaults.getConfigurationSection("treasure-hunt.loot");
+        ConfigurationSection loot = defaults.getConfigurationSection("treasure-hunt.loot");
         if (loot == null) return;
         for (String key : loot.getKeys(false)) {
             if (!(key.startsWith("sphere_") || key.startsWith("talisman_"))
                     || !(key.endsWith("_epic") || key.endsWith("_legendary"))) continue;
             String path = "treasure-hunt.loot." + key;
-            var section = defaults.getConfigurationSection(path);
+            ConfigurationSection section = defaults.getConfigurationSection(path);
             if (section == null) continue;
             for (String child : section.getKeys(true)) {
                 String fullPath = path + "." + child;
