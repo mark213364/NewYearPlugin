@@ -181,16 +181,18 @@ public class TreasureHuntManager {
             return;
         }
         // Все физические сундуки открывают один общий виртуальный инвентарь на 54 слота.
-        sharedTreasureInventory = Bukkit.createInventory(null, 54, "§b❄ Сундук охоты");
+        sharedTreasureInventory = Bukkit.createInventory(null, 54, "§b❄ Сокровищница охоты");
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (activeChest == null || sharedTreasureInventory == null) return;
             fillLoot(sharedTreasureInventory);
             randomizeLootSlots();
+            applyTreasureInventoryStyle(sharedTreasureInventory);
             saveEventState();
         });
         activeChest = activeChests.get(0).clone();
         openingCompleted = false;
         guardianManager.spawn(activeCenter, eventRarity);
+        applyTreasureInventoryStyle(sharedTreasureInventory);
         openingDurationMillis = openingDurationForRarity();
         startChestEffects();
 
@@ -452,14 +454,13 @@ public class TreasureHuntManager {
                         + " returned no item for tier " + eventRarity + ".");
                 continue;
             }
-            Map<Integer, ItemStack> leftovers = inventory.addItem(item);
-            if (leftovers.isEmpty()) inserted++;
-            else leftovers.values().forEach(leftover -> plugin.getLogger().warning(
-                    "Treasure Hunt: chest inventory rejected leftover item " + leftover.getType()));
+            int slot = firstFreeTreasureSlot(inventory);
+            if (slot >= 0) { inventory.setItem(slot, item); inserted++; }
+            else plugin.getLogger().warning("Treasure Hunt: no free loot slot for " + item.getType());
         }
         if (inserted == 0) {
             // Never leave an event chest empty if a custom loot entry is malformed.
-            inventory.setItem(0, new ItemStack(Material.EMERALD, 3));
+            inventory.setItem(22, new ItemStack(Material.EMERALD, 3));
             plugin.getLogger().severe("Treasure Hunt: configured loot generated no items for " + eventRarity
                     + " chest; inserted emergency emerald fallback. Check treasure-hunt.loot in settings.yml.");
         }
@@ -771,20 +772,61 @@ public class TreasureHuntManager {
         player.sendMessage("§b❄ §aОбщий сундук охоты открыт! Вся добыча находится в одном хранилище.");
     }
 
+    private static final int[] TREASURE_LOOT_SLOTS = {
+            10,11,12,13,14,15,16, 19,20,21,22,23,24,25,
+            28,29,30,31,32,33,34, 37,38,39,40,41,42,43
+    };
+
+    private int firstFreeTreasureSlot(Inventory inventory) {
+        for (int slot : TREASURE_LOOT_SLOTS) {
+            ItemStack item = inventory.getItem(slot);
+            if (item == null || item.getType().isAir()) return slot;
+        }
+        return -1;
+    }
+
+    public boolean isTreasureDecorationSlot(int slot) {
+        for (int lootSlot : TREASURE_LOOT_SLOTS) if (lootSlot == slot) return false;
+        return slot >= 0 && slot < 54;
+    }
+
+    private void applyTreasureInventoryStyle(Inventory inventory) {
+        if (inventory == null) return;
+        List<ItemStack> items = new ArrayList<>();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item != null && !item.getType().isAir() && item.getType() != Material.BLACK_STAINED_GLASS_PANE && item.getType() != Material.LIGHT_BLUE_STAINED_GLASS_PANE) items.add(item.clone());
+        }
+        inventory.clear();
+        ItemStack border = new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS_PANE);
+        ItemMeta borderMeta = border.getItemMeta();
+        if (borderMeta != null) { borderMeta.setDisplayName(" "); border.setItemMeta(borderMeta); }
+        ItemStack filler = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+        ItemMeta fillerMeta = filler.getItemMeta();
+        if (fillerMeta != null) { fillerMeta.setDisplayName(" "); filler.setItemMeta(fillerMeta); }
+        for (int slot = 0; slot < 54; slot++) {
+            if (!isTreasureDecorationSlot(slot)) continue;
+            int row = slot / 9, column = slot % 9;
+            inventory.setItem(slot, (row == 0 || row == 5 || column == 0 || column == 8 ? border : filler).clone());
+        }
+        Collections.shuffle(items);
+        for (ItemStack item : items) { int slot = firstFreeTreasureSlot(inventory); if (slot < 0) break; inventory.setItem(slot, item); }
+    }
+
     private void randomizeLootSlots() {
         if (sharedTreasureInventory == null) return;
         List<ItemStack> items = new ArrayList<>();
-        for (ItemStack item : sharedTreasureInventory.getContents()) {
-            if (item != null && item.getType() != Material.AIR) items.add(item.clone());
+        for (int slot : TREASURE_LOOT_SLOTS) {
+            ItemStack item = sharedTreasureInventory.getItem(slot);
+            if (item != null && !item.getType().isAir()) items.add(item.clone());
+            sharedTreasureInventory.setItem(slot, null);
         }
         Collections.shuffle(items);
-        sharedTreasureInventory.clear();
         List<Integer> slots = new ArrayList<>();
-        for (int i = 0; i < sharedTreasureInventory.getSize(); i++) slots.add(i);
+        for (int slot : TREASURE_LOOT_SLOTS) slots.add(slot);
         Collections.shuffle(slots);
-        for (int i = 0; i < items.size(); i++) sharedTreasureInventory.setItem(slots.get(i), items.get(i));
+        for (int i = 0; i < items.size() && i < slots.size(); i++) sharedTreasureInventory.setItem(slots.get(i), items.get(i));
     }
-
     public void persistSharedInventory() {
         if (sharedTreasureInventory != null && activeChest != null) saveEventState();
     }
@@ -890,7 +932,13 @@ public class TreasureHuntManager {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (activeChest == null) return;
             persistSharedInventory();
-            boolean allEmpty = sharedTreasureInventory == null || sharedTreasureInventory.isEmpty();
+            boolean allEmpty = true;
+            if (sharedTreasureInventory != null) {
+                for (int slot : TREASURE_LOOT_SLOTS) {
+                    ItemStack item = sharedTreasureInventory.getItem(slot);
+                    if (item != null && !item.getType().isAir()) { allEmpty = false; break; }
+                }
+            }
             if (allEmpty && !openingCompleted) {
                 removeChest(false);
                 Bukkit.broadcastMessage("§b❄ §fВсе праздничные сундуки разобраны! До следующей охоты — 30 минут.");
