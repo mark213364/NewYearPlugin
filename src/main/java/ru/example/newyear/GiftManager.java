@@ -42,7 +42,7 @@ public class GiftManager {
             meta.setMaxStackSize(16);
 
             // Название с §c§k§labcde и т.д.
-            meta.setDisplayName("§c§k§labcde§r§r§r§l Подарок §r§c§k§labcde§r§r§r");
+            meta.setDisplayName(ru.example.newyear.util.ItemStyle.boldGradient("[★] Подарок", 9));
             meta.setLore(List.of("§5§oПодарок с сюрпризом§r§r"));
 
             item.setItemMeta(meta);
