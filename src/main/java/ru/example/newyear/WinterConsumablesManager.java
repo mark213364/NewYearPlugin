@@ -138,24 +138,24 @@ public final class WinterConsumablesManager implements Listener {
         List<Location> placed = new ArrayList<>();
         List<Location> structure = new ArrayList<>();
 
-        // Внешний размер клетки — 7x7x7. Оставляем отверстия 1x1
-        // у углов каждой стены и четыре отверстия в потолке.
-        for (int y = -1; y <= 5; y++) {
-            for (int x = -3; x <= 3; x++) {
-                for (int z = -3; z <= 3; z++) {
-                    boolean wall = Math.abs(x) == 3 || Math.abs(z) == 3;
-                    boolean floorOrRoof = y == -1 || y == 5;
+        // Клетка: 4x4 блока по ширине/длине, стены высотой 3 блока.
+        // Пол находится на y=-1, стены — y=0..2, крыша — y=3.
+        // На каждой стене оставляем по одному отверстию 1x1 прямо у пола.
+        for (int y = -1; y <= 3; y++) {
+            for (int x = -2; x <= 1; x++) {
+                for (int z = -2; z <= 1; z++) {
+                    boolean wall = x == -2 || x == 1 || z == -2 || z == 1;
+                    boolean floorOrRoof = y == -1 || y == 3;
                     if (!wall && !floorOrRoof) continue;
 
-                    // По одному блоку от каждого угла потолка: координаты ±2, ±2.
-                    if (y == 5 && Math.abs(x) == 2 && Math.abs(z) == 2) continue;
-
-                    // На каждой из четырёх стен — отверстия ровно 1x1
-                    // возле обоих углов стены (один блок по ширине и высоте).
-                    boolean cornerExit = y == 1
-                            && ((Math.abs(x) == 3 && Math.abs(z) == 2)
-                            || (Math.abs(z) == 3 && Math.abs(x) == 2));
-                    if (cornerExit) continue;
+                    // Четыре отверстия 1x1: по одному в центре каждой стены,
+                    // на нижнем ряду стен (не выше уровня пола игрока).
+                    boolean floorExit = y == 0
+                            && ((z == -2 && x == -1)
+                            || (z == 1 && x == 0)
+                            || (x == -2 && z == -1)
+                            || (x == 1 && z == 0));
+                    if (floorExit) continue;
 
                     structure.add(feet.clone().add(x, y, z).getBlock().getLocation());
                 }
@@ -181,9 +181,9 @@ public final class WinterConsumablesManager implements Listener {
         }
 
         Location center = player.getLocation();
-        center.getWorld().spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1, 0), 140, 2.5, 2, 2.5, 0.06);
+        center.getWorld().spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1, 0), 140, 1.8, 1.5, 1.8, 0.06);
         center.getWorld().playSound(center, Sound.BLOCK_GLASS_PLACE, 1.5f, 0.65f);
-        player.sendMessage("§b❄ Вы заключены в ледяную клетку 5×5×5 на 15 секунд!");
+        player.sendMessage("§b❄ Вы заключены в ледяную клетку 4×4, высотой 3 блока, на 15 секунд!");
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> restoreIceTrap(placed), 300L);
         return true;
