@@ -318,6 +318,7 @@ public class TreasureHuntManager {
             int x = (chunk.getX() << 4) + ThreadLocalRandom.current().nextInt(16);
             int z = (chunk.getZ() << 4) + ThreadLocalRandom.current().nextInt(16);
             Block ground = world.getHighestBlockAt(x, z);
+            while (ground.getType() == Material.SNOW) ground = ground.getRelative(0, -1, 0).getBlock();
             Location candidate = ground.getLocation().add(0, 1, 0);
             Material groundType = ground.getType();
 
