@@ -9,13 +9,13 @@ public final class ItemNames {
     private ItemNames() {}
 
     public static String dropName(ItemStack item) {
-        if (item == null || item.getType().isAir()) return "§6✦ §fПредмет";
+        if (item == null || item.getType().isAir()) return "Предмет";
         if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
-            // Preserve the item's own color palette; only prepend the neutral gold star.
-            return "§6✦ §r" + item.getItemMeta().getDisplayName();
+            // Custom item names already define their own palette and star, if applicable.
+            return item.getItemMeta().getDisplayName();
         }
-        // Keep the existing yellow fallback style for ordinary vanilla drops.
-        return "§6✦ §e" + russian(item.getType());
+        // Vanilla drops get a Russian name, but never the custom-item star.
+        return "§e" + russian(item.getType());
     }
 
     public static String russian(Material material) {
