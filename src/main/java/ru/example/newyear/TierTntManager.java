@@ -106,7 +106,8 @@ public final class TierTntManager implements Listener {
         event.setCancelled(true);
         Location center = primed.getLocation().clone();
         World world = center.getWorld();
-        float power = tier.equals("black") ? 8.0f : 5.5f;
+        // Vanilla TNT power is 4.0: white = 10x, black = 20x.
+        float power = tier.equals("black") ? 80.0f : 40.0f;
         primed.remove();
         world.createExplosion(center, power, false, true);
 
