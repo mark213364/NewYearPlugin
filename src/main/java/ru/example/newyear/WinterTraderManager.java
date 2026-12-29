@@ -37,6 +37,7 @@ public final class WinterTraderManager implements Listener {
     private static final int[] OFFER_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
     private final NewYearPlugin plugin;
     private final NamespacedKey traderKey;
+    private final NamespacedKey traderSpawnedAtKey;
     private final List<Villager> activeTraders = new ArrayList<>();
     private BukkitTask spawnTask;
     private BukkitTask expiryTask;
@@ -53,6 +54,7 @@ public final class WinterTraderManager implements Listener {
     public WinterTraderManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.traderKey = new NamespacedKey(plugin, "winter_trader");
+        this.traderSpawnedAtKey = new NamespacedKey(plugin, "winter_trader_spawned_at");
     }
 
     public void start() {
@@ -62,12 +64,40 @@ public final class WinterTraderManager implements Listener {
             removeActiveTrader();
             return;
         }
+        restoreExistingTraders();
         if (activeTraders.stream().anyMatch(Villager::isValid)) {
             scheduleNext();
             return;
         }
         long delay = randomIntervalTicks();
         spawnTask = Bukkit.getScheduler().runTaskLater(plugin, this::spawnTrader, delay);
+    }
+
+    private void restoreExistingTraders() {
+        long now = System.currentTimeMillis();
+        long lifetimeMillis = Math.max(1L,
+                plugin.getConfigManager().getSettings().getLong("winter-trader.lifetime-minutes", 15L)) * 60_000L;
+        for (World world : Bukkit.getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                if (!(entity instanceof Villager villager)
+                        || !villager.getPersistentDataContainer().has(traderKey, PersistentDataType.BYTE)) continue;
+                long spawnedAt = villager.getPersistentDataContainer().getOrDefault(
+                        traderSpawnedAtKey, PersistentDataType.LONG, now);
+                if (spawnedAt <= 0L) spawnedAt = now;
+                villager.getPersistentDataContainer().set(traderSpawnedAtKey, PersistentDataType.LONG, spawnedAt);
+                long remaining = spawnedAt + lifetimeMillis - now;
+                if (remaining <= 0L) {
+                    villager.remove();
+                    continue;
+                }
+                if (!activeTraders.contains(villager)) activeTraders.add(villager);
+                if (expiryTask == null) {
+                    Villager restored = villager;
+                    expiryTask = Bukkit.getScheduler().runTaskLater(plugin,
+                            () -> removeTrader(restored, true), Math.max(1L, remaining / 50L));
+                }
+            }
+        }
     }
 
     private long randomIntervalTicks() {
@@ -128,6 +158,7 @@ public final class WinterTraderManager implements Listener {
         villager.setPersistent(true);
         villager.setRemoveWhenFarAway(false);
         villager.getPersistentDataContainer().set(traderKey, PersistentDataType.BYTE, (byte) 1);
+        villager.getPersistentDataContainer().set(traderSpawnedAtKey, PersistentDataType.LONG, System.currentTimeMillis());
         activeTraders.add(villager);
 
         Bukkit.broadcastMessage("§b❄ §fВ мире появился §bЗимний торговец§f! Координаты: §e" + location.getWorld().getName() + " " + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ());
