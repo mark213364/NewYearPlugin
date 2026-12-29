@@ -72,7 +72,7 @@ public final class WinterConsumablesManager implements Listener {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
-        meta.setDisplayName(name);
+        meta.setDisplayName(ru.example.newyear.util.ItemStyle.boldGradient(name, id.hashCode()));
         meta.setLore(lore);
         meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, id.toLowerCase());
         item.setItemMeta(meta);
