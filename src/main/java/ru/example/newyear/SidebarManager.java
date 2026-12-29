@@ -8,6 +8,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
@@ -57,8 +58,17 @@ public final class SidebarManager implements Listener {
 
     @EventHandler public void onJoin(PlayerJoinEvent event) { Bukkit.getScheduler().runTaskLater(plugin, () -> update(event.getPlayer()), 2L); }
     @EventHandler public void onQuit(PlayerQuitEvent event) { boards.remove(event.getPlayer().getUniqueId()); }
+    @EventHandler public void onEntityDeath(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Player victim)) return;
+        Player killer = victim.getKiller();
+        if (killer != null) {
+            plugin.getProgressManager().addStat(killer, "kills", 1);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> update(killer), 2L);
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> update(victim), 2L);
+    }
+
     @EventHandler public void onDeath(PlayerDeathEvent event) {
-        plugin.getProgressManager().addStat(event.getEntity(), "deaths", 1);
         Bukkit.getScheduler().runTaskLater(plugin, () -> update(event.getEntity()), 2L);
     }
 }
