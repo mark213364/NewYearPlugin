@@ -67,7 +67,7 @@ public final class WinterConsumablesManager implements Listener {
             case SNOW_WALL -> {
                 material = Material.SNOW_BLOCK;
                 name = "§f§l[★] Снежная стена";
-                lore = List.of("§7Расходник • Защитное сооружение", "§fПКМ — стена перед вами на расстоянии 3 блоков", "§fСмотрите прямо — вертикальная стена (15 сек.)", "§fСмотрите вверх/вниз — горизонтальная (30 сек.)");
+                lore = List.of("§7Расходник • Защитное сооружение", "§fВертикальная стена — 15 секунд", "§fГоризонтальная стена — 30 секунд");
             }
             default -> { return null; }
         }
@@ -88,7 +88,14 @@ public final class WinterConsumablesManager implements Listener {
 
     @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = false)
     public void onUse(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
+        EquipmentSlot hand = event.getHand();
+        if (hand == null) return;
+        // Если в основной руке тоже лежит расходник, приоритет отдаём ему,
+        // чтобы одно нажатие не активировало сразу оба предмета.
+        if (hand == EquipmentSlot.OFF_HAND) {
+            ItemStack mainHand = event.getPlayer().getInventory().getItemInMainHand();
+            if (isConsumable(mainHand) || plugin.getNewYearPassManager().isPremiumAccessItem(mainHand)) return;
+        }
         // Расходники активируются как по воздуху, так и по блоку.
         // Отменяем взаимодействие до ванильной установки предмета (особенно снежного блока).
         if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR
@@ -122,7 +129,7 @@ public final class WinterConsumablesManager implements Listener {
         boolean used = switch (id) {
             case ICE_TRAP -> useIceTrap(player);
             case NORTH_WIND -> useNorthWind(player);
-            case SNOW_WALL -> useSnowWall(player, held);
+            case SNOW_WALL -> useSnowWall(player, held, hand);
             default -> false;
         };
         if (!used) return;
@@ -197,7 +204,7 @@ public final class WinterConsumablesManager implements Listener {
         Location center = player.getLocation();
         center.getWorld().spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1, 0), 140, 1.8, 1.5, 1.8, 0.06);
         center.getWorld().playSound(center, Sound.BLOCK_GLASS_PLACE, 1.5f, 0.65f);
-        player.sendMessage("§b❄ Ледяная ловушка: внутри 4×4, высота 3 блока, 4 отверстия в потолке. 15 секунд!");
+        player.sendMessage("§b❄ Ледяная ловушка установлена на 15 секунд!");
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> restoreIceTrap(placed), 300L);
         return true;
@@ -232,7 +239,7 @@ public final class WinterConsumablesManager implements Listener {
         return true;
     }
 
-    private boolean useSnowWall(Player player, ItemStack held) {
+    private boolean useSnowWall(Player player, ItemStack held, EquipmentSlot hand) {
         Location playerLocation = player.getLocation();
         Vector look = playerLocation.getDirection().normalize();
         boolean horizontal = Math.abs(look.getY()) >= 0.55;
@@ -279,7 +286,7 @@ public final class WinterConsumablesManager implements Listener {
 
             BlockState previous = block.getState();
             BlockPlaceEvent placeEvent = new BlockPlaceEvent(block, previous, block.getRelative(0, -1, 0),
-                    blockItem, player, true, EquipmentSlot.HAND);
+                    blockItem, player, true, hand);
             Bukkit.getPluginManager().callEvent(placeEvent);
             if (placeEvent.isCancelled()) continue;
 
@@ -301,10 +308,9 @@ public final class WinterConsumablesManager implements Listener {
         effectCenter.getWorld().playSound(effectCenter, Sound.BLOCK_SNOW_PLACE, 1.5f, horizontal ? 1.15f : 0.85f);
 
         long lifetime = horizontal ? 600L : 300L;
-        String orientation = floor ? "на полу" : (horizontal ? "над вами" : "вертикально");
         player.sendMessage(horizontal
-                ? "§f❄ Горизонтальная снежная стена возведена " + orientation + " на 30 секунд!"
-                : "§f❄ Вертикальная снежная стена возведена на 15 секунд!");
+                ? "§f❄ Горизонтальная снежная стена установлена на 30 секунд!"
+                : "§f❄ Вертикальная снежная стена установлена на 15 секунд!");
 
         // Исчезновение волной: блоки пропадают по очереди с облачком снежной крошки.
         for (int i = 0; i < placed.size(); i++) {
@@ -353,9 +359,13 @@ public final class WinterConsumablesManager implements Listener {
         temporaryWallBlocks.clear();
     }
 
-    private void consume(Player player, ItemStack held) {
-        if (held.getAmount() <= 1) player.getInventory().setItemInMainHand(null);
-        else held.setAmount(held.getAmount() - 1);
+    private void consume(Player player, ItemStack held, EquipmentSlot hand) {
+        if (held.getAmount() <= 1) {
+            if (hand == EquipmentSlot.OFF_HAND) player.getInventory().setItemInOffHand(null);
+            else player.getInventory().setItemInMainHand(null);
+        } else {
+            held.setAmount(held.getAmount() - 1);
+        }
         player.updateInventory();
     }
 }
