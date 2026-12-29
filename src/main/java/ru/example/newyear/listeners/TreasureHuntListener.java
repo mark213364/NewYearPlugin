@@ -65,6 +65,11 @@ public class TreasureHuntListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTreasureClick(InventoryClickEvent event) {
         if (plugin.getTreasureHuntManager().isTreasureInventory(event.getView().getTopInventory())) {
+            if (event.getRawSlot() >= 0 && event.getRawSlot() < 54
+                    && plugin.getTreasureHuntManager().isTreasureDecorationSlot(event.getRawSlot())) {
+                event.setCancelled(true);
+                return;
+            }
             plugin.getTreasureHuntManager().checkEmptyNextTick();
         }
     }
@@ -72,6 +77,13 @@ public class TreasureHuntListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTreasureDrag(InventoryDragEvent event) {
         if (plugin.getTreasureHuntManager().isTreasureInventory(event.getView().getTopInventory())) {
+            for (int rawSlot : event.getRawSlots()) {
+                if (rawSlot >= 0 && rawSlot < 54
+                        && plugin.getTreasureHuntManager().isTreasureDecorationSlot(rawSlot)) {
+                    event.setCancelled(true);
+                    return;
+                }
+            }
             plugin.getTreasureHuntManager().checkEmptyNextTick();
         }
     }
