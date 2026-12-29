@@ -37,7 +37,7 @@ public class GoldenGiftManager implements Listener {
         profile.setProperty(new ProfileProperty("textures", GIFT_TEXTURE));
         meta.setPlayerProfile(profile);
 
-        meta.setDisplayName("§6§lЗолотой подарок");
+        meta.setDisplayName(ru.example.newyear.util.ItemStyle.boldGradient("[★] Золотой подарок", 3));
         meta.setLore(List.of(
                 "§8━━━━━━━━━━━━━━━━━━━━",
                 "§7Редкий подарок, оставленный Гринчем.",
