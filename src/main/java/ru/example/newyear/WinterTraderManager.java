@@ -162,7 +162,7 @@ public final class WinterTraderManager implements Listener {
                 Material type = ground.getType();
                 if (!type.isSolid() || ground.isLiquid() || type.name().contains("LEAVES")
                         || type.name().contains("ICE") || type.name().contains("CACTUS")
-                        || !loc.getBlock().isEmpty() || !loc.clone().add(0, 1, 0).getBlock().isEmpty()
+                        || (!loc.getBlock().isEmpty() && loc.getBlock().getType() != Material.SNOW) || !loc.clone().add(0, 1, 0).getBlock().isEmpty()
                         || !loc.getWorld().getWorldBorder().isInside(loc)) continue;
                 return loc;
             }
