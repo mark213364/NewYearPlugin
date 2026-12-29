@@ -567,7 +567,7 @@ public class GrinchManager implements Listener {
         dropped.setPickupDelay(10);
         String displayName = stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()
                 ? stack.getItemMeta().getDisplayName()
-                : stack.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+                : ru.example.newyear.util.ItemNames.russian(stack.getType());
         dropped.setCustomName("§e" + displayName);
         dropped.setCustomNameVisible(true);
         double angle = ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
