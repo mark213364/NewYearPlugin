@@ -246,7 +246,7 @@ public class TreasureHuntManager {
                 Block target = chestLoc.getBlock();
                 Block above = chestLoc.clone().add(0, 1, 0).getBlock();
                 String groundName = ground.getType().name();
-                if (!ground.getType().isSolid() || ground.isLiquid() || !target.isEmpty() || !above.isEmpty()
+                if (!ground.getType().isSolid() || ground.isLiquid() || (!target.isEmpty() && target.getType() != Material.SNOW) || !above.isEmpty()
                         || !target.getWorld().getWorldBorder().isInside(chestLoc)
                         || groundName.contains("LEAVES") || groundName.contains("ICE")
                         || groundName.contains("CACTUS") || groundName.contains("MAGMA")
@@ -322,7 +322,7 @@ public class TreasureHuntManager {
             Material groundType = ground.getType();
 
             if (!groundType.isSolid() || ground.isLiquid()
-                    || !candidate.getBlock().isEmpty()
+                    || (!candidate.getBlock().isEmpty() && candidate.getBlock().getType() != Material.SNOW)
                     || !candidate.clone().add(0, 1, 0).getBlock().isEmpty()
                     || !world.getWorldBorder().isInside(candidate)
                     || hasAdjacentChest(candidate)) {
