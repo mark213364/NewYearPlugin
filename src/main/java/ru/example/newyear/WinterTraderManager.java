@@ -1,5 +1,7 @@
 package ru.example.newyear;
 
+import ru.example.newyear.util.GuiStyle;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -231,6 +233,7 @@ public final class WinterTraderManager implements Listener {
     private Inventory createShop() {
         if (activeOffers == null) rollActiveOffers();
         TraderHolder holder = new TraderHolder();
+        GuiStyle.fill(holder.inventory);
         List<Offer> stock = activeOffers;
         int count = stock.size();
         for (int i = 0; i < count; i++) {
