@@ -8,6 +8,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitTask;
 import ru.example.newyear.NewYearPlugin;
+import ru.example.newyear.NewYearPassManager;
 import ru.example.newyear.util.TextUtil;
 
 import java.util.*;
@@ -17,6 +18,7 @@ public class HubGUI {
     private final Set<Inventory> inventories = Collections.newSetFromMap(new WeakHashMap<>());
     private final Map<Inventory, String> views = new WeakHashMap<>();
     private final Map<UUID, BukkitTask> animations = new HashMap<>();
+    private final Map<Inventory, Integer> passPages = new WeakHashMap<>();
 
     public HubGUI(NewYearPlugin plugin) { this.plugin = plugin; }
 
@@ -119,21 +121,26 @@ public class HubGUI {
         player.openInventory(inv);
     }
 
-    public void openPass(Player player) {
+    public void openPass(Player player) { openPass(player, 0); }
+
+    private void openPass(Player player, int requestedPage) {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Новогодний пропуск");
         register(inv, "pass");
         var pass = plugin.getNewYearPassManager();
+        int maxPage = (NewYearPassManager.MAX_LEVEL - 1) / 21;
+        int page = Math.max(0, Math.min(requestedPage, maxPage));
+        passPages.put(inv, page);
         int level = pass.getLevel(player.getUniqueId());
         int progress = pass.getProgressXp(player.getUniqueId());
-        int next = level >= 30 ? 0 : pass.xpForNextLevel(level);
-        inv.setItem(4, item(Material.NETHER_STAR, "§6Уровень пропуска: §e" + level + "/30",
+        int next = level >= NewYearPassManager.MAX_LEVEL ? 0 : pass.xpForNextLevel(level);
+        inv.setItem(4, item(Material.NETHER_STAR, "§6Уровень пропуска: §e" + level + "/" + NewYearPassManager.MAX_LEVEL,
                 "§7Опыт: §b" + progress + "§7/§b" + next,
                 "§7Бесплатная ветка доступна всем.",
                 "§dПремиум-ветка: " + (pass.isPremium(player.getUniqueId()) ? "§aоткрыта" : "§cзакрыта")));
-        int[] levelSlots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
-                28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 45, 46};
-        for (int i = 0; i < 30; i++) {
-            int tier = i + 1;
+        int[] levelSlots = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34};
+        for (int i = 0; i < levelSlots.length; i++) {
+            int tier = page * 21 + i + 1;
+            if (tier > NewYearPassManager.MAX_LEVEL) break;
             boolean reached = level >= tier;
             boolean freeClaimed = pass.isClaimed(player.getUniqueId(), tier, false);
             boolean premiumClaimed = pass.isClaimed(player.getUniqueId(), tier, true);
@@ -145,10 +152,14 @@ public class HubGUI {
                     reached ? "§eЛКМ — забрать бесплатно" : "§cУровень ещё закрыт",
                     pass.isPremium(player.getUniqueId()) ? "§eПКМ — забрать премиум" : "§8Премиум закрыт"));
         }
+        inv.setItem(45, item(Material.ARROW, "§eПредыдущая страница"));
         inv.setItem(47, item(Material.EMERALD, "§aЗабрать все бесплатные награды"));
         inv.setItem(48, item(Material.DIAMOND, "§dЗабрать все премиум-награды",
                 pass.isPremium(player.getUniqueId()) ? "§7Забрать доступные уровни" : "§cПремиум-ветка не открыта"));
         inv.setItem(49, item(Material.ARROW, "§eНазад"));
+        inv.setItem(51, item(Material.PAPER, "§7Страница §f" + (page + 1) + "§7/§f" + (maxPage + 1),
+                "§7Уровни " + (page * 21 + 1) + "–" + Math.min(NewYearPassManager.MAX_LEVEL, (page + 1) * 21)));
+        inv.setItem(53, item(Material.ARROW, "§eСледующая страница"));
         player.openInventory(inv);
     }
 
@@ -217,11 +228,13 @@ public class HubGUI {
         if (view.equals("pass")) {
             if (slot == 49) { openMain(player); return; }
             var pass = plugin.getNewYearPassManager();
-            int[] levelSlots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
-                    28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 45, 46};
+            int page = passPages.getOrDefault(inv, 0);
+            if (slot == 45) { openPass(player, page - 1); return; }
+            if (slot == 53) { openPass(player, page + 1); return; }
+            int[] levelSlots = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34};
             for (int i = 0; i < levelSlots.length; i++) {
                 if (levelSlots[i] != slot) continue;
-                int tier = i + 1;
+                int tier = page * 21 + i + 1;
                 boolean claimed = pass.claim(player, tier, rightClick);
                 if (claimed) player.sendMessage("§aНаграда за уровень " + tier + " получена.");
                 else player.sendMessage(rightClick && !pass.isPremium(player.getUniqueId())
@@ -232,7 +245,7 @@ public class HubGUI {
             if (slot == 47 || slot == 48) {
                 boolean premium = slot == 48;
                 int claimed = 0;
-                for (int i = 1; i <= pass.getLevel(player.getUniqueId()); i++) {
+                for (int i = 1; i <= pass.getLevel(player.getUniqueId()) && i <= NewYearPassManager.MAX_LEVEL; i++) {
                     if (pass.claim(player, i, premium)) claimed++;
                 }
                 if (claimed == 0) player.sendMessage("§cНет доступных наград в этой ветке.");
