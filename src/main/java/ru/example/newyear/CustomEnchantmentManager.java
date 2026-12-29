@@ -27,6 +27,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import ru.example.newyear.util.TextUtil;
+import ru.example.newyear.util.ItemStyle;
+import java.util.concurrent.ThreadLocalRandom;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -38,6 +40,7 @@ public class CustomEnchantmentManager implements Listener {
     private final NewYearPlugin plugin;
     private final NamespacedKey key;
     private final NamespacedKey specialToolKey;
+    private final NamespacedKey enchantPaletteKey;
     private final Set<UUID> processing = new HashSet<>();
     private final Map<String, Enchant> enchants = new LinkedHashMap<>();
     private final Map<UUID, Long> pingerCooldown = new ConcurrentHashMap<>();
@@ -47,6 +50,7 @@ public class CustomEnchantmentManager implements Listener {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "custom_enchants");
         this.specialToolKey = new NamespacedKey(plugin, "special_tool");
+        this.enchantPaletteKey = new NamespacedKey(plugin, "enchant_color_palette");
         registerDefaults();
         pingerTask = Bukkit.getScheduler().runTaskTimer(plugin, this::checkPingers, 20L, 20L);
     }
@@ -81,7 +85,7 @@ public class CustomEnchantmentManager implements Listener {
     public ItemStack createMegaBulldozer() {
         ItemStack item = new ItemStack(Material.NETHERITE_PICKAXE);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName("§6§l[★] Мега-Бульдозер");
+        meta.setDisplayName(ItemStyle.boldGradient("[★] Мега-Бульдозер", 3));
         meta.setLore(List.of("§8✦ §6Мега-Бульдозер", "§7Вскапывает область 9×9×5.", "§cНе разрушает бедрок.", "§cНе подлежит починке."));
         meta.getPersistentDataContainer().set(specialToolKey, PersistentDataType.STRING, "mega_bulldozer");
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, "mega_bulldozer:1");
@@ -93,7 +97,7 @@ public class CustomEnchantmentManager implements Listener {
     public ItemStack createGodsTouch() {
         ItemStack item = new ItemStack(Material.GOLDEN_PICKAXE);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName("§d§l[★] Божье Касание");
+        meta.setDisplayName(ItemStyle.boldGradient("[★] Божье Касание", 6));
         meta.setLore(List.of("§8✦ §dБожье Касание", "§7Позволяет добыть один спавнер.", "§cПосле добычи спавнера кирка исчезнет.", "§cНе может разрушать бедрок."));
         meta.getPersistentDataContainer().set(specialToolKey, PersistentDataType.STRING, "gods_touch");
         item.setItemMeta(meta);
@@ -281,15 +285,27 @@ public class CustomEnchantmentManager implements Listener {
                 ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
         lore.removeIf(line -> line.startsWith("§8✦ ") && !line.contains("Мега-Бульдозер") && !line.contains("Божье Касание"));
         Map<Enchantment, Integer> vanilla = readEnchantments(item);
+        Map<String, Integer> custom = readCustomEnchantments(item);
+        boolean hasAnyEnchant = !vanilla.isEmpty() || !custom.isEmpty();
+        int palette = -1;
+        if (hasAnyEnchant) {
+            Integer stored = meta.getPersistentDataContainer().get(enchantPaletteKey, PersistentDataType.INTEGER);
+            if (stored == null || stored < 0 || stored >= ItemStyle.paletteCount()) {
+                stored = ThreadLocalRandom.current().nextInt(ItemStyle.paletteCount());
+                meta.getPersistentDataContainer().set(enchantPaletteKey, PersistentDataType.INTEGER, stored);
+            }
+            palette = stored;
+        }
+        final int selectedPalette = palette;
         vanilla.entrySet().stream()
                 .sorted(Comparator.comparing(entry -> entry.getKey().getKey().getKey()))
-                .forEach(entry -> lore.add("§8✦ " + TextUtil.gradient(
-                        vanillaName(entry.getKey()) + " " + roman(entry.getValue()), 0x55E7FF, 0xA56BFF)));
+                .forEach(entry -> lore.add("§8✦ " + ItemStyle.boldGradient(
+                        vanillaName(entry.getKey()) + " " + roman(entry.getValue()), selectedPalette)));
         if (isEquipmentForCustomLore(item.getType()) || item.getType() == Material.ENCHANTED_BOOK) {
-            readCustomEnchantments(item).forEach((id, level) -> {
+            custom.forEach((id, level) -> {
                 Enchant enchant = enchants.get(id);
-                if (enchant != null) lore.add("§8✦ " + TextUtil.gradient(
-                        enchant.name() + " " + roman(level), 0x55E7FF, 0xA56BFF));
+                if (enchant != null) lore.add("§8✦ " + ItemStyle.boldGradient(
+                        enchant.name() + " " + roman(level), selectedPalette));
             });
         }
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
