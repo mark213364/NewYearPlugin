@@ -1,0 +1,356 @@
+# Настройки плагина. Изменения применяются после /ny reload.
+
+exchange-gui:
+  title: "&6Обмен подарков"
+  size: 27
+  center-slot: 13
+
+roulette:
+  title: "&6Рулетка подарков"
+  size: 27
+  spin-slots: [10, 11, 12, 13, 14, 15, 16]
+  spin-delay: 2
+  spin-steps: 20
+
+  # Шансы задаются относительными весами: вероятность награды равна её весу, делённому на сумму весов.
+  # Незеритовый слиток выпадает ровно с шансом 5%.
+  rewards:
+    netherite_ingot:
+      material: NETHERITE_INGOT
+      amount: 1
+      weight: 50
+    diamonds_2:
+      material: DIAMOND
+      amount: 2
+      weight: 10
+    golden_apples_2:
+      material: GOLDEN_APPLE
+      amount: 2
+      weight: 10
+    enchanted_golden_apple:
+      material: ENCHANTED_GOLDEN_APPLE
+      amount: 1
+      weight: 2 # ВНИМАНИЕ: вес должен быть целым положительным числом; см. примечание ниже.
+    diamond_block:
+      material: DIAMOND_BLOCK
+      amount: 1
+      weight: 8
+    emerald_blocks:
+      material: EMERALD_BLOCK
+      amount: 2
+      weight: 10
+    ancient_debris:
+      material: ANCIENT_DEBRIS
+      amount: 2
+      weight: 10
+
+    diamonds:
+      material: DIAMOND
+      amount: 1
+      weight: 30
+    gold_ingots:
+      material: GOLD_INGOT
+      amount: 8
+      weight: 30
+    iron_blocks:
+      material: IRON_BLOCK
+      amount: 4
+      weight: 30
+    emeralds:
+      material: EMERALD
+      amount: 8
+      weight: 30
+    golden_apple:
+      material: GOLDEN_APPLE
+      amount: 1
+      weight: 20
+    totem:
+      material: TOTEM_OF_UNDYING
+      amount: 1
+      weight: 5
+    experience_bottles_10:
+      material: EXPERIENCE_BOTTLE
+      amount: 10
+      weight: 20
+    diamond_pickaxe:
+      material: DIAMOND_PICKAXE
+      amount: 1
+      weight: 10
+    diamond_sword:
+      material: DIAMOND_SWORD
+      amount: 1
+      weight: 10
+    diamond_chestplate:
+      material: DIAMOND_CHESTPLATE
+      amount: 1
+      weight: 10
+    golden_carrots:
+      material: GOLDEN_CARROT
+      amount: 8
+      weight: 20
+    magma_cream:
+      material: MAGMA_CREAM
+      amount: 8
+      weight: 20
+    enchanted_book:
+      material: ENCHANTED_BOOK
+      amount: 1
+      weight: 15
+
+    iron_ingots:
+      material: IRON_INGOT
+      amount: 16
+      weight: 50
+    gold_16:
+      material: GOLD_INGOT
+      amount: 16
+      weight: 40
+    coal:
+      material: COAL
+      amount: 32
+      weight: 40
+    redstone:
+      material: REDSTONE
+      amount: 32
+      weight: 30
+    lapis:
+      material: LAPIS_LAZULI
+      amount: 32
+      weight: 30
+    emeralds_3:
+      material: EMERALD
+      amount: 3
+      weight: 30
+    cooked_beef:
+      material: COOKED_BEEF
+      amount: 16
+      weight: 30
+    arrows:
+      material: ARROW
+      amount: 32
+      weight: 20
+    torches:
+      material: TORCH
+      amount: 32
+      weight: 20
+    experience_bottles_5:
+      material: EXPERIENCE_BOTTLE
+      amount: 5
+      weight: 20
+    ender_pearls:
+      material: ENDER_PEARL
+      amount: 4
+      weight: 20
+    obsidian:
+      material: OBSIDIAN
+      amount: 8
+      weight: 20
+
+    iron_ingots_8:
+      material: IRON_INGOT
+      amount: 8
+      weight: 50
+    coal_16:
+      material: COAL
+      amount: 16
+      weight: 40
+    bread:
+      material: BREAD
+      amount: 16
+      weight: 40
+    arrows_16:
+      material: ARROW
+      amount: 16
+      weight: 30
+    oak_logs:
+      material: OAK_LOG
+      amount: 16
+      weight: 30
+    stone:
+      material: STONE
+      amount: 32
+      weight: 30
+    gold_4:
+      material: GOLD_INGOT
+      amount: 4
+      weight: 30
+    carrots:
+      material: CARROT
+      amount: 16
+      weight: 20
+    potatoes:
+      material: POTATO
+      amount: 16
+      weight: 20
+    leather:
+      material: LEATHER
+      amount: 8
+      weight: 10
+
+  modes:
+    single:
+      enabled: true
+      cost: 1
+      display: "&a1 открытие"
+    triple:
+      enabled: true
+      cost: 3
+      display: "&6 3 открытия"
+
+# Охота за подарками: группа сундуков в обычном мире каждые 30 минут.
+
+golden-roulette:
+  title: "&6✦ Золотая рулетка ✦"
+  spin-steps: 22
+  spin-delay-ticks: 3
+  rewards:
+    firecracker_potion:
+      material: SPLASH_POTION
+      potion-id: firecracker
+      weight: 5
+    paladin_potion:
+      material: POTION
+      potion-id: paladin
+      weight: 5
+    anger_potion:
+      material: POTION
+      potion-id: anger
+      weight: 5
+    holy_water_potion:
+      material: POTION
+      potion-id: holy_water
+      weight: 5
+    assassin_potion:
+      material: POTION
+      potion-id: assassin
+      weight: 5
+    ramashin_potion:
+      material: POTION
+      potion-id: ramashin
+      weight: 5
+    sleeping_potion:
+      material: POTION
+      potion-id: sleeping
+      weight: 5
+    sphere_athena:
+      type: artifact
+      artifact-id: athena
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_abanta:
+      type: artifact
+      artifact-id: abanta
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_skifa:
+      type: artifact
+      artifact-id: skifa
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_iaso:
+      type: artifact
+      artifact-id: iaso
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_epiona:
+      type: artifact
+      artifact-id: epiona
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_sorana:
+      type: artifact
+      artifact-id: sorana
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_filona:
+      type: artifact
+      artifact-id: filona
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_panakeia:
+      type: artifact
+      artifact-id: panakeia
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_magma:
+      type: artifact
+      artifact-id: magma
+      material: PLAYER_HEAD
+      weight: 3
+    sphere_theurgy:
+      type: artifact
+      artifact-id: theurgy
+      material: PLAYER_HEAD
+      weight: 3
+    talisman_healer:
+      type: artifact
+      artifact-id: healer
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_manes:
+      type: artifact
+      artifact-id: manes
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_krait:
+      type: artifact
+      artifact-id: krait
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_hephaestus:
+      type: artifact
+      artifact-id: hephaestus
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_fugu:
+      type: artifact
+      artifact-id: fugu
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_aegis:
+      type: artifact
+      artifact-id: aegis
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_dionysus:
+      type: artifact
+      artifact-id: dionysus
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_hauberka:
+      type: artifact
+      artifact-id: hauberka
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_cobra:
+      type: artifact
+      artifact-id: cobra
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    talisman_crusher:
+      type: artifact
+      artifact-id: crusher
+      material: TOTEM_OF_UNDYING
+      weight: 3
+    netherite_armor_set:
+      type: package
+      package: armor
+      material: BLACK_SHULKER_BOX
+      weight: 4
+    netherite_tools_set:
+      type: package
+      package: tools
+      material: BLACK_SHULKER_BOX
+      weight: 4
+    netherite_ingots:
+      material: NETHERITE_INGOT
+      amount-min: 6
+      amount-max: 12
+      weight: 5
+    netherite_blocks:
+      material: NETHERITE_BLOCK
+      amount-min: 2
+      amount-max: 3
+      weight: 3
+
+# Награды за достижения (количество изумрудов).
