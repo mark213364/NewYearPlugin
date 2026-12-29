@@ -172,6 +172,7 @@ public final class WinterTraderManager implements Listener {
         int minRadius = Math.max(0, settings.getInt("winter-trader.min-radius", 150));
         int maxRadius = Math.max(minRadius + 1, settings.getInt("winter-trader.max-radius", 1200));
         List<Chunk> chunks = new ArrayList<>();
+        List<Chunk> fallbackChunks = new ArrayList<>();
         for (World world : Bukkit.getWorlds()) {
             if (world.getEnvironment() != World.Environment.NORMAL) continue;
             Location spawn = world.getSpawnLocation();
@@ -180,9 +181,15 @@ public final class WinterTraderManager implements Listener {
                 int z = (chunk.getZ() << 4) + 8;
                 long dx = (long) x - spawn.getBlockX(), dz = (long) z - spawn.getBlockZ();
                 long distance = dx * dx + dz * dz;
-                if (distance >= (long) minRadius * minRadius && distance <= (long) maxRadius * maxRadius) chunks.add(chunk);
+                if (distance <= (long) maxRadius * maxRadius) {
+                    fallbackChunks.add(chunk);
+                    if (distance >= (long) minRadius * minRadius) chunks.add(chunk);
+                }
             }
         }
+        // Если в заданном кольце нет загруженных чанков, ищем во всех загруженных
+        // чанках в пределах максимального радиуса — команда /spawn не должна быть бесполезной.
+        if (chunks.isEmpty()) chunks.addAll(fallbackChunks);
         Collections.shuffle(chunks);
         for (Chunk chunk : chunks) {
             for (int attempt = 0; attempt < 8; attempt++) {
