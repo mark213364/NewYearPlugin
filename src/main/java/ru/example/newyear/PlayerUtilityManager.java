@@ -50,8 +50,27 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
     private final Map<Inventory, EnderSession> sessions = new HashMap<>();
     private final Map<UUID, UUID> incomingRequests = new HashMap<>();
     private final Map<UUID, UUID> outgoingRequests = new HashMap<>();
-
+    private final Map<Inventory, UUID> nickEditors = new HashMap<>();
     private record EnderSession(UUID owner, int page, int unlockedOnPage) { }
+    private record NickColor(String id, ChatColor color, Material material, String display) { }
+    private static final List<NickColor> NICK_COLORS = List.of(
+            new NickColor("white", ChatColor.WHITE, Material.WHITE_WOOL, "Белый"),
+            new NickColor("yellow", ChatColor.YELLOW, Material.YELLOW_WOOL, "Жёлтый"),
+            new NickColor("gold", ChatColor.GOLD, Material.ORANGE_WOOL, "Золотой"),
+            new NickColor("red", ChatColor.RED, Material.RED_WOOL, "Красный"),
+            new NickColor("dark_red", ChatColor.DARK_RED, Material.RED_TERRACOTTA, "Тёмно-красный"),
+            new NickColor("light_purple", ChatColor.LIGHT_PURPLE, Material.MAGENTA_WOOL, "Розовый"),
+            new NickColor("dark_purple", ChatColor.DARK_PURPLE, Material.PURPLE_WOOL, "Фиолетовый"),
+            new NickColor("blue", ChatColor.BLUE, Material.BLUE_WOOL, "Синий"),
+            new NickColor("dark_blue", ChatColor.DARK_BLUE, Material.BLUE_TERRACOTTA, "Тёмно-синий"),
+            new NickColor("aqua", ChatColor.AQUA, Material.LIGHT_BLUE_WOOL, "Голубой"),
+            new NickColor("dark_aqua", ChatColor.DARK_AQUA, Material.CYAN_WOOL, "Бирюзовый"),
+            new NickColor("green", ChatColor.GREEN, Material.LIME_WOOL, "Зелёный"),
+            new NickColor("dark_green", ChatColor.DARK_GREEN, Material.GREEN_WOOL, "Тёмно-зелёный"),
+            new NickColor("gray", ChatColor.GRAY, Material.LIGHT_GRAY_WOOL, "Серый"),
+            new NickColor("dark_gray", ChatColor.DARK_GRAY, Material.GRAY_WOOL, "Тёмно-серый"),
+            new NickColor("black", ChatColor.BLACK, Material.BLACK_WOOL, "Чёрный")
+    );
 
     public PlayerUtilityManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -74,7 +93,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
             case "tpa" -> requestTeleport(player, args);
             case "tpaccept" -> acceptTeleport(player, args);
             case "tpacancel" -> cancelTeleport(player);
-            case "nick", "nickname" -> purchaseNickname(player, args);
+            case "nick", "nickname" -> openNickEditor(player);
             default -> { return false; }
         }
         return true;
@@ -170,6 +189,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
 
     @EventHandler
     public void onEnderClick(InventoryClickEvent event) {
+        if (nickEditors.containsKey(event.getView().getTopInventory())) return;
         EnderSession session = sessions.get(event.getView().getTopInventory());
         if (session == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
         int slot = event.getRawSlot();
@@ -178,6 +198,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
 
     @EventHandler
     public void onEnderDrag(InventoryDragEvent event) {
+        if (nickEditors.containsKey(event.getView().getTopInventory())) { event.setCancelled(true); return; }
         EnderSession session = sessions.get(event.getView().getTopInventory());
         if (session == null) return;
         for (int rawSlot : event.getRawSlots()) {
@@ -272,39 +293,155 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
         player.sendMessage("§cУ вас нет активных запросов на телепортацию.");
     }
 
-    private void purchaseNickname(Player player, String[] args) {
-        if (args.length != 1) { player.sendMessage("§eИспользование: /nick <ник>"); return; }
-        String nickname = args[0];
-        if (!nickname.matches("[A-Za-z0-9_]{3,16}")) {
-            player.sendMessage("§cНик должен содержать 3–16 символов: латиница, цифры или _."); return;
-        }
-        UUID uuid = player.getUniqueId();
-        String path = "nicknames." + uuid, old = data.getString(path, "");
-        if (nickname.equalsIgnoreCase(old) || (old.isEmpty() && nickname.equalsIgnoreCase(player.getName()))) {
-            player.sendMessage("§cЭтот ник уже установлен."); return;
-        }
-        if (!plugin.getSnowCoinManager().withdraw(uuid, 5_000L, "покупка ника " + nickname)) {
-            player.sendMessage("§cДля покупки ника нужно §b5 000 ❄ Снегокоинов§c."); return;
-        }
-        data.set(path, nickname);
-        if (!save()) {
-            data.set(path, old.isEmpty() ? null : old);
-            plugin.getSnowCoinManager().deposit(uuid, 5_000L, "возврат за неудачную покупку ника");
-            player.sendMessage("§cНе удалось сохранить ник. Снегокоины возвращены."); return;
-        }
-        applyNickname(player, nickname);
-        player.sendMessage("§a✦ Вы приобрели ник §f" + nickname + " §aза §b5 000 ❄§a.");
+    private void openNickEditor(Player player) {
+        Inventory inventory = Bukkit.createInventory(null, 54, "§3✦ Оформление ника");
+        nickEditors.put(inventory, player.getUniqueId());
+        renderNickEditor(player, inventory);
+        player.openInventory(inventory);
     }
 
-    private void applyNickname(Player player, String nickname) {
-        String shown = nickname == null || nickname.isEmpty() ? player.getName() : nickname;
+    private void renderNickEditor(Player player, Inventory inventory) {
+        UUID uuid = player.getUniqueId();
+        String root = "nick-style." + uuid + ".";
+        String selectedColor = data.getString(root + "color", "white");
+        NickColor color = NICK_COLORS.stream().filter(c -> c.id().equals(selectedColor)).findFirst().orElse(NICK_COLORS.get(0));
+        boolean bold = data.getBoolean(root + "bold", false);
+        boolean italic = data.getBoolean(root + "italic", false);
+        boolean underlined = data.getBoolean(root + "underlined", false);
+        boolean strikethrough = data.getBoolean(root + "strikethrough", false);
+        ItemStack preview = new ItemStack(Material.NAME_TAG);
+        ItemMeta previewMeta = preview.getItemMeta();
+        if (previewMeta != null) {
+            previewMeta.setDisplayName(color.color() + (bold ? "§l" : "") + (italic ? "§o" : "")
+                    + (underlined ? "§n" : "") + (strikethrough ? "§m" : "") + player.getName());
+            previewMeta.setLore(List.of("§7Так будет выглядеть ваш ник", "§8Текст ника не изменяется."));
+            preview.setItemMeta(previewMeta);
+        }
+        inventory.setItem(4, preview);
+        inventory.setItem(19, nickToggle(Material.IRON_INGOT, "§fЖирный", bold));
+        inventory.setItem(21, nickToggle(Material.WRITABLE_BOOK, "§fКурсив", italic));
+        inventory.setItem(23, nickToggle(Material.PAPER, "§fПодчёркнутый", underlined));
+        inventory.setItem(25, nickToggle(Material.MAP, "§fЗачёркнутый", strikethrough));
+        for (int i = 0; i < NICK_COLORS.size(); i++) {
+            NickColor option = NICK_COLORS.get(i);
+            ItemStack swatch = new ItemStack(option.material());
+            ItemMeta meta = swatch.getItemMeta();
+            if (meta != null) {
+                meta.setDisplayName(option.color() + option.display());
+                List<String> lore = new ArrayList<>();
+                lore.add("§7Нажмите, чтобы выбрать оттенок");
+                if (option.id().equals(selectedColor)) lore.add("§a✓ Выбран");
+                meta.setLore(lore);
+                swatch.setItemMeta(meta);
+            }
+            inventory.setItem(28 + i, swatch);
+        }
+        inventory.setItem(49, nickButton(Material.EMERALD, "§aСохранить оформление",
+                List.of("§7Стоимость: §b5 000 ❄ Снегокоинов", "§7Списание только при изменении настроек.")));
+        inventory.setItem(45, nickButton(Material.BARRIER, "§cЗакрыть", List.of("§7Закрыть редактор")));
+        inventory.setItem(53, nickButton(Material.BOOK, "§eСбросить оформление",
+                List.of("§7Вернуть белый цвет и обычный формат.")));
+    }
+
+    private ItemStack nickToggle(Material material, String name, boolean enabled) {
+        return nickButton(material, name, List.of(enabled ? "§aВключено" : "§7Выключено", "§eНажмите, чтобы переключить"));
+    }
+
+    private ItemStack nickButton(Material material, String name, List<String> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(name);
+            meta.setLore(lore);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    @EventHandler
+    public void onNickEditorClick(InventoryClickEvent event) {
+        Inventory top = event.getView().getTopInventory();
+        UUID owner = nickEditors.get(top);
+        if (owner == null) return;
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player) || !owner.equals(player.getUniqueId())) return;
+        int slot = event.getRawSlot();
+        if (slot < 0 || slot >= top.getSize()) return;
+        String root = "nick-style." + owner + ".";
+        if (slot >= 28 && slot <= 43) {
+            data.set(root + "color", NICK_COLORS.get(slot - 28).id());
+        } else if (slot == 19) data.set(root + "bold", !data.getBoolean(root + "bold", false));
+        else if (slot == 21) data.set(root + "italic", !data.getBoolean(root + "italic", false));
+        else if (slot == 23) data.set(root + "underlined", !data.getBoolean(root + "underlined", false));
+        else if (slot == 25) data.set(root + "strikethrough", !data.getBoolean(root + "strikethrough", false));
+        else if (slot == 53) {
+            data.set(root, null);
+            if (!save()) player.sendMessage("§cНе удалось сбросить оформление.");
+            else player.sendMessage("§aОформление ника сброшено.");
+            applyNickname(player);
+            renderNickEditor(player, top);
+            return;
+        } else if (slot == 49) {
+            String current = serializeNickStyle(owner);
+            String previous = data.getString(root + "purchased", "");
+            if (current.equals(previous)) {
+                player.sendMessage("§eУ вас уже сохранено такое оформление.");
+                return;
+            }
+            if (!plugin.getSnowCoinManager().withdraw(owner, 5_000L, "изменение оформления ника")) {
+                player.sendMessage("§cДля изменения оформления нужно §b5 000 ❄ Снегокоинов§c.");
+                return;
+            }
+            data.set(root + "purchased", current);
+            if (!save()) {
+                data.set(root + "purchased", previous.isEmpty() ? null : previous);
+                plugin.getSnowCoinManager().deposit(owner, 5_000L, "возврат за неудачное оформление ника");
+                player.sendMessage("§cНе удалось сохранить оформление. Снегокоины возвращены.");
+                return;
+            }
+            applyNickname(player);
+            player.sendMessage("§a✦ Оформление ника сохранено за §b5 000 ❄§a.");
+            renderNickEditor(player, top);
+            return;
+        } else if (slot == 45) {
+            player.closeInventory();
+            return;
+        } else return;
+        renderNickEditor(player, top);
+    }
+
+    @EventHandler
+    public void onNickEditorClose(InventoryCloseEvent event) {
+        nickEditors.remove(event.getInventory());
+    }
+
+    private String serializeNickStyle(UUID uuid) {
+        String root = "nick-style." + uuid + ".";
+        return data.getString(root + "color", "white") + ":"
+                + data.getBoolean(root + "bold", false) + ":"
+                + data.getBoolean(root + "italic", false) + ":"
+                + data.getBoolean(root + "underlined", false) + ":"
+                + data.getBoolean(root + "strikethrough", false);
+    }
+
+    private void applyNickname(Player player) {
+        String root = "nick-style." + player.getUniqueId() + ".";
+        NickColor color = NICK_COLORS.stream()
+                .filter(c -> c.id().equals(data.getString(root + "color", "white")))
+                .findFirst().orElse(NICK_COLORS.get(0));
+        String shown = color.color().toString()
+                + (data.getBoolean(root + "bold", false) ? "§l" : "")
+                + (data.getBoolean(root + "italic", false) ? "§o" : "")
+                + (data.getBoolean(root + "underlined", false) ? "§n" : "")
+                + (data.getBoolean(root + "strikethrough", false) ? "§m" : "")
+                + player.getName();
         player.setDisplayName(shown);
         player.setPlayerListName(shown);
     }
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        applyNickname(event.getPlayer(), data.getString("nicknames." + event.getPlayer().getUniqueId(), ""));
+        applyNickname(event.getPlayer());
     }
 
     @EventHandler
