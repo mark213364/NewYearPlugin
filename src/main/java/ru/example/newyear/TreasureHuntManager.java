@@ -610,6 +610,8 @@ public class TreasureHuntManager {
                 }
             }
             item.setItemMeta(meta);
+            // Event loot uses hidden vanilla enchantment glint with a unified, styled lore list.
+            plugin.getCustomEnchantmentManager().refreshEnchantmentLore(item);
         }
         return item;
     }
