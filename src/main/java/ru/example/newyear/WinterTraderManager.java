@@ -181,10 +181,9 @@ public final class WinterTraderManager implements Listener {
                 int z = (chunk.getZ() << 4) + 8;
                 long dx = (long) x - spawn.getBlockX(), dz = (long) z - spawn.getBlockZ();
                 long distance = dx * dx + dz * dz;
-                if (distance <= (long) maxRadius * maxRadius) {
-                    fallbackChunks.add(chunk);
-                    if (distance >= (long) minRadius * minRadius) chunks.add(chunk);
-                }
+                fallbackChunks.add(chunk);
+                if (distance >= (long) minRadius * minRadius
+                        && distance <= (long) maxRadius * maxRadius) chunks.add(chunk);
             }
         }
         // Если в заданном кольце нет загруженных чанков, ищем во всех загруженных
