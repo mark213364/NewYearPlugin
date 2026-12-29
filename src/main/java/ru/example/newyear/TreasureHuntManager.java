@@ -310,10 +310,9 @@ public class TreasureHuntManager {
                 long dx = (long) x - worldSpawn.getBlockX();
                 long dz = (long) z - worldSpawn.getBlockZ();
                 long radiusSquared = dx * dx + dz * dz;
-                if (radiusSquared <= (long) maxRadius * maxRadius) {
-                    fallbackCandidates.add(chunk);
-                    if (radiusSquared >= (long) minRadius * minRadius) candidates.add(chunk);
-                }
+                fallbackCandidates.add(chunk);
+                if (radiusSquared >= (long) minRadius * minRadius
+                        && radiusSquared <= (long) maxRadius * maxRadius) candidates.add(chunk);
             }
         }
         if (candidates.isEmpty()) candidates.addAll(fallbackCandidates);
