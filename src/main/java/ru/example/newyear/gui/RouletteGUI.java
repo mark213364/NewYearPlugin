@@ -10,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import ru.example.newyear.NewYearPlugin;
+import ru.example.newyear.util.GuiStyle;
 import ru.example.newyear.RouletteManager;
 import ru.example.newyear.util.ItemBuilder;
 import ru.example.newyear.util.TextUtil;
@@ -50,8 +51,7 @@ public class RouletteGUI {
     }
 
     private void fillBorder(Inventory inv) {
-        ItemStack glass = new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).name(" ").build();
-        for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, glass);
+        GuiStyle.fill(inv);
     }
 
     private void startSpin(Player player, Inventory inventory, int count, int refundAmount) {
