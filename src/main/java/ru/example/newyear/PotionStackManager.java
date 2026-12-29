@@ -19,8 +19,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.Objects;
 
 /**
- * Applies the configured stack size to every potion type, vanilla and custom.
- * Inventory normalization is event-driven to avoid racing Bukkit inventory transactions.
+ * Sets the configured maximum stack size on potion items.
+ * It deliberately never moves items between slots: Bukkit/Paper owns inventory transactions.
  */
 public class PotionStackManager implements Listener {
     private final NewYearPlugin plugin;
@@ -30,58 +30,74 @@ public class PotionStackManager implements Listener {
     }
 
     public void start() {
-        // Inventory changes are normalized after Bukkit finishes the transaction.
+        // Stack limits are applied when potion items enter or change in an inventory.
     }
 
     public void stop() {
-        // No repeating task: never modify inventories while players are moving items.
+        // No repeating task.
     }
 
     @EventHandler
     public void onInventoryOpen(InventoryOpenEvent event) {
-        if (!(event.getPlayer() instanceof Player player)) return;
-        scheduleNormalize(player);
+        if (event.getPlayer() instanceof Player player) {
+            scheduleApply(player);
+        }
     }
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (event.getWhoClicked() instanceof Player player) scheduleNormalize(player);
+        if (event.getWhoClicked() instanceof Player player) {
+            applyToItem(event.getCurrentItem());
+            applyToItem(event.getCursor());
+            scheduleApply(player);
+        }
     }
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
-        if (event.getWhoClicked() instanceof Player player) scheduleNormalize(player);
+        if (!(event.getWhoClicked() instanceof Player player) || !stackingEnabled()) return;
+
+        int limit = configuredLimit();
+        for (ItemStack item : event.getNewItems().values()) {
+            applyStackLimit(item, limit);
+        }
+        applyStackLimit(event.getCursor(), limit);
+        scheduleApply(player);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCreativeInventoryClick(InventoryCreativeEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || !stackingEnabled()) return;
 
+        int limit = configuredLimit();
+
+        // Creative inventory packets may provide the new stack as the cursor or slot item.
         ItemStack cursor = event.getCursor();
         if (isPotion(cursor)) {
-            applyStackLimit(cursor, configuredLimit());
+            applyStackLimit(cursor, limit);
             event.setCursor(cursor);
         }
 
-        // Creative actions may place or clone the item after the click transaction.
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!player.isOnline() || !stackingEnabled()) return;
-            ItemStack carried = player.getItemOnCursor();
-            if (isPotion(carried)) {
-                applyStackLimit(carried, configuredLimit());
-                player.setItemOnCursor(carried);
-            }
-            int limit = configuredLimit();
-            normalize(player.getInventory(), limit);
-        });
+        ItemStack current = event.getCurrentItem();
+        if (isPotion(current)) {
+            applyStackLimit(current, limit);
+            event.setCurrentItem(current);
+        }
+
+        scheduleApply(player);
     }
 
-    private void scheduleNormalize(Player player) {
+    private void scheduleApply(Player player) {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!stackingEnabled() || !player.isOnline()) return;
             int limit = configuredLimit();
-            normalize(player.getInventory(), limit);
-            normalize(player.getOpenInventory().getTopInventory(), limit);
+            applyToInventory(player.getInventory(), limit);
+            applyToInventory(player.getOpenInventory().getTopInventory(), limit);
+            ItemStack cursor = player.getItemOnCursor();
+            if (isPotion(cursor)) {
+                applyStackLimit(cursor, limit);
+                player.setItemOnCursor(cursor);
+            }
         });
     }
 
@@ -92,12 +108,12 @@ public class PotionStackManager implements Listener {
         if (!isPotion(item)) return;
         applyStackLimit(item, configuredLimit());
         event.getItem().setItemStack(item);
-        scheduleNormalize(player);
+        scheduleApply(player);
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        scheduleNormalize(event.getPlayer());
+        scheduleApply(event.getPlayer());
     }
 
     private boolean stackingEnabled() {
@@ -111,37 +127,26 @@ public class PotionStackManager implements Listener {
         return Math.max(1, Math.min(99, configured));
     }
 
-    private void normalize(Inventory inventory, int limit) {
-        for (int targetSlot = 0; targetSlot < inventory.getSize(); targetSlot++) {
-            ItemStack target = inventory.getItem(targetSlot);
-            if (target == null || !isPotion(target)) continue;
-            target = target.clone();
-            applyStackLimit(target, limit);
-
-            for (int sourceSlot = targetSlot + 1;
-                 sourceSlot < inventory.getSize() && target.getAmount() < limit;
-                 sourceSlot++) {
-                ItemStack source = inventory.getItem(sourceSlot);
-                if (source == null || !isPotion(source)) continue;
-                source = source.clone();
-                applyStackLimit(source, limit);
-                if (!target.isSimilar(source)) continue;
-
-                int moved = Math.min(limit - target.getAmount(), source.getAmount());
-                int remaining = source.getAmount() - moved;
-                if (remaining == 0) {
-                    inventory.setItem(sourceSlot, null);
-                } else {
-                    source.setAmount(remaining);
-                    inventory.setItem(sourceSlot, source);
-                }
-                target.setAmount(target.getAmount() + moved);
+    private void applyToInventory(Inventory inventory, int limit) {
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (!isPotion(item)) continue;
+            ItemStack updated = item.clone();
+            applyStackLimit(updated, limit);
+            if (!Objects.equals(item.getItemMeta(), updated.getItemMeta())) {
+                inventory.setItem(slot, updated);
             }
-            inventory.setItem(targetSlot, target);
+        }
+    }
+
+    private void applyToItem(ItemStack item) {
+        if (stackingEnabled() && isPotion(item)) {
+            applyStackLimit(item, configuredLimit());
         }
     }
 
     private void applyStackLimit(ItemStack item, int limit) {
+        if (!isPotion(item)) return;
         ItemMeta meta = item.getItemMeta();
         if (meta == null || Objects.equals(meta.getMaxStackSize(), limit)) return;
         meta.setMaxStackSize(limit);
@@ -149,6 +154,7 @@ public class PotionStackManager implements Listener {
     }
 
     private boolean isPotion(ItemStack item) {
+        if (item == null || item.getType().isAir()) return false;
         Material type = item.getType();
         return type == Material.POTION || type == Material.SPLASH_POTION
                 || type == Material.LINGERING_POTION;
