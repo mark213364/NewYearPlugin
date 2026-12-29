@@ -241,8 +241,11 @@ public class TreasureHuntManager {
                     case WEST -> offsets[3];
                     default -> offsets[0];
                 };
-                Location chestLoc = center.clone().add(offset[0], 0, offset[1]);
-                Block ground = chestLoc.clone().add(0, -1, 0).getBlock();
+                int chestX = center.getBlockX() + offset[0];
+                int chestZ = center.getBlockZ() + offset[1];
+                Block ground = center.getWorld().getHighestBlockAt(chestX, chestZ);
+                while (ground.getType() == Material.SNOW) ground = ground.getRelative(0, -1, 0);
+                Location chestLoc = new Location(center.getWorld(), chestX, ground.getY() + 1, chestZ);
                 Block target = chestLoc.getBlock();
                 Block above = chestLoc.clone().add(0, 1, 0).getBlock();
                 String groundName = ground.getType().name();
@@ -295,23 +298,29 @@ public class TreasureHuntManager {
         int maxRadius = Math.max(minRadius + 1, Math.min(5000, plugin.getConfigManager().getSettings()
                 .getInt("treasure-hunt.max-radius", 1200)));
 
-        // Ищем только в уже загруженных чанках: getChunkAt/load здесь не вызываются,
-        // поэтому команда не запускает генерацию мира на основном потоке.
+        // Сканируем загруженные чанки. Расстояние считаем от реального спавна мира,
+        // а если кольцо min/max пустое — используем загруженные чанки ближе к спавну.
         List<Chunk> candidates = new ArrayList<>();
+        List<Chunk> fallbackCandidates = new ArrayList<>();
         for (World world : worlds) {
+            Location worldSpawn = world.getSpawnLocation();
             for (Chunk chunk : world.getLoadedChunks()) {
                 int x = (chunk.getX() << 4) + 8;
                 int z = (chunk.getZ() << 4) + 8;
-                int radiusSquared = x * x + z * z;
-                if (radiusSquared >= minRadius * minRadius && radiusSquared <= maxRadius * maxRadius) {
-                    candidates.add(chunk);
+                long dx = (long) x - worldSpawn.getBlockX();
+                long dz = (long) z - worldSpawn.getBlockZ();
+                long radiusSquared = dx * dx + dz * dz;
+                if (radiusSquared <= (long) maxRadius * maxRadius) {
+                    fallbackCandidates.add(chunk);
+                    if (radiusSquared >= (long) minRadius * minRadius) candidates.add(chunk);
                 }
             }
         }
+        if (candidates.isEmpty()) candidates.addAll(fallbackCandidates);
         if (candidates.isEmpty()) return null;
 
         Collections.shuffle(candidates);
-        int checks = Math.min(80, candidates.size() * 2);
+        int checks = Math.min(500, candidates.size() * 8);
         for (int attempt = 0; attempt < checks; attempt++) {
             Chunk chunk = candidates.get(attempt % candidates.size());
             World world = chunk.getWorld();
