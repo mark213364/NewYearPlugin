@@ -5,7 +5,7 @@ max-stack-size: 64
 custom-potions:
   firecracker:
     enabled: true
-    name: "§d§l✦ Хлопушка"
+    name: "§d§l[★] ✦ Хлопушка"
     material: SPLASH_POTION
     color: "F044A6"
     particles: true
@@ -27,8 +27,8 @@ custom-potions:
 
   paladin:
     enabled: true
-    name: "§a§l✦ Зелье Паладина"
-    material: POTION
+    name: "§a§l[★] ✦ Зелье Паладина"
+    material: SPLASH_POTION
     color: "49BDEB"
     particles: true
     lore:
@@ -49,8 +49,8 @@ custom-potions:
 
   anger:
     enabled: true
-    name: "§c§l✦ Зелье Гнева"
-    material: POTION
+    name: "§c§l[★] ✦ Зелье Гнева"
+    material: SPLASH_POTION
     color: "C52A35"
     particles: true
     lore:
@@ -67,8 +67,8 @@ custom-potions:
 
   holy_water:
     enabled: true
-    name: "§e§l✦ Святая вода"
-    material: POTION
+    name: "§e§l[★] ✦ Святая вода"
+    material: SPLASH_POTION
     color: "E5E8FF"
     particles: true
     lore:
@@ -85,8 +85,8 @@ custom-potions:
 
   assassin:
     enabled: true
-    name: "§5§l✦ Зелье Ассасина"
-    material: POTION
+    name: "§5§l[★] ✦ Зелье Ассасина"
+    material: SPLASH_POTION
     color: "3D237F"
     particles: true
     lore:
@@ -108,8 +108,8 @@ custom-potions:
 
   ramashin:
     enabled: true
-    name: "§e§l✦ Зелье Рамашин"
-    material: POTION
+    name: "§e§l[★] ✦ Зелье Рамашин"
+    material: SPLASH_POTION
     color: "36A66A"
     particles: true
     lore:
@@ -130,8 +130,8 @@ custom-potions:
 
   sleeping:
     enabled: true
-    name: "§5§l✦ Снотворное"
-    material: POTION
+    name: "§5§l[★] ✦ Снотворное"
+    material: SPLASH_POTION
     color: "273A9B"
     particles: true
     lore:
