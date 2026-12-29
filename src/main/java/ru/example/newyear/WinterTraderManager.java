@@ -41,6 +41,8 @@ public final class WinterTraderManager implements Listener {
     private final List<Villager> activeTraders = new ArrayList<>();
     private BukkitTask spawnTask;
     private BukkitTask expiryTask;
+    // Один и тот же ассортимент используется при каждом открытии лавки текущего торговца.
+    private List<Offer> activeOffers;
 
     private record Offer(Supplier<ItemStack> item, long price) { }
 
@@ -91,6 +93,7 @@ public final class WinterTraderManager implements Listener {
                     continue;
                 }
                 if (!activeTraders.contains(villager)) activeTraders.add(villager);
+        if (activeOffers == null) rollActiveOffers();
                 if (expiryTask == null) {
                     Villager restored = villager;
                     expiryTask = Bukkit.getScheduler().runTaskLater(plugin,
@@ -129,6 +132,7 @@ public final class WinterTraderManager implements Listener {
         if (expiryTask != null) expiryTask.cancel();
         expiryTask = null;
         boolean removed = false;
+        activeOffers = null;
         for (Villager villager : new ArrayList<>(activeTraders)) {
             if (villager.isValid()) {
                 removeTrader(villager, true);
@@ -160,6 +164,7 @@ public final class WinterTraderManager implements Listener {
         villager.getPersistentDataContainer().set(traderKey, PersistentDataType.BYTE, (byte) 1);
         villager.getPersistentDataContainer().set(traderSpawnedAtKey, PersistentDataType.LONG, System.currentTimeMillis());
         activeTraders.add(villager);
+        rollActiveOffers();
 
         Bukkit.broadcastMessage("§b❄ §fВ мире появился §bЗимний торговец§f! Координаты: §e" + location.getWorld().getName() + " " + location.getBlockX() + " " + location.getBlockY() + " " + location.getBlockZ());
         long lifetime = Math.max(1, plugin.getConfigManager().getSettings().getLong("winter-trader.lifetime-minutes", 15));
@@ -216,11 +221,18 @@ public final class WinterTraderManager implements Listener {
         event.getPlayer().openInventory(createShop());
     }
 
-    private Inventory createShop() {
-        TraderHolder holder = new TraderHolder();
+    private void rollActiveOffers() {
         List<Offer> stock = createStock();
         Collections.shuffle(stock);
         int count = ThreadLocalRandom.current().nextInt(10, 13);
+        activeOffers = new ArrayList<>(stock.subList(0, Math.min(count, stock.size())));
+    }
+
+    private Inventory createShop() {
+        if (activeOffers == null) rollActiveOffers();
+        TraderHolder holder = new TraderHolder();
+        List<Offer> stock = activeOffers;
+        int count = stock.size();
         for (int i = 0; i < count; i++) {
             int slot = OFFER_SLOTS[i];
             Offer offer = stock.get(i);
@@ -328,6 +340,7 @@ public final class WinterTraderManager implements Listener {
         if (entity == null || !entity.isValid()) return;
         entity.remove();
         activeTraders.remove(entity);
+        if (activeTraders.stream().noneMatch(Villager::isValid)) activeOffers = null;
         if (announce) Bukkit.broadcastMessage("§7❄ Зимний торговец покинул мир.");
     }
 
