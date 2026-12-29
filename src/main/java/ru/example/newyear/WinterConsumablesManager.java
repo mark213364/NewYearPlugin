@@ -53,18 +53,18 @@ public final class WinterConsumablesManager implements Listener {
         List<String> lore;
         switch (id.toLowerCase()) {
             case ICE_TRAP -> {
-                material = Material.BLUE_ICE;
-                name = "§b§lЛедяная ловушка";
+                material = Material.IRON_INGOT;
+                name = "§b§l[★] Ледяная ловушка";
                 lore = List.of("§7Расходник • PvP-трапка", "§fПКМ — заключить себя в ледяную клетку", "§8Ледяная клетка существует 15 секунд");
             }
             case NORTH_WIND -> {
                 material = Material.ECHO_SHARD;
-                name = "§b§lАура северного ветра";
+                name = "§b§l[★] Аура северного ветра";
                 lore = List.of("§7Расходник • Защитная аура", "§fПКМ — усилить себя и оттолкнуть врагов", "§8Скорость и сопротивление • 8 секунд");
             }
             case SNOW_WALL -> {
                 material = Material.SNOW_BLOCK;
-                name = "§f§lСнежная стена";
+                name = "§f§l[★] Снежная стена";
                 lore = List.of("§7Расходник • Защитное сооружение", "§fПКМ — возвести стену перед собой", "§8Ширина 5 блоков • Высота 3 блока • 8 секунд");
             }
             default -> { return null; }
