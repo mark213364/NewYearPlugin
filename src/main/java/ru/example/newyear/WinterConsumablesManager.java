@@ -67,7 +67,7 @@ public final class WinterConsumablesManager implements Listener {
             case SNOW_WALL -> {
                 material = Material.SNOW_BLOCK;
                 name = "§f§l[★] Снежная стена";
-                lore = List.of("§7Расходник • Защитное сооружение", "§fПКМ — возвести стену перед собой", "§8Ширина 5 блоков • Высота 3 блока • 8 секунд");
+                lore = List.of("§7Расходник • Защитное сооружение", "§fПКМ — стена перед вами на расстоянии 3 блоков", "§fСмотрите прямо — вертикальная стена (15 сек.)", "§fСмотрите вверх/вниз — горизонтальная (30 сек.)");
             }
             default -> { return null; }
         }
@@ -233,41 +233,98 @@ public final class WinterConsumablesManager implements Listener {
     }
 
     private boolean useSnowWall(Player player, ItemStack held) {
-        Vector facing = player.getLocation().getDirection().setY(0);
-        if (facing.lengthSquared() < 0.01) return false;
-        facing.normalize();
-        Vector side = new Vector(-facing.getZ(), 0, facing.getX());
-        Location base = player.getLocation().add(facing.multiply(2.5)).getBlock().getLocation();
+        Location playerLocation = player.getLocation();
+        Vector look = playerLocation.getDirection().normalize();
+        boolean horizontal = Math.abs(look.getY()) >= 0.55;
+        boolean floor = horizontal && look.getY() < 0;
+
+        List<Location> targets = new ArrayList<>();
+        Location center;
+
+        if (horizontal) {
+            // При взгляде вниз стена ложится на пол, при взгляде вверх — под потолок.
+            center = playerLocation.clone().add(look.clone().multiply(3.0));
+            int planeY = floor
+                    ? playerLocation.getBlockY() - 1
+                    : playerLocation.getBlockY() + 3;
+            int centerX = center.getBlockX();
+            int centerZ = center.getBlockZ();
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    targets.add(new Location(player.getWorld(), centerX + x, planeY, centerZ + z));
+                }
+            }
+        } else {
+            // Вертикальная стена: 5 блоков в ширину и 3 в высоту.
+            Vector forward = new Vector(look.getX(), 0, look.getZ());
+            if (forward.lengthSquared() < 0.001) {
+                forward = new Vector(0, 0, 1);
+            }
+            forward.normalize();
+            Vector side = new Vector(-forward.getZ(), 0, forward.getX());
+            center = playerLocation.clone().add(forward.multiply(3.0));
+            Location base = center.getBlock().getLocation();
+            for (int width = -2; width <= 2; width++) {
+                for (int height = 0; height < 3; height++) {
+                    targets.add(base.clone().add(side.getX() * width, height, side.getZ() * width).getBlock().getLocation());
+                }
+            }
+        }
+
         List<Location> placed = new ArrayList<>();
         ItemStack blockItem = new ItemStack(Material.SNOW_BLOCK);
-        for (int width = -2; width <= 2; width++) {
-            for (int height = 0; height < 3; height++) {
-                Block block = base.clone().add(side.getX() * width, height, side.getZ() * width).getBlock();
-                if (!block.getType().isAir()) continue;
-                BlockState previous = block.getState();
-                BlockPlaceEvent placeEvent = new BlockPlaceEvent(block, previous, block.getRelative(0, -1, 0),
-                        blockItem, player, true, EquipmentSlot.HAND);
-                Bukkit.getPluginManager().callEvent(placeEvent);
-                if (placeEvent.isCancelled()) continue;
-                block.setType(Material.SNOW_BLOCK, false);
-                placed.add(block.getLocation());
-                temporaryWallBlocks.add(block.getLocation());
-            }
+        for (Location target : targets) {
+            Block block = target.getBlock();
+            if (!block.getType().isAir()) continue;
+
+            BlockState previous = block.getState();
+            BlockPlaceEvent placeEvent = new BlockPlaceEvent(block, previous, block.getRelative(0, -1, 0),
+                    blockItem, player, true, EquipmentSlot.HAND);
+            Bukkit.getPluginManager().callEvent(placeEvent);
+            if (placeEvent.isCancelled()) continue;
+
+            block.setType(Material.SNOW_BLOCK, false);
+            Location placedLocation = block.getLocation();
+            placed.add(placedLocation);
+            temporaryWallBlocks.add(placedLocation);
         }
+
         if (placed.isEmpty()) {
-            player.sendMessage("§cПеред вами нет места для снежной стены.");
+            player.sendMessage("§cРядом нет свободного места для снежной стены.");
             return false;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            for (Location location : placed) {
+
+        Location effectCenter = placed.get(placed.size() / 2).clone().add(0.5, 0.5, 0.5);
+        effectCenter.getWorld().spawnParticle(Particle.SNOWFLAKE, effectCenter, horizontal ? 110 : 85,
+                2.2, horizontal ? 0.35 : 1.4, 2.2, 0.08);
+        effectCenter.getWorld().spawnParticle(Particle.CLOUD, effectCenter, 24, 1.5, 0.8, 1.5, 0.04);
+        effectCenter.getWorld().playSound(effectCenter, Sound.BLOCK_SNOW_PLACE, 1.5f, horizontal ? 1.15f : 0.85f);
+
+        long lifetime = horizontal ? 600L : 300L;
+        String orientation = floor ? "на полу" : (horizontal ? "над вами" : "вертикально");
+        player.sendMessage(horizontal
+                ? "§f❄ Горизонтальная снежная стена возведена " + orientation + " на 30 секунд!"
+                : "§f❄ Вертикальная снежная стена возведена на 15 секунд!");
+
+        // Исчезновение волной: блоки пропадают по очереди с облачком снежной крошки.
+        for (int i = 0; i < placed.size(); i++) {
+            Location location = placed.get(i);
+            long delay = lifetime + (i / 5L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 Block block = location.getBlock();
                 temporaryWallBlocks.remove(location);
-                if (block.getType() == Material.SNOW_BLOCK) block.setType(Material.AIR, false);
-            }
-        }, 160L);
-        base.getWorld().spawnParticle(Particle.SNOWFLAKE, base.clone().add(0, 1, 0), 70, 2.5, 1.5, 0.5, 0.05);
-        base.getWorld().playSound(base, Sound.BLOCK_SNOW_PLACE, 1.4f, 0.8f);
-        player.sendMessage("§f❄ Снежная стена возведена на 8 секунд!");
+                if (block.getType() != Material.SNOW_BLOCK) return;
+                Location particlePoint = location.clone().add(0.5, 0.5, 0.5);
+                particlePoint.getWorld().spawnParticle(Particle.BLOCK, particlePoint, 10,
+                        0.22, 0.22, 0.22, 0.12, Material.SNOW_BLOCK.createBlockData());
+                particlePoint.getWorld().spawnParticle(Particle.SNOWFLAKE, particlePoint, 7,
+                        0.28, 0.28, 0.28, 0.035);
+                particlePoint.getWorld().spawnParticle(Particle.CLOUD, particlePoint, 3,
+                        0.18, 0.18, 0.18, 0.025);
+                block.setType(Material.AIR, false);
+                particlePoint.getWorld().playSound(particlePoint, Sound.BLOCK_SNOW_BREAK, 0.35f, 1.25f);
+            }, delay);
+        }
         return true;
     }
 
