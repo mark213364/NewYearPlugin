@@ -43,6 +43,7 @@ public class TreasureHuntManager {
     private final NewYearPlugin plugin;
     private final NamespacedKey treasureChestKey;
     private final NamespacedKey spawnerItemKey;
+    private final TreasureGuardianManager guardianManager;
     private BukkitTask scheduleTask;
     private BukkitTask expiryTask;
     private BukkitTask particleTask;
@@ -68,6 +69,7 @@ public class TreasureHuntManager {
         this.plugin = plugin;
         this.treasureChestKey = new NamespacedKey(plugin, "treasure_hunt_chest");
         this.spawnerItemKey = new NamespacedKey(plugin, "treasure_spawner_type");
+        this.guardianManager = new TreasureGuardianManager(plugin);
         this.stateFile = new File(plugin.getDataFolder(), "treasure-hunt-state.yml");
         this.savedState = YamlConfiguration.loadConfiguration(stateFile);
     }
@@ -188,6 +190,7 @@ public class TreasureHuntManager {
         });
         activeChest = activeChests.get(0).clone();
         openingCompleted = false;
+        guardianManager.spawn(activeCenter, eventRarity);
         openingDurationMillis = openingDurationForRarity();
         startChestEffects();
 
@@ -902,6 +905,7 @@ public class TreasureHuntManager {
             openedChestTask = null;
         }
         removeRareHuntLandmark();
+        guardianManager.clear();
         for (Location location : new ArrayList<>(activeChests)) {
             Block block = location.getBlock();
             if (isTreasureChest(block)) block.setType(Material.AIR, false);
@@ -940,6 +944,7 @@ public class TreasureHuntManager {
     public void shutdown() {
         stopSchedule();
         saveEventState();
+        guardianManager.clear();
         cancelParticleTask();
         cancelExpiry();
         if (openingTask != null) { openingTask.cancel(); openingTask = null; }
@@ -1044,6 +1049,7 @@ public class TreasureHuntManager {
             randomizeLootSlots();
         }
         eventRarity = savedState.getString("event-rarity", "common");
+        guardianManager.spawn(activeCenter, eventRarity);
         openingDurationMillis = openingDurationForRarity();
         expiryAtMillis = savedState.getLong("expiry-at", 0L);
         openingCompleted = savedState.getBoolean("opening-completed", false);
