@@ -112,7 +112,7 @@ public final class WinterConsumablesManager implements Listener {
                 return;
             }
             plugin.getNewYearPassManager().setPremium(player.getUniqueId(), true);
-            consume(player, held);
+            consume(player, held, hand);
             player.sendMessage("§6✦ §aПремиум-доступ к новогоднему пропуску активирован!");
             return;
         }
@@ -134,7 +134,7 @@ public final class WinterConsumablesManager implements Listener {
         };
         if (!used) return;
         setCooldown(player, id);
-        consume(player, held);
+        consume(player, held, hand);
     }
 
 
