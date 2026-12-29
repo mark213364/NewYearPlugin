@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import ru.example.newyear.NewYearPlugin;
+import ru.example.newyear.util.GuiStyle;
 import ru.example.newyear.util.TextUtil;
 
 import java.util.List;
@@ -39,6 +40,7 @@ public class ExchangeGUI {
 
     public void open(Player p) {
         Inventory inv = Bukkit.createInventory(null, size, title);
+        GuiStyle.fill(inv);
         openInventories.add(inv);
 
         String mode = getMode(p);
