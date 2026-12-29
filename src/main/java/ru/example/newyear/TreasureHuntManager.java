@@ -795,13 +795,13 @@ public class TreasureHuntManager {
         List<ItemStack> items = new ArrayList<>();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
-            if (item != null && !item.getType().isAir() && item.getType() != Material.BLACK_STAINED_GLASS_PANE && item.getType() != Material.LIGHT_BLUE_STAINED_GLASS_PANE) items.add(item.clone());
+            if (item != null && !item.getType().isAir() && item.getType() != Material.BLACK_STAINED_GLASS_PANE && item.getType() != Material.LIGHT_BLUE_STAINED_GLASS_PANE && item.getType() != Material.BLUE_STAINED_GLASS_PANE && item.getType() != Material.GRAY_STAINED_GLASS_PANE) items.add(item.clone());
         }
         inventory.clear();
-        ItemStack border = new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS_PANE);
+        ItemStack border = new ItemStack(Material.BLUE_STAINED_GLASS_PANE);
         ItemMeta borderMeta = border.getItemMeta();
         if (borderMeta != null) { borderMeta.setDisplayName(" "); border.setItemMeta(borderMeta); }
-        ItemStack filler = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         ItemMeta fillerMeta = filler.getItemMeta();
         if (fillerMeta != null) { fillerMeta.setDisplayName(" "); filler.setItemMeta(fillerMeta); }
         for (int slot = 0; slot < 54; slot++) {
