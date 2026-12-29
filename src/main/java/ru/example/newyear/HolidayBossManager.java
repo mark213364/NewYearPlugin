@@ -433,13 +433,7 @@ public class HolidayBossManager implements Listener {
         Item dropped = origin.getWorld().dropItem(dropLocation, stack);
         dropped.setPickupDelay(10);
 
-        String displayName;
-        if (stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()) {
-            displayName = stack.getItemMeta().getDisplayName();
-        } else {
-            displayName = ru.example.newyear.util.ItemNames.russian(stack.getType());
-        }
-        dropped.setCustomName("§e" + displayName);
+        dropped.setCustomName(ru.example.newyear.util.ItemNames.dropName(stack));
         dropped.setCustomNameVisible(true);
 
         double angle = java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
