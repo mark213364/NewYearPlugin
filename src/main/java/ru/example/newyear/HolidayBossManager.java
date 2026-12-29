@@ -363,7 +363,7 @@ public class HolidayBossManager implements Listener {
     private void dropBossLoot(Location location, String rarity) {
         if (location.getWorld() == null) return;
         var settings = plugin.getConfigManager().getSettings();
-        String rarityPath = "grinch.rarities." + rarity;
+        String rarityPath = "holiday-bosses.rarities." + rarity;
         int min = Math.max(1, settings.getInt(rarityPath + ".loot-rolls-min", 2));
         int max = Math.max(min, settings.getInt(rarityPath + ".loot-rolls-max", 3));
         int rolls = java.util.concurrent.ThreadLocalRandom.current().nextInt(min, max + 1);
