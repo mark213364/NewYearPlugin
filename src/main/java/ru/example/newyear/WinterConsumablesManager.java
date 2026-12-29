@@ -148,13 +148,11 @@ public final class WinterConsumablesManager implements Listener {
                     boolean floorOrRoof = y == -1 || y == 3;
                     if (!wall && !floorOrRoof) continue;
 
-                    // Четыре отверстия 1x1: по одному в центре каждой стены,
-                    // на нижнем ряду стен (не выше уровня пола игрока).
+                    // По два отверстия 1x1 у обоих углов каждой стены,
+                    // на самом нижнем ряду стен.
                     boolean floorExit = y == 0
-                            && ((z == -2 && x == -1)
-                            || (z == 1 && x == 0)
-                            || (x == -2 && z == -1)
-                            || (x == 1 && z == 0));
+                            && ((Math.abs(z) == 2 && (x == -1 || x == 0))
+                            || ((x == -2 || x == 1) && (z == -1 || z == 0)));
                     if (floorExit) continue;
 
                     structure.add(feet.clone().add(x, y, z).getBlock().getLocation());
