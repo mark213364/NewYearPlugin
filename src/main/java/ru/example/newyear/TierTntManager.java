@@ -22,17 +22,34 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.io.File;
+import java.io.IOException;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 public final class TierTntManager implements Listener {
     private final NewYearPlugin plugin;
     private final NamespacedKey itemTierKey;
     private final NamespacedKey entityTierKey;
     private final Map<String, String> placedTnt = new HashMap<>();
+    private final File placedTntFile;
+    private final YamlConfiguration placedTntData;
 
     public TierTntManager(NewYearPlugin plugin) {
         this.plugin = plugin;
         this.itemTierKey = new NamespacedKey(plugin, "tier_tnt_item");
         this.entityTierKey = new NamespacedKey(plugin, "tier_tnt_entity");
+        this.placedTntFile = new File(plugin.getDataFolder(), "tier-tnt.yml");
+        this.placedTntData = YamlConfiguration.loadConfiguration(placedTntFile);
+        for (String encoded : placedTntData.getStringList("placed")) {
+            String[] parts = encoded.split(",", 5);
+            if (parts.length == 5 && (parts[4].equals("white") || parts[4].equals("black"))) {
+                try {
+                    UUID.fromString(parts[0]);
+                    Integer.parseInt(parts[1]); Integer.parseInt(parts[2]); Integer.parseInt(parts[3]);
+                    placedTnt.put(parts[0] + ":" + parts[1] + ":" + parts[2] + ":" + parts[3], parts[4]);
+                } catch (IllegalArgumentException ignored) { }
+            }
+        }
     }
 
     public ItemStack createItem(String tier, int amount) {
@@ -55,12 +72,15 @@ public final class TierTntManager implements Listener {
         ItemMeta meta = event.getItemInHand().getItemMeta();
         if (meta == null) return;
         String tier = meta.getPersistentDataContainer().get(itemTierKey, PersistentDataType.STRING);
-        if (tier != null) placedTnt.put(key(event.getBlockPlaced()), tier);
+        if (tier != null) {
+            placedTnt.put(key(event.getBlockPlaced()), tier);
+            savePlacedTnt();
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        placedTnt.remove(key(event.getBlock()));
+        if (placedTnt.remove(key(event.getBlock())) != null) savePlacedTnt();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -110,7 +130,7 @@ public final class TierTntManager implements Listener {
         }
     }
 
-    private String key(Block block) {
+    private void savePlacedTnt() {\n        java.util.List<String> entries = new java.util.ArrayList<>();\n        for (Map.Entry<String, String> entry : placedTnt.entrySet()) {\n            String[] parts = entry.getKey().split(":", 4);\n            if (parts.length == 4) entries.add(String.join(",", parts) + "," + entry.getValue());\n        }\n        placedTntData.set("placed", entries);\n        try {\n            if (!plugin.getDataFolder().exists()) plugin.getDataFolder().mkdirs();\n            placedTntData.save(placedTntFile);\n        } catch (IOException ex) {\n            plugin.getLogger().severe("Не удалось сохранить особый TNT: " + ex.getMessage());\n        }\n    }\n\n    private String key(Block block) {
         return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
     }
 }
