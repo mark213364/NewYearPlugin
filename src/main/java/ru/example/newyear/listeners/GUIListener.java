@@ -108,6 +108,20 @@ public class GUIListener implements Listener {
     public void onGoldenGiftUse(PlayerInteractEvent event) {
         if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
                 || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
+        if (plugin.getNewYearPassManager().isPremiumAccessItem(event.getItem())) {
+            event.setCancelled(true);
+            Player player = event.getPlayer();
+            if (plugin.getNewYearPassManager().isPremium(player.getUniqueId())) {
+                player.sendMessage("§cПремиум-доступ к пропуску уже открыт.");
+                return;
+            }
+            plugin.getNewYearPassManager().setPremium(player.getUniqueId(), true);
+            org.bukkit.inventory.ItemStack hand = event.getItem();
+            if (hand.getAmount() <= 1) player.getInventory().setItemInMainHand(null);
+            else hand.setAmount(hand.getAmount() - 1);
+            player.sendMessage("§6✦ §aПремиум-ветка новогоднего пропуска успешно открыта!");
+            return;
+        }
         if (!plugin.getGoldenGiftManager().isGift(event.getItem())) return;
         event.setCancelled(true);
         plugin.getGoldenRouletteGUI().open(event.getPlayer());
@@ -131,6 +145,14 @@ public class GUIListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onGoldenGiftCraft(CraftItemEvent event) {
         if (containsGoldenGift(event.getInventory().getMatrix())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPremiumAccessPlace(BlockPlaceEvent event) {
+        if (plugin.getNewYearPassManager().isPremiumAccessItem(event.getItemInHand())) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cПредмет «ПРЕМИУМ ДОСТУП» нельзя поставить.");
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
