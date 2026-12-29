@@ -8,6 +8,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitTask;
 import ru.example.newyear.NewYearPlugin;
+import ru.example.newyear.util.GuiStyle;
 import ru.example.newyear.NewYearPassManager;
 import ru.example.newyear.util.TextUtil;
 
@@ -41,6 +42,7 @@ public class HubGUI {
     public void openMain(Player player) {
         Inventory inv = Bukkit.createInventory(null, 54, TextUtil.gradient("✦ Зимний хаб ✦"));
         register(inv, "main");
+        GuiStyle.fill(inv);
         Material[] panes = {Material.LIGHT_BLUE_STAINED_GLASS_PANE, Material.WHITE_STAINED_GLASS_PANE};
         for (int i = 0; i < 54; i++) {
             if (i < 9 || i > 44 || i % 9 == 0 || i % 9 == 8) inv.setItem(i, item(panes[0], "§b✦"));
@@ -84,6 +86,7 @@ public class HubGUI {
     public void openAchievements(Player player) {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Достижения");
         register(inv, "achievements");
+        GuiStyle.fill(inv);
         int slot = 10;
         for (String id : plugin.getProgressManager().getVisibleAchievementIds(player.getUniqueId())) {
             boolean done = plugin.getProgressManager().hasAchievement(player.getUniqueId(), id);
@@ -100,6 +103,7 @@ public class HubGUI {
     public void openPrestige(Player player) {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Выбор титула");
         register(inv, "prestige");
+        GuiStyle.fill(inv);
         var progress = plugin.getProgressManager();
         int prestige = progress.getPrestige(player.getUniqueId());
         inv.setItem(4, item(Material.GOLDEN_HELMET, "§6Престиж: §e" + prestige,
@@ -126,6 +130,7 @@ public class HubGUI {
     private void openPass(Player player, int requestedPage) {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Новогодний пропуск");
         register(inv, "pass");
+        GuiStyle.fill(inv);
         var pass = plugin.getNewYearPassManager();
         int maxPage = (NewYearPassManager.MAX_LEVEL - 1) / 21;
         int page = Math.max(0, Math.min(requestedPage, maxPage));
@@ -166,6 +171,7 @@ public class HubGUI {
     public void openRecords(Player player) {
         Inventory inv = Bukkit.createInventory(null, 54, "§0✧ Глобальные рекорды");
         register(inv, "records");
+        GuiStyle.fill(inv);
         fillTop(inv, "kills", 1, "§cТоп убийств", Material.IRON_SWORD);
         fillTop(inv, "grinch_kills", 3, "§2Топ Гринча", Material.SLIME_BALL);
         fillTop(inv, "treasures", 5, "§bТоп сокровищ", Material.CHEST);
@@ -190,6 +196,7 @@ public class HubGUI {
     public void openEvents(Player player) {
         Inventory inv = Bukkit.createInventory(null, 27, "§0✧ Новогодние события");
         register(inv, "events");
+        GuiStyle.fill(inv);
         inv.setItem(11, item(Material.SNOWBALL, "§bСнежный бой", "§7/ny snow join"));
         inv.setItem(13, item(Material.CHEST, "§eОхота за сокровищами", "§7Общий праздничный сундук"));
         inv.setItem(15, item(Material.SLIME_BALL, "§2Битва с Гринчем", "§7Следите за глобальным объявлением"));
