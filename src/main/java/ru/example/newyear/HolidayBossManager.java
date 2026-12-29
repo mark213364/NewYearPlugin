@@ -450,7 +450,6 @@ public class HolidayBossManager implements Listener {
                 verticalSpeed,
                 Math.sin(angle) * horizontalSpeed
         ));
-        }
     }
 
     private void give(Player player, ItemStack item) {
