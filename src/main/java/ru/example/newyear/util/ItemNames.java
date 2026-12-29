@@ -10,10 +10,12 @@ public final class ItemNames {
 
     public static String dropName(ItemStack item) {
         if (item == null || item.getType().isAir()) return "§6✦ §fПредмет";
-        String name = item.hasItemMeta() && item.getItemMeta().hasDisplayName()
-                ? item.getItemMeta().getDisplayName()
-                : russian(item.getType());
-        return "§6✦ §f" + name;
+        if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
+            // Preserve the item's own color palette; only prepend the neutral gold star.
+            return "§6✦ §r" + item.getItemMeta().getDisplayName();
+        }
+        // Keep the existing yellow fallback style for ordinary vanilla drops.
+        return "§6✦ §e" + russian(item.getType());
     }
 
     public static String russian(Material material) {
