@@ -18,6 +18,18 @@ commands:
     description: Валюта Снегокоины
     aliases: [sc]
     permission: newyear.use
+  ec:
+    description: Персональный расширяемый эндер-сундук
+    permission: newyear.use
+  sethome:
+    description: Сохранить точку дома
+    permission: newyear.use
+  home:
+    description: Телепортироваться домой
+    permission: newyear.use
+  delhome:
+    description: Удалить точку дома
+    permission: newyear.use
 
 permissions:
   newyear.use:
