@@ -51,6 +51,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
     private final Map<UUID, UUID> incomingRequests = new HashMap<>();
     private final Map<UUID, UUID> outgoingRequests = new HashMap<>();
     private final Map<Inventory, UUID> nickEditors = new HashMap<>();
+    private final Map<UUID, String> nickOriginals = new HashMap<>();
     private record EnderSession(UUID owner, int page, int unlockedOnPage) { }
     private record NickColor(String id, ChatColor color, Material material, String display) { }
     private static final List<NickColor> NICK_COLORS = List.of(
@@ -296,6 +297,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
     private void openNickEditor(Player player) {
         Inventory inventory = Bukkit.createInventory(null, 54, "§3✦ Оформление ника");
         nickEditors.put(inventory, player.getUniqueId());
+        nickOriginals.put(player.getUniqueId(), serializeNickStyle(player.getUniqueId()));
         renderNickEditor(player, inventory);
         player.openInventory(inventory);
     }
@@ -383,7 +385,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
             return;
         } else if (slot == 49) {
             String current = serializeNickStyle(owner);
-            String previous = data.getString(root + "purchased", "");
+            String previous = data.getString(root + "purchased", "white:false:false:false:false");
             if (current.equals(previous)) {
                 player.sendMessage("§eУ вас уже сохранено такое оформление.");
                 return;
@@ -399,6 +401,7 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
                 player.sendMessage("§cНе удалось сохранить оформление. Снегокоины возвращены.");
                 return;
             }
+            nickOriginals.put(owner, current);
             applyNickname(player);
             player.sendMessage("§a✦ Оформление ника сохранено за §b5 000 ❄§a.");
             renderNickEditor(player, top);
@@ -412,7 +415,17 @@ public final class PlayerUtilityManager implements Listener, CommandExecutor, Ta
 
     @EventHandler
     public void onNickEditorClose(InventoryCloseEvent event) {
-        nickEditors.remove(event.getInventory());
+        UUID owner = nickEditors.remove(event.getInventory());
+        if (owner == null) return;
+        String original = nickOriginals.remove(owner);
+        if (original == null) return;
+        String[] parts = original.split(":");
+        String root = "nick-style." + owner + ".";
+        data.set(root + "color", parts[0]);
+        data.set(root + "bold", Boolean.parseBoolean(parts[1]));
+        data.set(root + "italic", Boolean.parseBoolean(parts[2]));
+        data.set(root + "underlined", Boolean.parseBoolean(parts[3]));
+        data.set(root + "strikethrough", Boolean.parseBoolean(parts[4]));
     }
 
     private String serializeNickStyle(UUID uuid) {
