@@ -41,6 +41,8 @@ public final class WinterConsumablesManager implements Listener {
     private final Set<Location> temporaryWallBlocks = new HashSet<>();
     private final Map<Location, BlockState> iceTrapOriginals = new LinkedHashMap<>();
     private final Set<Location> iceTrapBlocks = new HashSet<>();
+    private static final long CONSUMABLE_COOLDOWN_MILLIS = 30_000L;
+    private final Map<java.util.UUID, Map<String, Long>> consumableCooldowns = new java.util.HashMap<>();
 
     public WinterConsumablesManager(NewYearPlugin plugin) {
         this.plugin = plugin;
@@ -94,6 +96,11 @@ public final class WinterConsumablesManager implements Listener {
         if (id == null) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
+        long remaining = getCooldownRemaining(player, id);
+        if (remaining > 0L) {
+            player.sendMessage("§cПредмет перезаряжается! Подождите §f" + ((remaining + 999L) / 1000L) + " сек.");
+            return;
+        }
         boolean used = switch (id) {
             case ICE_TRAP -> useIceTrap(player);
             case NORTH_WIND -> useNorthWind(player);
@@ -101,7 +108,28 @@ public final class WinterConsumablesManager implements Listener {
             default -> false;
         };
         if (!used) return;
+        setCooldown(player, id);
         consume(player, held);
+    }
+
+
+    private long getCooldownRemaining(Player player, String id) {
+        Map<String, Long> playerCooldowns = consumableCooldowns.get(player.getUniqueId());
+        if (playerCooldowns == null) return 0L;
+        Long expiry = playerCooldowns.get(id);
+        if (expiry == null) return 0L;
+        long remaining = expiry - System.currentTimeMillis();
+        if (remaining <= 0L) {
+            playerCooldowns.remove(id);
+            if (playerCooldowns.isEmpty()) consumableCooldowns.remove(player.getUniqueId());
+            return 0L;
+        }
+        return remaining;
+    }
+
+    private void setCooldown(Player player, String id) {
+        consumableCooldowns.computeIfAbsent(player.getUniqueId(), key -> new java.util.HashMap<>())
+                .put(id, System.currentTimeMillis() + CONSUMABLE_COOLDOWN_MILLIS);
     }
 
     private boolean useIceTrap(Player player) {
