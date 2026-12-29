@@ -86,10 +86,10 @@ public final class WinterConsumablesManager implements Listener {
                 && item.getItemMeta().getPersistentDataContainer().has(itemKey, PersistentDataType.STRING);
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = false)
     public void onUse(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
-        // Расходники срабатывают только при ПКМ по воздуху.
+        // Срабатываем по ПКМ в воздух; не пропускаем событие, даже если другой плагин его отменил.
         if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR) return;
         ItemStack held = event.getItem();
         if (!isConsumable(held)) return;
