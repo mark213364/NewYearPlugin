@@ -93,6 +93,7 @@ public final class AdminItemsGUI {
         items.add(plugin.getWinterConsumablesManager().createItem(ru.example.newyear.WinterConsumablesManager.SNOW_WALL));
         items.add(plugin.getTierTntManager().createItem("white", 1));
         items.add(plugin.getTierTntManager().createItem("black", 1));
+        items.add(plugin.getNewYearPassManager().createPremiumAccessItem());
 
         // Подарки и предметы новогоднего хаба.
         items.add(plugin.getGiftManager().createGift());
