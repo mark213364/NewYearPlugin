@@ -26,3 +26,6 @@ permissions:
     default: op
     children:
       newyear.use: true
+  newyear.combat.bypass:
+    description: Обход PvP-блокировки команд и наказания за выход из боя
+    default: op
