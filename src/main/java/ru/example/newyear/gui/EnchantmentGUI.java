@@ -7,6 +7,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import ru.example.newyear.CustomEnchantmentManager;
+import ru.example.newyear.util.GuiStyle;
 import ru.example.newyear.NewYearPlugin;
 import ru.example.newyear.util.TextUtil;
 
@@ -91,6 +92,7 @@ public class EnchantmentGUI {
         int pageCount = Math.max(1, (all.size() + SLOTS.length - 1) / SLOTS.length);
         int pageIndex = Math.max(0, Math.min(pageCount - 1, pageNumber));
         Inventory inv = Bukkit.createInventory(null, 54, TextUtil.gradient("✦ Книга зачарований ✦", 0x55E7FF, 0xA56BFF));
+        GuiStyle.fill(inv);
         List<Entry> pageEntries = new ArrayList<>();
         int start = pageIndex * SLOTS.length;
         for (int i = 0; i < SLOTS.length && start + i < all.size(); i++) {
