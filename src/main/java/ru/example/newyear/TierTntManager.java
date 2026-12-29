@@ -130,7 +130,22 @@ public final class TierTntManager implements Listener {
         }
     }
 
-    private void savePlacedTnt() {\n        java.util.List<String> entries = new java.util.ArrayList<>();\n        for (Map.Entry<String, String> entry : placedTnt.entrySet()) {\n            String[] parts = entry.getKey().split(":", 4);\n            if (parts.length == 4) entries.add(String.join(",", parts) + "," + entry.getValue());\n        }\n        placedTntData.set("placed", entries);\n        try {\n            if (!plugin.getDataFolder().exists()) plugin.getDataFolder().mkdirs();\n            placedTntData.save(placedTntFile);\n        } catch (IOException ex) {\n            plugin.getLogger().severe("Не удалось сохранить особый TNT: " + ex.getMessage());\n        }\n    }\n\n    private String key(Block block) {
+    private void savePlacedTnt() {
+        java.util.List<String> entries = new java.util.ArrayList<>();
+        for (Map.Entry<String, String> entry : placedTnt.entrySet()) {
+            String[] parts = entry.getKey().split(":", 4);
+            if (parts.length == 4) entries.add(String.join(",", parts) + "," + entry.getValue());
+        }
+        placedTntData.set("placed", entries);
+        try {
+            if (!plugin.getDataFolder().exists()) plugin.getDataFolder().mkdirs();
+            placedTntData.save(placedTntFile);
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Не удалось сохранить особый TNT: " + ex.getMessage());
+        }
+    }
+
+    private String key(Block block) {
         return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
     }
 }
