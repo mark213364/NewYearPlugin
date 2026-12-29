@@ -419,7 +419,37 @@ public class HolidayBossManager implements Listener {
                 case "winter-consumable" -> plugin.getWinterConsumablesManager().createItem(settings.getString(selected + ".item-id", ""));
                 default -> material == null || material.isAir() ? null : new ItemStack(material, Math.min(amount, material.getMaxStackSize()));
             };
-            if (item != null && item.getType() != Material.BARRIER) location.getWorld().dropItemNaturally(location, item);
+            if (item != null && item.getType() != Material.BARRIER) launchBossLoot(location, item);
+        }
+    }
+
+    /**
+     * Throws each boss reward away from the boss and displays its name above the dropped item.
+     */
+    private void launchBossLoot(Location origin, ItemStack stack) {
+        if (origin.getWorld() == null || stack == null || stack.getType().isAir()) return;
+
+        Location dropLocation = origin.clone().add(0.0, 0.8, 0.0);
+        Item dropped = origin.getWorld().dropItem(dropLocation, stack);
+        dropped.setPickupDelay(10);
+
+        String displayName;
+        if (stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()) {
+            displayName = stack.getItemMeta().getDisplayName();
+        } else {
+            displayName = stack.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        }
+        dropped.setCustomName("§e" + displayName);
+        dropped.setCustomNameVisible(true);
+
+        double angle = java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
+        double horizontalSpeed = java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.65, 0.86);
+        double verticalSpeed = java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.42, 0.53);
+        dropped.setVelocity(new Vector(
+                Math.cos(angle) * horizontalSpeed,
+                verticalSpeed,
+                Math.sin(angle) * horizontalSpeed
+        ));
         }
     }
 
