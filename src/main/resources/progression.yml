@@ -1,0 +1,220 @@
+# Настройки плагина. Изменения применяются после /ny reload.
+
+artifacts:
+  definitions:
+    athena:
+      name: "Сфера Афина"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        MOVEMENT_SPEED: 0.15
+        ATTACK_SPEED: 0.15
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: -2
+    abanta:
+      name: "Сфера Абанты"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        LUCK: 1
+        MAX_HEALTH: 2
+    skifa:
+      name: "Сфера Скифа"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        MOVEMENT_SPEED: 0.1
+        ATTACK_SPEED: 0.1
+        ARMOR: -2
+    iaso:
+      name: "Сфера Иасо"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 1
+        ARMOR_TOUGHNESS: 1
+    epiona:
+      name: "Сфера Эпиона"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        ARMOR: -2
+    sorana:
+      name: "Сфера Сорана"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: 2
+        ARMOR: -3
+    filona:
+      name: "Сфера Филона"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        MAX_HEALTH: 2
+        ATTACK_SPEED: 0.2
+    panakeia:
+      name: "Сфера Панакея"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 4
+        MAX_HEALTH: -2
+    magma:
+      name: "Сфера Магмы"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 3
+        ARMOR_TOUGHNESS: 3
+        MOVEMENT_SPEED: -0.1
+    theurgy:
+      name: "Сфера Теургия"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 4
+        MAX_HEALTH: 4
+        ATTACK_SPEED: -0.15
+    healer:
+      name: "Талисман Лекаря"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        MAX_HEALTH: 6
+        ARMOR: -4
+    manes:
+      name: "Талисман Манеса"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_SPEED: 0.3
+        ATTACK_DAMAGE: -2
+    krait:
+      name: "Талисман Крайта"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        ARMOR: 2
+        ARMOR_TOUGHNESS: 2
+        ATTACK_SPEED: -0.25
+    hephaestus:
+      name: "Талисман Гефеста"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: 2
+        ATTACK_SPEED: 0.2
+        MOVEMENT_SPEED: -0.5
+    fugu:
+      name: "Талисман Фугу"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 6
+        MAX_HEALTH: -2
+        ARMOR: -4
+        ARMOR_TOUGHNESS: -4
+    aegis:
+      name: "Талисман Эгида"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 2
+        ARMOR_TOUGHNESS: 2
+    dionysus:
+      name: "Талисман Диониса"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 2
+        MOVEMENT_SPEED: 0.1
+        ATTACK_SPEED: 0.15
+    hauberka:
+      name: "Талисман Хауберка"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 5
+        ATTACK_SPEED: -0.15
+    cobra:
+      name: "Талисман Кобры"
+      rarity: "Эпическая"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ATTACK_DAMAGE: 5
+        MAX_HEALTH: -4
+    crusher:
+      name: "Талисман Крушителя"
+      rarity: "Легендарная"
+      slot: "Любая рука"
+      description: "Классический артефакт FunTime 2023 года."
+      attributes:
+        ARMOR: 2
+        ARMOR_TOUGHNESS: 2
+        ATTACK_DAMAGE: 3
+        MAX_HEALTH: 4
+
+# Настройки босса Гринча
+# Все координаты спавна выбираются случайно в пределах spawn-radius от 0,0.
+
+progress:
+  achievement-rewards:
+    first_blood: 2
+    slayer_10: 5
+    slayer_50: 12
+    treasure_1: 3
+    treasure_10: 10
+    snow_1: 2
+    snow_100: 8
+    grinch_1: 10
+    grinch_5: 25
+    slayer_100: 20
+    slayer_250: 40
+    treasure_25: 25
+    snow_500: 20
+    grinch_10: 50
+    artifact_1: 3
+    artifact_5: 10
+    artifact_10: 20
+    enchant_1: 3
+    enchant_10: 12
+    enchant_25: 25
+    slayer_500: 60
+    treasure_50: 50
+    snow_1000: 40
+    grinch_25: 100
+    artifact_13: 40
+    enchant_50: 50
+    slayer_1000: 100
+    treasure_100: 100
+    snow_join_10: 10
+    snow_join_50: 35
+    snow_hits_2500: 75
+    snow_hits_5000: 150
+    grinch_50: 200
+
+# Особые зачарования и стакаемые зелья.
