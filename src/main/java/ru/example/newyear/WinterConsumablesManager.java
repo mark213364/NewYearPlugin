@@ -89,7 +89,8 @@ public final class WinterConsumablesManager implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onUse(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
-        if (event.getAction().name().startsWith("LEFT")) return;
+        // Расходники срабатывают только при ПКМ по воздуху.
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR) return;
         ItemStack held = event.getItem();
         if (!isConsumable(held)) return;
         String id = held.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.STRING);
@@ -137,14 +138,25 @@ public final class WinterConsumablesManager implements Listener {
         List<Location> placed = new ArrayList<>();
         List<Location> structure = new ArrayList<>();
 
-        // Внутреннее пространство клетки — 5x5x5. Внешний размер — 7x7x7:
-        // стены по периметру, сплошной пол и потолок.
+        // Внешний размер клетки — 7x7x7. Оставляем четыре выхода
+        // у углов каждой стены (проём 1x2) и четыре отверстия в потолке.
         for (int y = -1; y <= 5; y++) {
             for (int x = -3; x <= 3; x++) {
                 for (int z = -3; z <= 3; z++) {
                     boolean wall = Math.abs(x) == 3 || Math.abs(z) == 3;
                     boolean floorOrRoof = y == -1 || y == 5;
                     if (!wall && !floorOrRoof) continue;
+
+                    // По одному блоку от каждого угла потолка: координаты ±2, ±2.
+                    if (y == 5 && Math.abs(x) == 2 && Math.abs(z) == 2) continue;
+
+                    // На каждой из четырёх стен — проходы высотой 2 блока
+                    // возле обоих углов стены.
+                    boolean cornerExit = y >= 1 && y <= 2
+                            && ((Math.abs(x) == 3 && Math.abs(z) == 2)
+                            || (Math.abs(z) == 3 && Math.abs(x) == 2));
+                    if (cornerExit) continue;
+
                     structure.add(feet.clone().add(x, y, z).getBlock().getLocation());
                 }
             }
